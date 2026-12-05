@@ -41,4 +41,28 @@ public class Measurement {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "station_id", nullable = false)
     private MonitoringStation station;
+
+    /**
+     * Checks the value, unit and timestamp and sets the quality:
+     * INVALID if something is missing, negative, in the future or in the wrong unit,
+     * SUSPECT if the value is physically unlikely, VALID otherwise.
+     * Returns true when the reading can be used (VALID or SUSPECT).
+     */
+    public boolean validate() {
+        if (indicator == null || value == null || value < 0 || recordedAt == null
+                || recordedAt.isAfter(LocalDateTime.now())
+                || !indicator.getUnit().equals(unit)) {
+            quality = MeasurementQuality.INVALID;
+            return false;
+        }
+        double suspectAbove = switch (indicator) {
+            case PM2_5 -> 500;
+            case PM10 -> 600;
+            case NO2 -> 1000;
+            case CO2 -> 5000;
+            case NOISE_DB -> 140;
+        };
+        quality = value > suspectAbove ? MeasurementQuality.SUSPECT : MeasurementQuality.VALID;
+        return true;
+    }
 }

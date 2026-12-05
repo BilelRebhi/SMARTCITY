@@ -3,7 +3,7 @@
 **Owner:** Isra Zguir
 **Backend folder:** `Backend/ecocity-service` (port `8084`)
 **Database:** `ecocity_db` (PostgreSQL + PostGIS), owned only by MS4
-**Status:** Design validated for session 4; the Spring Boot project is scaffolded, business logic is not implemented yet.
+**Status:** Design for session 4; the Spring Boot project contains the entities and enums, the REST API and events are not implemented yet.
 
 ## Purpose
 
@@ -15,9 +15,9 @@ dashboards and environmental reports help citizens and municipal staff understan
 
 | Actor | Role in MS4 |
 |---|---|
-| Municipal administrator | Creates zones and virtual stations, configures air-quality and noise thresholds |
-| Environmental operator | Watches dashboards, acknowledges and resolves alerts, generates reports |
-| Citizen | Checks air quality and noise in their zone, compares neighborhoods, views history |
+| Municipality Responsible (Admin) | Set up monitoring: creates virtual stations per zone, sets air-quality and noise limits, activates / deactivates stations |
+| Municipality Agent | Monitor & act: watches dashboards and charts, acknowledges / resolves alerts, generates environmental reports |
+| Citizen | Stay informed: checks air and noise in their zone, compares neighborhoods, views history and trends |
 
 ## Main functionalities
 
@@ -39,7 +39,7 @@ dashboards and environmental reports help citizens and municipal staff understan
 |---|---|
 | `Zone` | City neighborhood; `boundary` stored as a PostGIS polygon |
 | `MonitoringStation` | Virtual station in a zone; `generateReading()` produces simulated values |
-| `Measurement` | One reading (indicator, value, unit, time, quality); exposed by the API as a **reading** |
+| `Measurement` | One simulated reading (indicator, value, unit, time, quality); `validate()` checks it |
 | `Threshold` | Maximum allowed value for an indicator, with its severity |
 | `PollutionAlert` | Created when a measurement exceeds a threshold; `acknowledge()` / `resolve()` |
 | `EnvReport` | Average and maximum values for a zone over a period |
@@ -48,35 +48,29 @@ Enumerations: `Indicator`, `StationStatus`, `MeasurementQuality`, `AlertSeverity
 
 ## Monitoring workflow
 
-1. Every 5 minutes, each `ACTIVE` station generates a reading (or a reading is posted to `POST /api/readings`).
+1. Every 5 minutes, each `ACTIVE` station generates a reading (or a reading is posted to `POST /api/measurements`).
 2. MS4 validates the value, unit and timestamp, and sets its quality (`VALID`, `SUSPECT`, `INVALID`).
    Invalid input is rejected with `400`.
 3. The reading is stored and compared with the active threshold of its indicator.
 4. If the value is over the limit, a `PollutionAlert` is created with status `OPEN`.
    Only one open alert is kept per station and indicator.
 5. MS4 publishes the `PollutionAlertRaised` event to RabbitMQ.
-6. An environmental operator acknowledges, then resolves the alert; MS4 publishes `PollutionAlertResolved`.
+6. A municipality agent acknowledges, then resolves the alert; MS4 publishes `PollutionAlertResolved`.
 
 ## API contract
 
-All routes go through the API Gateway and require a Keycloak JWT.
+All routes go through the API Gateway.
 
-| Method | Endpoint | Purpose | Responses |
+| Method | Endpoint | Description | Status codes |
 |---|---|---|---|
-| POST | `/api/monitoring-stations` | Create a station in a zone | `201`, `400`, `404` zone, `409` code exists |
-| GET | `/api/monitoring-stations?zoneId=` | List stations | `200` |
-| PATCH | `/api/monitoring-stations/{id}/status` | Activate / deactivate a station | `200`, `400`, `404` |
-| POST | `/api/readings` | Record or simulate a reading | `201`, `400` invalid value/unit, `404` station |
-| GET | `/api/readings?stationId=&indicator=&from=&to=` | Reading history | `200`, `400` |
-| POST | `/api/thresholds` | Configure a threshold | `201`, `400`, `409` active threshold exists |
-| PUT | `/api/thresholds/{id}` | Update a threshold | `200`, `400`, `404` |
-| GET | `/api/pollution-alerts?status=&zoneId=` | List alerts | `200` |
-| PATCH | `/api/pollution-alerts/{id}/status` | Acknowledge / resolve an alert | `200`, `404`, `409` invalid transition |
-| GET | `/api/zones/compare?zoneIds=&indicator=&from=&to=` | Compare zones | `200`, `400`, `404` |
-| GET | `/api/zones/my-zone/conditions` | Conditions in the signed-in citizen's zone (header `X-Citizen-Id`, set by the Gateway; calls MS1) | `200`, `404`, `503` MS1 unavailable |
-| GET | `/api/environmental-reports?zoneId=&from=&to=` | Generate / read a report | `200`, `400`, `404` |
-
-Common error codes: `401` missing or invalid token, `403` role not allowed.
+| GET | `/api/stations` | List stations (zone, status) | `200 OK` |
+| POST | `/api/stations` | Create a virtual station | `201 Created`, `400`, `409` code already exists |
+| POST | `/api/measurements` | Record a simulated reading | `201 Created`, `400` invalid value / unit, `404` unknown station |
+| GET | `/api/stations/{id}/measurements` | History and trends of a station | `200 OK`, `404 Not Found` |
+| PUT | `/api/thresholds/{id}` | Configure a limit | `200 OK`, `400`, `404` |
+| PUT | `/api/alerts/{id}/status` | Acknowledge / resolve an alert | `200 OK`, `400`, `404` |
+| GET | `/api/zones/compare` | Compare neighborhoods | `200 OK`, `400 Bad Request` |
+| POST | `/api/reports` | Generate a report | `201 Created`, `400` |
 
 ## Events (asynchronous, RabbitMQ)
 
@@ -106,11 +100,14 @@ Example message:
 
 ## Interactions with other microservices
 
-| Flow | Type | Example |
-|---|---|---|
-| MS4 → MS1 | Synchronous (OpenFeign through Eureka) | `GET /api/citizens/{id}` returns the citizen's neighborhood, used by `GET /api/zones/my-zone/conditions`. If MS1 is down, MS4 answers `503` and the rest of MS4 keeps working. |
-| MS4 → MS2 | Asynchronous (RabbitMQ) | `PollutionAlertRaised` with severity `HIGH` → MS2 opens an incident for the zone. |
-| MS4 → MS3 | Asynchronous (RabbitMQ) | `PollutionAlertRaised` for `NO2` / `PM10` / `NOISE_DB` → MS3 can adapt traffic information. |
+| Interaction | Type | Why | Failure handling |
+|---|---|---|---|
+| MS4 → MS1 (Citizen) | REST / OpenFeign (synchronous) | Get the citizen's neighborhood (zone) for their dashboard; the data is owned by MS1 and needed right away | Timeout (3 s), 2 retries; fallback: city-wide data or a zone chosen manually |
+| MS4 → MS2 (Urban Incident) | Event / message (asynchronous) | Persistent `HIGH` alert → MS2 opens an incident to investigate; MS4 keeps recording readings | Durable RabbitMQ queue, auto redelivery + dead-letter queue, idempotent consumer (`alertId`) |
+| MS4 → MS3 (Smart Mobility) | Event / message (asynchronous) | Pollution peak in a zone → MS3 shows advisories / alternative routes | Durable queue, retry, eventual consistency |
+
+- **Synchronous (REST):** immediate data, the citizen's neighborhood from MS1.
+- **Asynchronous (event):** publish `PollutionAlertRaised` to notify MS2 / MS3 without blocking sensor data ingestion; no immediate response needed.
 
 MS4 never reads another service's database, and no service reads `ecocity_db`.
 
@@ -124,10 +121,13 @@ PostgreSQL (`ecocity_db`), owned only by MS4 (database-per-service):
 
 ## Technologies
 
-Spring Boot 4, Spring Data JPA, Bean Validation, OpenFeign, Spring AMQP (RabbitMQ), Eureka client,
+Spring Boot 4, Spring Data JPA, Hibernate Spatial; planned: Bean Validation, OpenFeign, Spring AMQP (RabbitMQ), Eureka client,
 PostgreSQL + PostGIS, Angular (EcoCity pages), Docker.
 
 ## Presentation slides
 
-`Presentation/ms4-overview.svg`, `Presentation/ms4-workflow.svg`,
-`Presentation/ms4-interactions.svg`, `Presentation/ms4-api-database.svg`.
+- `Presentation/ms4-overview.webp`: microservice overview
+- `Presentation/ms4-workflow.webp`: workflow and roles
+- `Presentation/ms4-api-database.webp`: entities, REST API and database choice
+- `Presentation/ms4-interactions.webp`: interactions between microservices
+- `Presentation/ms4-class-diagram.webp`: UML class diagram
