@@ -1,6 +1,6 @@
 # MS4 — EcoCity & Environmental Monitoring
 
-**Owner:** Houssem Hfaissi
+**Owner:** Isra Zguir
 **Backend folder:** `Backend/ecocity-service`
 **Database:** `ecocity_db` (PostgreSQL + PostGIS)
 **Status:** Structure and design only; service behavior is not implemented.
