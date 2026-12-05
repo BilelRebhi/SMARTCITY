@@ -3,7 +3,7 @@
 **Owner:** Isra Zguir
 **Backend folder:** `Backend/ecocity-service` (port `8084`)
 **Database:** `ecocity_db` (PostgreSQL + PostGIS), owned only by MS4
-**Status:** Design for session 4; the Spring Boot project contains the entities and enums, the REST API and events are not implemented yet.
+**Status:** Design for session 4; the Spring Boot project contains the entities, enums and Spring Data repositories, and `Frontend/ecocity-web` holds the Angular skeleton (models and API services). The REST controllers, business services and events are not implemented yet.
 
 ## Purpose
 
