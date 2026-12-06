@@ -3,6 +3,7 @@ package tn.esprit.ecocityservice.ecocity.service;
 import tn.esprit.ecocityservice.ecocity.entity.Zone;
 import tn.esprit.ecocityservice.ecocity.repository.ZoneRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -45,6 +46,10 @@ public class ZoneServiceImpl implements ZoneService {
 
     @Override
     public void deleteZone(Long id) {
-        zoneRepository.delete(getZoneById(id));
+        try {
+            zoneRepository.delete(getZoneById(id));
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Zone is still used by stations or reports");
+        }
     }
 }

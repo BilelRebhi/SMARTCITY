@@ -5,6 +5,7 @@ import tn.esprit.ecocityservice.ecocity.entity.MonitoringStation;
 import tn.esprit.ecocityservice.ecocity.repository.MeasurementRepository;
 import tn.esprit.ecocityservice.ecocity.repository.MonitoringStationRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -63,7 +64,11 @@ public class MonitoringStationServiceImpl implements MonitoringStationService {
 
     @Override
     public void deleteStation(Long id) {
-        stationRepository.delete(getStationById(id));
+        try {
+            stationRepository.delete(getStationById(id));
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Station still has measurements");
+        }
     }
 
     @Override

@@ -3,6 +3,7 @@ package tn.esprit.ecocityservice.ecocity.service;
 import tn.esprit.ecocityservice.ecocity.entity.Threshold;
 import tn.esprit.ecocityservice.ecocity.repository.ThresholdRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -47,6 +48,10 @@ public class ThresholdServiceImpl implements ThresholdService {
 
     @Override
     public void deleteThreshold(Long id) {
-        thresholdRepository.delete(getThresholdById(id));
+        try {
+            thresholdRepository.delete(getThresholdById(id));
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Threshold is still used by alerts");
+        }
     }
 }
