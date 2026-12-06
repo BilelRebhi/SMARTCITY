@@ -42,7 +42,7 @@ public class MonitoringStation {
     @Column(nullable = false)
     private Integer samplingIntervalSec = 300;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "zone_id", nullable = false)
     private Zone zone;
 

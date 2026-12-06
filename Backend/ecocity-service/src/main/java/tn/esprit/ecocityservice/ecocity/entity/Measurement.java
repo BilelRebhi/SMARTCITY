@@ -38,7 +38,7 @@ public class Measurement {
     @Column(nullable = false, length = 20)
     private MeasurementQuality quality = MeasurementQuality.VALID;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "station_id", nullable = false)
     private MonitoringStation station;
 

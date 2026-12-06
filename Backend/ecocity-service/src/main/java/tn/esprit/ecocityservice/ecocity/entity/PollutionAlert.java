@@ -41,11 +41,11 @@ public class PollutionAlert {
     private LocalDateTime triggeredAt;
 
     /** A measurement triggers at most one alert. */
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @OneToOne(optional = false)
     @JoinColumn(name = "measurement_id", nullable = false, unique = true)
     private Measurement measurement;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "threshold_id", nullable = false)
     private Threshold threshold;
 

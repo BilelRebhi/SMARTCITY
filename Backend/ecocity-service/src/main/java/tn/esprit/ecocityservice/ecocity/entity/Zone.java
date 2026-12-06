@@ -1,5 +1,6 @@
 package tn.esprit.ecocityservice.ecocity.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,6 +26,7 @@ public class Zone {
     private String district;
 
     /** Area of the zone, stored as a PostGIS polygon (WGS 84, SRID 4326). */
+    @JsonIgnore
     @Column(columnDefinition = "geometry(Polygon,4326)")
     private Polygon boundary;
 }
