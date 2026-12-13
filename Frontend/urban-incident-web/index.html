@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Urban Pulse — Smart City Incident Workflow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Animated Smart City sky -->
+<div class="sky" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="signal-rings"><span></span><span></span><span></span></div>
+  <svg class="skyline" viewBox="0 0 1440 220" preserveAspectRatio="none">
+    <path d="M0,220 L0,150 L70,150 L70,110 L130,110 L130,165 L185,165 L185,80 L250,80 L250,140 L310,140 L310,100 L380,100 L380,170 L445,170 L445,70 L520,70 L520,150 L585,150 L585,115 L655,115 L655,175 L720,175 L720,90 L795,90 L795,145 L860,145 L860,105 L930,105 L930,165 L995,165 L995,75 L1070,75 L1070,140 L1135,140 L1135,110 L1205,110 L1205,170 L1270,170 L1270,95 L1345,95 L1345,150 L1440,150 L1440,220 Z" fill="#7cc4e8" opacity=".55"/>
+    <path d="M0,220 L0,185 L90,185 L90,150 L170,150 L170,195 L260,195 L260,135 L345,135 L345,190 L430,190 L430,160 L520,160 L520,205 L610,205 L610,145 L700,145 L700,195 L790,195 L790,165 L880,165 L880,210 L970,210 L970,140 L1060,140 L1060,190 L1150,190 L1150,155 L1240,155 L1240,200 L1330,200 L1330,170 L1440,170 L1440,220 Z" fill="#2f83b8" opacity=".75"/>
+  </svg>
+  <div class="windows" id="windows"></div>
+  <div class="road"><div class="truck"><i class="cab"></i><i class="body"></i><i class="wheel w1"></i><i class="wheel w2"></i></div></div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge" id="brandBadge"></div>
+    <div>
+      <div class="brand-name">URBAN <span>PULSE</span></div>
+      <div class="brand-sub">Smart City · Urban Incident Workflow</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="live-badge" id="liveBadge">… connecting</span>
+    <a class="ghost-btn" href="http://localhost:8082/swagger-ui.html" target="_blank" rel="noopener">Swagger UI ↗</a>
+    <button class="bell-btn" id="bellBtn" onclick="toggleNotifications()" aria-label="Notifications">
+      <span id="bellIcon"></span><span class="bell-count" id="bellCount">0</span>
+    </button>
+    <div class="notif-panel" id="notifPanel"></div>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero reveal">
+    <div class="eyebrow"><i></i>04 / WORKFLOW &amp; ROLES</div>
+    <h1>HOW THE <span class="grad">WORKFLOW MOVES</span></h1>
+    <p class="hero-sub">Each actor performs a specific step in the incident lifecycle — pick a role and drive the incident from report to verified resolution.</p>
+  </section>
+
+  <section class="actors reveal" id="actorCards"></section>
+
+  <section class="rules reveal">
+    <span class="rules-label"><i></i>BUSINESS RULES</span>
+    <span class="rule-chip">◆ One work order per task</span>
+    <span class="rule-chip">◆ Priority: Low → Critical</span>
+    <span class="rule-chip">◆ Status tracking</span>
+    <span class="rule-chip">◆ Resolution verification</span>
+  </section>
+
+  <section class="stats reveal" id="statsRow"></section>
+
+  <section class="workspace reveal">
+    <div class="role-panel" id="rolePanel"></div>
+    <aside class="map-panel">
+      <div class="map-head">
+        <div>
+          <h3>City Live Map</h3>
+          <p id="mapHint">Pulsing pins = incidents reported by citizens</p>
+        </div>
+        <span class="map-live"><i></i>LIVE</span>
+      </div>
+      <div class="citymap" id="cityMap"></div>
+      <div class="map-legend" id="mapLegend"></div>
+    </aside>
+  </section>
+
+  <footer class="page-foot">
+    SMART CITY&nbsp;&nbsp;/&nbsp;&nbsp;AWD PROJECT 2026 – 2027&nbsp;&nbsp;·&nbsp;&nbsp;Urban Incident micro-service · H2 · Swagger at <b>localhost:8082/swagger-ui.html</b>
+  </footer>
+</main>
+
+<!-- Incident detail drawer -->
+<div class="drawer-scrim" id="drawerScrim" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+
+<!-- Toasts -->
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
