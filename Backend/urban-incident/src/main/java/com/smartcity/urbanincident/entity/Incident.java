@@ -98,6 +98,10 @@ public class Incident {
     @Column(name = "sla_overdue_notified", nullable = false)
     private boolean slaOverdueNotified = false;
 
+    /** Citizen tapped "Someone could get hurt" — jumps to the top of the agent queue with a safety warning. */
+    @Column(name = "danger", nullable = false)
+    private boolean danger = false;
+
     @JsonIgnore
     @OneToMany(mappedBy = "incident", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<WorkOrder> workOrders = new ArrayList<>();

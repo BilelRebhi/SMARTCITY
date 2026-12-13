@@ -46,6 +46,9 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/**", "/h2-console/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/media/**").permitAll()
+                        // QR phone-upload pages are protected by their one-time expiring token, not by login.
+                        .requestMatchers("/api/media/phone/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/push/vapid-public-key").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/incidents/**").authenticated()
                         .anyRequest().authenticated()

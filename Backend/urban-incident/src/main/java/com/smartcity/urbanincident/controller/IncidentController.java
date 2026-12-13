@@ -100,6 +100,13 @@ public class IncidentController {
         return ResponseEntity.ok(incidentService.getTrafficConditions());
     }
 
+    @PostMapping("/{id}/danger")
+    @PreAuthorize("hasAnyRole('CITIZEN', 'ADMIN', 'MUNICIPAL_AGENT')")
+    @Operation(summary = "Citizen: 'Someone could get hurt' — flag danger, jumps to the top of the agent queue")
+    public ResponseEntity<IncidentResponse> markDanger(@PathVariable Long id) {
+        return ResponseEntity.ok(incidentService.markDanger(id));
+    }
+
     @PostMapping("/{id}/support")
     @PreAuthorize("hasAnyRole('CITIZEN', 'ADMIN', 'MUNICIPAL_AGENT')")
     @Operation(summary = "Citizen: 'I see it too' — support an existing nearby report instead of duplicating it")

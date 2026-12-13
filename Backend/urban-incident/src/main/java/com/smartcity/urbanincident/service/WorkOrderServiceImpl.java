@@ -1,5 +1,6 @@
 package com.smartcity.urbanincident.service;
 
+import com.smartcity.urbanincident.dto.DelayRequest;
 import com.smartcity.urbanincident.dto.ScheduleRequest;
 import com.smartcity.urbanincident.dto.WorkOrderRequest;
 import com.smartcity.urbanincident.dto.WorkOrderResponse;
@@ -33,6 +34,7 @@ public class WorkOrderServiceImpl implements WorkOrderService {
     private final IncidentRepository incidentRepository;
     private final TechnicianRepository technicianRepository;
     private final NotificationService notificationService;
+    private final PushService pushService;
 
     @Override
     public WorkOrderResponse createWorkOrder(WorkOrderRequest request) {
@@ -99,6 +101,10 @@ public class WorkOrderServiceImpl implements WorkOrderService {
             notify(technician.getId(), RecipientType.TECHNICIAN,
                     "New intervention assigned: \"" + order.getTitle() + "\" - " + incident.getTitle()
                             + (linkedIncidents.isEmpty() ? "" : " (+" + linkedIncidents.size() + " nearby incident(s) grouped)"),
+                    incident.getId());
+            pushService.sendToTechnician(technician.getId(),
+                    "New job: " + order.getTitle(),
+                    incident.getAddress() != null ? incident.getAddress() : incident.getTitle(),
                     incident.getId());
         }
         WorkOrder saved = workOrderRepository.save(order);
@@ -188,7 +194,15 @@ public class WorkOrderServiceImpl implements WorkOrderService {
         order.setPlannedDate(newDate);
         order.setStartTime(newTime);
         order.setEstimatedDuration(newDuration);
-        return WorkOrderResponse.from(workOrderRepository.save(order));
+        WorkOrder savedScheduled = workOrderRepository.save(order);
+        Incident scheduledIncident = order.getIncident();
+        if (scheduledIncident != null && newDate != null) {
+            pushService.sendToCitizen(scheduledIncident.getCitizenId(),
+                    "Your repair is scheduled",
+                    "Visit planned on " + newDate + (newTime != null ? " at " + newTime : ""),
+                    scheduledIncident.getId());
+        }
+        return WorkOrderResponse.from(savedScheduled);
     }
 
     /** Blocks overlapping bookings for the same technician on the same day (409 Conflict). */
@@ -211,6 +225,37 @@ public class WorkOrderServiceImpl implements WorkOrderService {
                         + ") — overlapping bookings are blocked.", HttpStatus.CONFLICT);
             }
         }
+    }
+
+    @Override
+    public WorkOrderResponse delayWorkOrder(Long workOrderId, DelayRequest request) {
+        WorkOrder order = findWorkOrder(workOrderId);
+        if (order.getStatus() == WorkOrderStatus.COMPLETED || order.getStatus() == WorkOrderStatus.CANCELLED) {
+            throw new BusinessException("A completed/cancelled work order cannot be delayed.");
+        }
+        order.setPlannedDate(request.getNewPlannedDate());
+        WorkOrder saved = workOrderRepository.save(order);
+
+        Incident incident = order.getIncident();
+        if (incident != null) {
+            // The promise to the citizen moves transparently; SLA watch restarts from the new date.
+            java.time.LocalDateTime newDeadline = request.getNewPlannedDate().atTime(23, 59);
+            if (incident.getDeadlineAt() == null || newDeadline.isAfter(incident.getDeadlineAt())) {
+                incident.setDeadlineAt(newDeadline);
+            }
+            incident.setSla10hNotified(false);
+            incident.setSlaOverdueNotified(false);
+            incidentRepository.save(incident);
+            notify(incident.getCitizenId(), RecipientType.CITIZEN,
+                    "Honest update on \"" + incident.getTitle() + "\": the repair is delayed (" + request.getReason()
+                            + "). New planned date: " + request.getNewPlannedDate() + ". Sorry for the wait — we will keep you posted.",
+                    incident.getId());
+        }
+        pushService.sendToCitizen(incident != null ? incident.getCitizenId() : null,
+                "Repair delayed",
+                "New planned date: " + request.getNewPlannedDate() + " (" + request.getReason() + ")",
+                incident != null ? incident.getId() : null);
+        return WorkOrderResponse.from(saved);
     }
 
     @Override

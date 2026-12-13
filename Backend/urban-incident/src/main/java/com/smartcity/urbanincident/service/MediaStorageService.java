@@ -51,4 +51,15 @@ public class MediaStorageService {
         String clean = Paths.get(filename).getFileName().toString();
         return uploadDir.resolve(clean);
     }
+
+    /** Bytes of a previously uploaded photo (for server-side photo triage). Null when not a local upload. */
+    public byte[] loadBytes(String url) {
+        if (url == null || !url.startsWith("/api/media/")) return null;
+        try {
+            Path path = resolve(url.substring("/api/media/".length()));
+            return Files.exists(path) ? Files.readAllBytes(path) : null;
+        } catch (IOException ex) {
+            return null;
+        }
+    }
 }

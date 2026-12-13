@@ -39,4 +39,7 @@ public class IncidentRequest {
 
     @Schema(description = "Photo URLs already hosted, or upload files later via POST /api/incidents/{id}/photos")
     private List<String> photoUrls;
+
+    @Schema(description = "True when the citizen taps 'Someone could get hurt' (exposed wires, missing manhole cover…)")
+    private boolean danger;
 }

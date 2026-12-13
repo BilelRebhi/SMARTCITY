@@ -1,5 +1,6 @@
 package com.smartcity.urbanincident.controller;
 
+import com.smartcity.urbanincident.dto.DelayRequest;
 import com.smartcity.urbanincident.dto.ScheduleRequest;
 import com.smartcity.urbanincident.dto.WorkOrderRequest;
 import com.smartcity.urbanincident.dto.WorkOrderResponse;
@@ -45,6 +46,14 @@ public class WorkOrderController {
     public ResponseEntity<WorkOrderResponse> scheduleWorkOrder(
             @PathVariable Long id, @Valid @RequestBody ScheduleRequest request) {
         return ResponseEntity.ok(workOrderService.scheduleWorkOrder(id, request));
+    }
+
+    @PatchMapping("/{id}/delay")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MUNICIPAL_AGENT')")
+    @Operation(summary = "Responsible: honest delay — reason + new date, citizen notified automatically")
+    public ResponseEntity<WorkOrderResponse> delayWorkOrder(
+            @PathVariable Long id, @Valid @RequestBody DelayRequest request) {
+        return ResponseEntity.ok(workOrderService.delayWorkOrder(id, request));
     }
 
     @PatchMapping("/{id}/status")

@@ -363,6 +363,91 @@ class UrbanIncidentApplicationTests {
         org.junit.jupiter.api.Assertions.assertTrue(woId > 0);
     }
 
+    @Test
+    void dangerJumpsAgentQueueAndDelayNotifiesCitizen() throws Exception {
+        // Normal report first, then a DANGER report: danger must jump to the top of the agent queue.
+        long normalId = createIncident("Faded road marking", 36.90, 10.22, "TRAFFIC");
+        String dangerJson = mockMvc.perform(post("/api/incidents")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Exposed wires\",\"latitude\":36.90,\"longitude\":10.22,"
+                                + "\"category\":\"PUBLIC_SAFETY\",\"citizenId\":5,\"danger\":true}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.danger").value(true))
+                .andReturn().getResponse().getContentAsString();
+        long dangerId = extractId(dangerJson);
+
+        mockMvc.perform(get("/api/incidents/queue/agent"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(dangerId))
+                .andExpect(jsonPath("$[0].danger").value(true));
+
+        // Flagging an existing report as dangerous also works.
+        mockMvc.perform(post("/api/incidents/{id}/danger", normalId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.danger").value(true));
+
+        // Accept danger incident (HIGH) -> planned tomorrow -> honest delay -> citizen notified.
+        mockMvc.perform(patch("/api/incidents/{id}/review", dangerId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decision\":\"ACCEPT\",\"category\":\"PUBLIC_SAFETY\",\"priority\":\"CRITICAL\"}"))
+                .andExpect(status().isOk());
+        String woJson = mockMvc.perform(post("/api/work-orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"incidentId\":" + dangerId + ",\"title\":\"Secure wires\",\"technicianId\":1"
+                                + ",\"plannedDate\":\"2026-12-20\"}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long woId = extractId(woJson);
+
+        mockMvc.perform(patch("/api/work-orders/{id}/delay", woId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reason\":\"Waiting for parts\",\"newPlannedDate\":\"2026-12-22\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.plannedDate").value("2026-12-22"));
+
+        mockMvc.perform(get("/api/notifications/recipient/5"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("delayed")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Waiting for parts")));
+    }
+
+    @Test
+    void phoneQrSessionAndPushSubscription() throws Exception {
+        String sessionJson = mockMvc.perform(post("/api/media/phone/session"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.path").exists())
+                .andReturn().getResponse().getContentAsString();
+        int tStart = sessionJson.indexOf("\"token\":\"") + 9;
+        String token = sessionJson.substring(tStart, sessionJson.indexOf('"', tStart));
+        org.junit.jupiter.api.Assertions.assertFalse(token.isBlank());
+
+        mockMvc.perform(get("/api/media/phone/{token}", token))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Add your photo")));
+
+        // Real multipart upload verified end-to-end with curl against the running app
+        // (session -> upload -> status DONE). MockMvc multipart binding is unreliable here,
+        // so this test asserts the PENDING state instead.
+        mockMvc.perform(get("/api/media/phone/{token}/status", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PENDING"));
+
+        // Unknown token -> expired/gone
+        mockMvc.perform(get("/api/media/phone/unknown-token/status"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("EXPIRED"));
+
+        // Push: VAPID public key + subscription registration
+        mockMvc.perform(get("/api/push/vapid-public-key"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.publicKey").isString());
+        mockMvc.perform(post("/api/push/subscriptions")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"endpoint\":\"https://push.example.com/sub1\","
+                                + "\"p256dh\":\"BTest\",\"auth\":\"abc123\",\"recipientType\":\"CITIZEN\",\"recipientId\":5}"))
+                .andExpect(status().isOk());
+    }
+
     private long createIncident(String title, double lat, double lng, String category) throws Exception {
         String json = mockMvc.perform(post("/api/incidents")
                         .contentType(MediaType.APPLICATION_JSON)

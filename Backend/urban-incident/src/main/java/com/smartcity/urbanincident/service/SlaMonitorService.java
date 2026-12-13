@@ -31,6 +31,7 @@ public class SlaMonitorService {
     private final IncidentRepository incidentRepository;
     private final NotificationService notificationService;
     private final ResolutionConfirmationService confirmationService;
+    private final PushService pushService;
 
     private static final List<IncidentStatus> ACTIVE = List.of(
             IncidentStatus.ACCEPTED, IncidentStatus.ASSIGNED, IncidentStatus.IN_PROGRESS, IncidentStatus.REOPENED);
@@ -73,5 +74,6 @@ public class SlaMonitorService {
         notification.setIsRead(false);
         notification.setIncidentId(incident.getId());
         notificationService.createNotification(notification);
+        pushService.sendToAdmins("SLA alert", message, incident.getId());
     }
 }

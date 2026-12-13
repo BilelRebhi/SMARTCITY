@@ -59,6 +59,9 @@ public interface IncidentService {
     /** Citizen taps "I see it too" on a nearby-duplicate warning instead of creating a new report. */
     IncidentResponse supportIncident(Long id);
 
+    /** Citizen flags an existing report as dangerous ("Someone could get hurt"). */
+    IncidentResponse markDanger(Long id);
+
     /** Active incidents within radiusMeters of a point (optionally same category), sorted by distance. */
     List<IncidentResponse> getNearbyIncidents(double latitude, double longitude, IncidentCategory category, double radiusMeters);
 

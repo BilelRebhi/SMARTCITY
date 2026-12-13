@@ -54,6 +54,8 @@ public class IncidentResponse {
     private Double distanceMeters;
     /** Planned visit date of the linked work order (shown as "Assigned · visit planned …" before work starts). */
     private java.time.LocalDate plannedDate;
+    /** Safety danger flagged by the citizen ("Someone could get hurt"). */
+    private boolean danger;
 
     public static IncidentResponse from(Incident incident) {
         if (incident == null) {
@@ -99,6 +101,7 @@ public class IncidentResponse {
                 .recurrenceCount(incident.getRecurrenceCount())
                 .recurringFailure(incident.getRecurrenceCount() >= 3)
                 .plannedDate(plannedDate)
+                .danger(incident.isDanger())
                 .build();
     }
 }

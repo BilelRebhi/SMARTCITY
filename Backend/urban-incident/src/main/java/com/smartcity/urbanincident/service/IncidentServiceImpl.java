@@ -50,6 +50,7 @@ public class IncidentServiceImpl implements IncidentService {
     private final NotificationService notificationService;
     private final MobilityClient mobilityClient;
     private final IncidentProducer incidentProducer;
+    private final MediaStorageService mediaStorageService;
 
     @Override
     public Incident createIncident(Incident incident) {
@@ -68,6 +69,7 @@ public class IncidentServiceImpl implements IncidentService {
         incident.setCitizenId(request.getCitizenId());
         incident.setCitizenName(request.getCitizenName());
         incident.setPhotoUrls(request.getPhotoUrls() == null ? new ArrayList<>() : request.getPhotoUrls());
+        incident.setDanger(request.isDanger());
         incident.setStatus(IncidentStatus.REPORTED);
         return IncidentResponse.from(reportEntity(incident));
     }
@@ -221,9 +223,11 @@ public class IncidentServiceImpl implements IncidentService {
     @Override
     @Transactional(readOnly = true)
     public List<IncidentResponse> getAgentQueue() {
+        // Danger first: "Someone could get hurt" reports jump to the top of the agent queue.
         return incidentRepository.findByStatusIn(List.of(IncidentStatus.REPORTED, IncidentStatus.UNDER_REVIEW))
                 .stream()
-                .sorted(Comparator.comparing(Incident::getCreatedAt))
+                .sorted(Comparator.comparing(Incident::isDanger, Comparator.reverseOrder())
+                        .thenComparing(Incident::getCreatedAt, Comparator.nullsLast(Comparator.naturalOrder())))
                 .map(IncidentResponse::from)
                 .toList();
     }
@@ -438,6 +442,13 @@ public class IncidentServiceImpl implements IncidentService {
     }
 
     @Override
+    public IncidentResponse markDanger(Long id) {
+        Incident incident = findIncident(id);
+        incident.setDanger(true);
+        return IncidentResponse.from(incidentRepository.save(incident));
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<IncidentResponse> getNearbyIncidents(double latitude, double longitude, IncidentCategory category, double radiusMeters) {
         List<IncidentStatus> active = List.of(IncidentStatus.REPORTED, IncidentStatus.UNDER_REVIEW,
@@ -514,6 +525,75 @@ public class IncidentServiceImpl implements IncidentService {
                 bestCategory = entry.getKey();
             }
         }
+        // --- Real image analysis on locally uploaded photos (ImageIO): darkness, colour dominance, texture edges ---
+        int analyzed = 0;
+        if (incident.getPhotoUrls() != null) {
+            for (String url : incident.getPhotoUrls()) {
+                if (analyzed >= 3) break;
+                byte[] bytes = mediaStorageService.loadBytes(url);
+                if (bytes == null) continue;
+                try {
+                    java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(bytes));
+                    if (img == null) continue;
+                    analyzed++;
+                    int w = img.getWidth(), h = img.getHeight();
+                    int step = Math.max(1, Math.min(w, h) / 60);
+                    long count = 0, dark = 0, green = 0, blue = 0;
+                    double lumSum = 0, edgeSum = 0;
+                    int prevGray = -1;
+                    for (int y = 0; y < h; y += step) {
+                        for (int x = 0; x < w; x += step) {
+                            int rgb = img.getRGB(x, y);
+                            int r = (rgb >> 16) & 0xff, g = (rgb >> 8) & 0xff, b = rgb & 0xff;
+                            double lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                            lumSum += lum;
+                            if (lum < 50) dark++;
+                            if (g > r + 18 && g > b + 18) green++;
+                            if (b > r + 18 && b > g + 8) blue++;
+                            if (prevGray >= 0) edgeSum += Math.abs(lum - prevGray);
+                            prevGray = (int) lum;
+                            count++;
+                        }
+                        prevGray = -1;
+                    }
+                    if (count == 0) continue;
+                    double darkRatio = (double) dark / count;
+                    double greenRatio = (double) green / count;
+                    double blueRatio = (double) blue / count;
+                    double avgEdge = edgeSum / count;
+                    if (darkRatio > 0.55) {
+                        scores.merge("STREET_LIGHT", 2, Integer::sum);
+                        reasons.add("Photo analysis: " + Math.round(darkRatio * 100) + "% dark pixels — likely a lighting failure at night");
+                    }
+                    if (avgEdge > 42) {
+                        scores.merge("ROAD_DAMAGE", 2, Integer::sum);
+                        reasons.add("Photo analysis: high texture/edge density (avg " + Math.round(avgEdge) + ") — road surface damage?");
+                    }
+                    if (blueRatio > 0.30) {
+                        scores.merge("WATER_LEAK", 2, Integer::sum);
+                        reasons.add("Photo analysis: blue tones dominate (" + Math.round(blueRatio * 100) + "%) — possible water leak or flood");
+                    }
+                    if (greenRatio > 0.35) {
+                        scores.merge("PARK_MAINTENANCE", 1, Integer::sum);
+                        reasons.add("Photo analysis: green vegetation dominates (" + Math.round(greenRatio * 100) + "%) — park/green-space issue?");
+                    }
+                } catch (Exception ignored) {
+                    // Unreadable image: keyword triage still applies.
+                }
+            }
+        }
+        // Recompute the winner after image features.
+        bestScore = 0;
+        for (var e : scores.entrySet()) {
+            if (e.getValue() > bestScore) {
+                bestScore = e.getValue();
+                bestCategory = e.getKey();
+            }
+        }
+        if (analyzed > 0) {
+            reasons.add("Analyzed " + analyzed + " uploaded photo(s) pixel-by-pixel (darkness, colours, texture)");
+        }
+
         int photoCount = incident.getPhotoUrls() == null ? 0 : incident.getPhotoUrls().size();
         reasons.add(photoCount + " photo(s) attached");
         int confidence = bestScore == 0 ? 35 : Math.min(90, 55 + bestScore * 15);

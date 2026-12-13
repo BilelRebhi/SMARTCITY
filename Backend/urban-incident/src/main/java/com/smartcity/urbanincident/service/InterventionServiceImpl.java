@@ -37,6 +37,7 @@ public class InterventionServiceImpl implements InterventionService {
     private final IncidentRepository incidentRepository;
     private final TechnicianRepository technicianRepository;
     private final NotificationService notificationService;
+    private final PushService pushService;
 
     @Override
     public InterventionResponse startIntervention(Long workOrderId) {
@@ -71,6 +72,8 @@ public class InterventionServiceImpl implements InterventionService {
             notify(incident.getCitizenId(), RecipientType.CITIZEN,
                     "The technician is on the way for \"" + incident.getTitle() + "\".",
                     incident.getId());
+            pushService.sendToCitizen(incident.getCitizenId(), "A technician is on the way",
+                    incident.getTitle(), incident.getId());
         }
         return InterventionResponse.from(saved);
     }
@@ -157,6 +160,8 @@ public class InterventionServiceImpl implements InterventionService {
                         "Repair finished for \"" + incident.getTitle() + "\". Result: " + saved.getResult()
                                 + " - please verify: is it really fixed?",
                         incident.getId());
+                pushService.sendToCitizen(incident.getCitizenId(), "Is it working again?",
+                        "Please verify the repair for \"" + incident.getTitle() + "\"", incident.getId());
             }
             // Grouped neighbours are fixed by the same visit.
             if (order.getLinkedIncidentIds() != null) {

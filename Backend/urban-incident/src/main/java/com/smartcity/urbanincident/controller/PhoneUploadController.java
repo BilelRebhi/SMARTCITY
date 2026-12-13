@@ -1,0 +1,139 @@
+package com.smartcity.urbanincident.controller;
+
+import com.smartcity.urbanincident.service.MediaStorageService;
+import com.smartcity.urbanincident.service.PhoneUploadService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.time.Instant;
+import java.util.Map;
+
+/**
+ * QR flow: laptop creates a session -> QR encodes /api/media/phone/{token}
+ * -> the phone opens a tiny upload page -> photo lands on this server ->
+ * the laptop polls /status and receives the photo URL into its draft report.
+ */
+@RestController
+@RequestMapping("/api/media/phone")
+@RequiredArgsConstructor
+@Tag(name = "Phone Photo Upload", description = "QR-code upload from the citizen's phone (5-minute sessions)")
+public class PhoneUploadController {
+
+    private final PhoneUploadService phoneUploadService;
+    private final MediaStorageService mediaStorageService;
+
+    @PostMapping("/session")
+    @Operation(summary = "Create a temporary upload session (5 min) for the QR code")
+    public ResponseEntity<Map<String, String>> createSession() {
+        String token = phoneUploadService.createSession();
+        return ResponseEntity.ok(Map.of(
+                "token", token,
+                "path", "/api/media/phone/" + token,
+                "expiresAt", Instant.now().plus(PhoneUploadService.TTL).toString()));
+    }
+
+    @GetMapping(value = "/{token}", produces = MediaType.TEXT_HTML_VALUE)
+    @Operation(summary = "Tiny upload page opened by scanning the QR code with the phone")
+    public ResponseEntity<String> uploadPage(@PathVariable String token) {
+        if (phoneUploadService.getValid(token) == null) {
+            return ResponseEntity.status(HttpStatus.GONE).contentType(MediaType.TEXT_HTML)
+                    .body(expiredHtml());
+        }
+        return ResponseEntity.ok().contentType(MediaType.TEXT_HTML).body(uploadHtml(token));
+    }
+
+    @PostMapping(value = "/{token}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Phone uploads the photo for this session")
+    public ResponseEntity<Map<String, String>> upload(@PathVariable String token,
+                                                      @RequestPart("file") MultipartFile file) {
+        if (phoneUploadService.getValid(token) == null) {
+            return ResponseEntity.status(HttpStatus.GONE).build();
+        }
+        String url = mediaStorageService.store(file);
+        phoneUploadService.complete(token, url);
+        return ResponseEntity.ok(Map.of("url", url));
+    }
+
+    @GetMapping("/{token}/status")
+    @Operation(summary = "Laptop polling: PENDING | DONE (+url) | EXPIRED")
+    public ResponseEntity<Map<String, String>> status(@PathVariable String token) {
+        String status = phoneUploadService.statusOf(token);
+        String url = phoneUploadService.photoUrlOf(token);
+        return ResponseEntity.ok(Map.of(
+                "status", status,
+                "url", url == null ? "" : url));
+    }
+
+    private String uploadHtml(String token) {
+        return """
+                <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <title>Send your photo — Urban Incident</title>
+                <style>
+                  body{font-family:system-ui,sans-serif;background:#eaf7ff;margin:0;display:grid;place-items:center;min-height:100vh;padding:1.2rem}
+                  .card{background:#fff;border-radius:22px;padding:1.6rem;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 40px -18px rgba(7,55,99,.4)}
+                  h1{color:#073763;font-size:1.35rem;margin:.2rem 0 .4rem}
+                  p{color:#41678a;font-weight:700;line-height:1.5}
+                  .btn{display:inline-block;background:linear-gradient(90deg,#00a8e8,#0fb5ba);color:#fff;font-weight:900;border:none;border-radius:14px;padding:1rem 1.4rem;font-size:1.05rem;width:100%;box-sizing:border-box;margin-top:1rem}
+                  input[type=file]{display:none}
+                  .preview{width:100%;border-radius:14px;margin-top:1rem;display:none}
+                  .ok{color:#0d7a55;font-weight:900;font-size:1.1rem;display:none;margin-top:1rem}
+                </style></head><body>
+                <div class="card">
+                  <h1>📷 Add your photo</h1>
+                  <p>Take or choose a photo of the problem, then tap Send. It appears automatically in your report on the computer.</p>
+                  <label class="btn" for="f" id="pickLabel">Choose photo</label>
+                  <input type="file" id="f" accept="image/*" capture="environment">
+                  <img id="preview" class="preview" alt="Your photo">
+                  <button class="btn" id="send" style="display:none">Send photo</button>
+                  <div class="ok" id="ok">✓ Photo sent! You can close this page and go back to your computer.</div>
+                </div>
+                <script>
+                  const token = "__PHONE_TOKEN__";
+                  const input = document.getElementById('f');
+                  const send = document.getElementById('send');
+                  const preview = document.getElementById('preview');
+                  input.addEventListener('change', () => {
+                    if (!input.files.length) return;
+                    preview.src = URL.createObjectURL(input.files[0]);
+                    preview.style.display = 'block';
+                    send.style.display = 'block';
+                    document.getElementById('pickLabel').textContent = 'Change photo';
+                  });
+                  send.addEventListener('click', async () => {
+                    const fd = new FormData();
+                    fd.append('file', input.files[0]);
+                    send.disabled = true; send.textContent = 'Sending…';
+                    const res = await fetch('/api/media/phone/' + token, { method: 'POST', body: fd });
+                    if (res.ok) {
+                      send.style.display = 'none';
+                      document.getElementById('pickLabel').style.display = 'none';
+                      document.getElementById('ok').style.display = 'block';
+                    } else {
+                      send.disabled = false; send.textContent = 'Retry — link may have expired';
+                    }
+                  });
+                </script></body></html>
+                """.replace("__PHONE_TOKEN__", token);
+    }
+
+    private String expiredHtml() {
+        return """
+                <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <title>Link expired</title>
+                <style>body{font-family:system-ui,sans-serif;background:#eaf7ff;display:grid;place-items:center;min-height:100vh;margin:0;padding:1.2rem;text-align:center}
+                .card{background:#fff;border-radius:22px;padding:1.8rem;max-width:420px;box-shadow:0 20px 40px -18px rgba(7,55,99,.4)}
+                h1{color:#b02a3f} p{color:#41678a;font-weight:700;line-height:1.6}</style></head><body>
+                <div class="card"><h1>⏱ Link expired</h1>
+                <p>This upload link has expired (valid 5 minutes). Go back to your computer and click “Add photo from phone” again to get a fresh QR code.</p>
+                </div></body></html>
+                """;
+    }
+}
