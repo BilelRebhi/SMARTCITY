@@ -46,6 +46,7 @@ export class CitizenReport implements OnDestroy {
   readonly qrDataUrl = signal<string | null>(null);
   readonly phoneMsg = signal<string | null>(null);
   phoneHost = typeof window !== 'undefined' ? window.location.hostname : 'localhost';
+  readonly phoneHosts = signal<string[]>([]);
   private phoneToken: string | null = null;
   private phoneTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -65,6 +66,13 @@ export class CitizenReport implements OnDestroy {
       next: session => {
         this.phoneToken = session.token;
         this.phoneOpen.set(true);
+        // The QR must contain the PC's LAN IP — "localhost" on the phone means the phone itself.
+        if (session.suggestedHosts?.length) {
+          this.phoneHosts.set(session.suggestedHosts);
+          if (!this.phoneHost || this.phoneHost === 'localhost' || this.phoneHost === '127.0.0.1') {
+            this.phoneHost = session.suggestedHost || session.suggestedHosts[0];
+          }
+        }
         this.refreshQr();
         this.startPhonePolling();
       },

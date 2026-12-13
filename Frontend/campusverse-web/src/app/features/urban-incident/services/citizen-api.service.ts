@@ -87,8 +87,8 @@ export class CitizenApiService {
   }
 
   /** Create a 5-minute QR phone-upload session for the report wizard */
-  createPhoneSession(): Observable<{ token: string; path: string; expiresAt: string }> {
-    return this.http.post<{ token: string; path: string; expiresAt: string }>('/api/media/phone/session', {});
+  createPhoneSession(): Observable<{ token: string; path: string; expiresAt: string; suggestedHosts?: string[]; suggestedHost?: string }> {
+    return this.http.post<{ token: string; path: string; expiresAt: string; suggestedHosts?: string[]; suggestedHost?: string }>('/api/media/phone/session', {});
   }
 
   phoneSessionStatus(token: string): Observable<{ status: string; url: string }> {

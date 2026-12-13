@@ -72,9 +72,18 @@
             <div class="qr-side">
               <b>Scan with your phone camera</b>
               <p>A small upload page opens on your phone (same Wi-Fi). Take or choose the photo and tap Send — it appears here in a few seconds. Link expires in 5 minutes.</p>
-              <label>Phone must reach this address (your PC IP on Wi-Fi works):
-                <input [(ngModel)]="phoneHost" name="phoneHost" (ngModelChange)="refreshQr()" placeholder="192.168.1.42">
+              <label>Your PC address on the Wi-Fi (your phone must be on the same Wi-Fi):
+                @if (phoneHosts().length > 1) {
+                  <select [(ngModel)]="phoneHost" name="phoneHost" (ngModelChange)="refreshQr()">
+                    @for (h of phoneHosts(); track h) { <option [value]="h">{{ h }}</option> }
+                  </select>
+                } @else {
+                  <input [(ngModel)]="phoneHost" name="phoneHost" (ngModelChange)="refreshQr()" placeholder="192.168.1.42">
+                }
               </label>
+              <small class="muted" style="display:block;margin-top:.35rem">
+                Safari says “cannot connect”? Check: 1) same Wi-Fi, 2) the IP above is your PC's Wi-Fi IP (ipconfig), 3) allow Java through Windows Firewall if prompted, 4) backend running on port 8082. You can also type the link below manually in Safari.
+              </small>
               <p class="qr-url">{{ phoneUrl() }}</p>
               @if (phoneMsg()) { <p class="qr-msg">{{ phoneMsg() }}</p> }
               <button type="button" class="u-btn u-btn-ghost" (click)="closePhone()">Close</button>
