@@ -1,0 +1,85 @@
+package com.smartcity.urbanincident.dto;
+
+import com.smartcity.urbanincident.entity.Incident;
+import com.smartcity.urbanincident.enums.IncidentCategory;
+import com.smartcity.urbanincident.enums.IncidentStatus;
+import com.smartcity.urbanincident.enums.Priority;
+import com.smartcity.urbanincident.enums.Severity;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class IncidentResponse {
+
+    private Long id;
+    private String title;
+    private String description;
+    private IncidentCategory category;
+    private List<String> photoUrls;
+    private Double latitude;
+    private Double longitude;
+    private String address;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+    private IncidentStatus status;
+    private Priority priority;
+    private Severity severity;
+    private Long citizenId;
+    private String citizenName;
+    private String rejectionReason;
+    private String reviewedBy;
+    private LocalDateTime reviewedAt;
+    /** First linked work order (if any) - handy for the admin/technician boards. */
+    private Long workOrderId;
+    /** Progress % of the linked intervention (0-100), null before work starts. */
+    private Integer workOrderProgress;
+    private Boolean resolutionVerified;
+
+    public static IncidentResponse from(Incident incident) {
+        if (incident == null) {
+            return null;
+        }
+        Long workOrderId = null;
+        Integer progress = null;
+        if (incident.getWorkOrders() != null && !incident.getWorkOrders().isEmpty()) {
+            var first = incident.getWorkOrders().get(0);
+            workOrderId = first.getId();
+            if (first.getIntervention() != null) {
+                progress = first.getIntervention().getProgressPercent();
+            }
+        }
+        return IncidentResponse.builder()
+                .id(incident.getId())
+                .title(incident.getTitle())
+                .description(incident.getDescription())
+                .category(incident.getCategory())
+                .photoUrls(incident.getPhotoUrls())
+                .latitude(incident.getLatitude())
+                .longitude(incident.getLongitude())
+                .address(incident.getAddress())
+                .createdAt(incident.getCreatedAt())
+                .updatedAt(incident.getUpdatedAt())
+                .status(incident.getStatus())
+                .priority(incident.getPriority())
+                .severity(incident.getSeverity())
+                .citizenId(incident.getCitizenId())
+                .citizenName(incident.getCitizenName())
+                .rejectionReason(incident.getRejectionReason())
+                .reviewedBy(incident.getReviewedBy())
+                .reviewedAt(incident.getReviewedAt())
+                .workOrderId(workOrderId)
+                .workOrderProgress(progress)
+                .resolutionVerified(incident.getResolutionConfirmation() != null
+                        ? incident.getResolutionConfirmation().getIsResolved()
+                        : null)
+                .build();
+    }
+}

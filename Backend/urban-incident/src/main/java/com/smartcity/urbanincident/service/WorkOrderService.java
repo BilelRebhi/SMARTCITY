@@ -1,30 +1,31 @@
 package com.smartcity.urbanincident.service;
 
-import com.smartcity.urbanincident.entity.WorkOrder;
+import com.smartcity.urbanincident.dto.ScheduleRequest;
+import com.smartcity.urbanincident.dto.WorkOrderRequest;
+import com.smartcity.urbanincident.dto.WorkOrderResponse;
 import com.smartcity.urbanincident.enums.WorkOrderStatus;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface WorkOrderService {
-    
-    WorkOrder createWorkOrder(WorkOrder workOrder);
-    
-    WorkOrder updateWorkOrder(Long id, WorkOrder workOrder);
-    
-    Optional<WorkOrder> getWorkOrderById(Long id);
-    
-    List<WorkOrder> getAllWorkOrders();
-    
-    List<WorkOrder> getWorkOrdersByIncident(Long incidentId);
-    
-    List<WorkOrder> getWorkOrdersByTechnician(Long technicianId);
-    
-    List<WorkOrder> getWorkOrdersByStatus(WorkOrderStatus status);
-    
-    WorkOrder assignTechnician(Long workOrderId, Long technicianId);
-    
-    WorkOrder updateWorkOrderStatus(Long id, WorkOrderStatus status);
-    
+
+    WorkOrderResponse createWorkOrder(WorkOrderRequest request);
+
+    WorkOrderResponse getWorkOrderById(Long id);
+
+    List<WorkOrderResponse> getAllWorkOrders();
+
+    List<WorkOrderResponse> getWorkOrdersByIncident(Long incidentId);
+
+    List<WorkOrderResponse> getWorkOrdersByTechnician(Long technicianId);
+
+    List<WorkOrderResponse> getWorkOrdersByStatus(WorkOrderStatus status);
+
+    WorkOrderResponse assignTechnician(Long workOrderId, Long technicianId);
+
+    WorkOrderResponse scheduleWorkOrder(Long workOrderId, ScheduleRequest request);
+
+    WorkOrderResponse updateWorkOrderStatus(Long workOrderId, WorkOrderStatus status);
+
     void deleteWorkOrder(Long id);
 }

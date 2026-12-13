@@ -1,6 +1,7 @@
 package com.smartcity.urbanincident.service;
 
 import com.smartcity.urbanincident.entity.Notification;
+import com.smartcity.urbanincident.exception.ResourceNotFoundException;
 import com.smartcity.urbanincident.repository.NotificationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -13,47 +14,54 @@ import java.util.Optional;
 @RequiredArgsConstructor
 @Transactional
 public class NotificationServiceImpl implements NotificationService {
-    
+
     private final NotificationRepository notificationRepository;
-    
+
     @Override
     public Notification createNotification(Notification notification) {
-        // Implementation will be added
-        return null;
+        if (notification.getIsRead() == null) {
+            notification.setIsRead(false);
+        }
+        return notificationRepository.save(notification);
     }
-    
+
     @Override
+    @Transactional(readOnly = true)
     public Optional<Notification> getNotificationById(Long id) {
-        // Implementation will be added
-        return Optional.empty();
+        return notificationRepository.findById(id);
     }
-    
+
     @Override
+    @Transactional(readOnly = true)
     public List<Notification> getNotificationsByRecipient(Long recipientId) {
-        // Implementation will be added
-        return null;
+        return notificationRepository.findByRecipientId(recipientId);
     }
-    
+
     @Override
+    @Transactional(readOnly = true)
     public List<Notification> getUnreadNotifications(Long recipientId) {
-        // Implementation will be added
-        return null;
+        return notificationRepository.findByRecipientIdAndIsRead(recipientId, false);
     }
-    
+
     @Override
     public Notification markAsRead(Long id) {
-        // Implementation will be added
-        return null;
+        Notification notification = notificationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Notification not found with id: " + id));
+        notification.setIsRead(true);
+        return notificationRepository.save(notification);
     }
-    
+
     @Override
+    @Transactional(readOnly = true)
     public List<Notification> getAllNotifications() {
-        // Implementation will be added
-        return null;
+        return notificationRepository.findAll();
     }
-    
+
     @Override
     public void deleteNotification(Long id) {
-        // Implementation will be added
+        if (!notificationRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Notification not found with id: " + id);
+        }
+        notificationRepository.deleteById(id);
     }
 }

@@ -7,7 +7,7 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 
 @SpringBootApplication
 @EnableDiscoveryClient
-@EnableFeignClients
+@EnableFeignClients(basePackages = "com.smartcity.urbanincident.client")
 public class UrbanIncidentApplication {
 
     public static void main(String[] args) {

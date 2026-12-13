@@ -1,7 +1,9 @@
 package com.smartcity.urbanincident.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -11,21 +13,46 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableMethodSecurity
 public class SecurityConfig {
 
+    private final KeycloakJwtAuthConverter keycloakJwtAuthConverter;
+
+    @Value("${app.security.enabled:false}")
+    private boolean securityEnabled;
+
+    public SecurityConfig(KeycloakJwtAuthConverter keycloakJwtAuthConverter) {
+        this.keycloakJwtAuthConverter = keycloakJwtAuthConverter;
+    }
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(auth -> auth
-                        // Autoriser l'accès public à Actuator et H2 Console
+                .cors(Customizer.withDefaults())
+                .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()));
+
+        if (!securityEnabled) {
+            http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                    .anonymous(anon -> anon
+                            .principal("swagger-demo")
+                            .authorities(
+                                    "ROLE_CITIZEN",
+                                    "ROLE_ADMIN",
+                                    "ROLE_MUNICIPAL_AGENT",
+                                    "ROLE_TECHNICAL_TEAM"
+                            ));
+            return http.build();
+        }
+
+        http.authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/**", "/h2-console/**").permitAll()
-                        // Toutes les autres requêtes nécessitent une authentification
+                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/media/**").permitAll()
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/incidents/**").authenticated()
                         .anyRequest().authenticated()
                 )
-                // Configuration OAuth2 Resource Server avec JWT (Keycloak)
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
-
-        // Permettre l'affichage de H2 Console dans une iframe
-        http.headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()));
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(keycloakJwtAuthConverter))
+                );
 
         return http.build();
     }

@@ -5,7 +5,9 @@ import com.smartcity.urbanincident.enums.WorkOrderStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -13,6 +15,8 @@ import java.time.LocalTime;
 @Entity
 @Table(name = "work_orders")
 @Data
+@EqualsAndHashCode(exclude = {"incident", "intervention"})
+@ToString(exclude = {"incident", "intervention"})
 @NoArgsConstructor
 @AllArgsConstructor
 public class WorkOrder {
