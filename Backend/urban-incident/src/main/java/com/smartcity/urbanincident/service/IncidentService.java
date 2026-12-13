@@ -6,7 +6,9 @@ import com.smartcity.urbanincident.dto.IncidentResponse;
 import com.smartcity.urbanincident.dto.ReviewRequest;
 import com.smartcity.urbanincident.dto.TimelineEvent;
 import com.smartcity.urbanincident.dto.TrafficConditionDTO;
+import com.smartcity.urbanincident.dto.TriageResponse;
 import com.smartcity.urbanincident.entity.Incident;
+import com.smartcity.urbanincident.enums.IncidentCategory;
 import com.smartcity.urbanincident.enums.IncidentStatus;
 
 import java.util.List;
@@ -53,4 +55,16 @@ public interface IncidentService {
     Incident updateIncidentStatus(Long id, IncidentStatus status);
 
     List<TrafficConditionDTO> getTrafficConditions();
+
+    /** Citizen taps "I see it too" on a nearby-duplicate warning instead of creating a new report. */
+    IncidentResponse supportIncident(Long id);
+
+    /** Active incidents within radiusMeters of a point (optionally same category), sorted by distance. */
+    List<IncidentResponse> getNearbyIncidents(double latitude, double longitude, IncidentCategory category, double radiusMeters);
+
+    /** Older incidents at (about) the same place with the same category — recurrence history for the responsible. */
+    List<IncidentResponse> getIncidentHistory(Long id);
+
+    /** Photo-triage suggestion (category + severity) for the agent — heuristic, agent keeps the final say. */
+    TriageResponse triageIncident(Long id);
 }

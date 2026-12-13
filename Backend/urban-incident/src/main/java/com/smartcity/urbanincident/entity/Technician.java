@@ -1,5 +1,6 @@
 package com.smartcity.urbanincident.entity;
 
+import com.smartcity.urbanincident.enums.DutyStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -27,4 +28,18 @@ public class Technician {
 
     /** UI accent color used by the frontend avatar (e.g. "#00C2FF"). */
     private String avatarColor;
+
+    /** Free / Busy (on the way) / On site / Off duty — `available` mirrors dutyStatus != OFF_DUTY. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "duty_status", nullable = false)
+    private DutyStatus dutyStatus = DutyStatus.FREE;
+
+    @PrePersist
+    @PreUpdate
+    protected void syncAvailability() {
+        if (dutyStatus == null) {
+            dutyStatus = DutyStatus.FREE;
+        }
+        available = dutyStatus != DutyStatus.OFF_DUTY;
+    }
 }

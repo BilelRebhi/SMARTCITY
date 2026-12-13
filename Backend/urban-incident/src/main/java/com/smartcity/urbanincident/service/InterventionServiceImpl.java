@@ -6,6 +6,7 @@ import com.smartcity.urbanincident.entity.Incident;
 import com.smartcity.urbanincident.entity.Intervention;
 import com.smartcity.urbanincident.entity.Notification;
 import com.smartcity.urbanincident.entity.WorkOrder;
+import com.smartcity.urbanincident.enums.DutyStatus;
 import com.smartcity.urbanincident.enums.IncidentStatus;
 import com.smartcity.urbanincident.enums.NotificationType;
 import com.smartcity.urbanincident.enums.RecipientType;
@@ -14,6 +15,7 @@ import com.smartcity.urbanincident.exception.BusinessException;
 import com.smartcity.urbanincident.exception.ResourceNotFoundException;
 import com.smartcity.urbanincident.repository.IncidentRepository;
 import com.smartcity.urbanincident.repository.InterventionRepository;
+import com.smartcity.urbanincident.repository.TechnicianRepository;
 import com.smartcity.urbanincident.repository.WorkOrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -33,6 +35,7 @@ public class InterventionServiceImpl implements InterventionService {
     private final InterventionRepository interventionRepository;
     private final WorkOrderRepository workOrderRepository;
     private final IncidentRepository incidentRepository;
+    private final TechnicianRepository technicianRepository;
     private final NotificationService notificationService;
 
     @Override
@@ -60,12 +63,14 @@ public class InterventionServiceImpl implements InterventionService {
         order.setStatus(WorkOrderStatus.IN_PROGRESS);
         workOrderRepository.save(order);
 
+        setDutyStatus(order.getTechnicianId(), DutyStatus.BUSY); // on the way
         Incident incident = order.getIncident();
         if (incident != null) {
             incident.setStatus(IncidentStatus.IN_PROGRESS);
             incidentRepository.save(incident);
             notify(incident.getCitizenId(), RecipientType.CITIZEN,
-                    "The technician started the repair for \"" + incident.getTitle() + "\".");
+                    "The technician is on the way for \"" + incident.getTitle() + "\".",
+                    incident.getId());
         }
         return InterventionResponse.from(saved);
     }
@@ -94,7 +99,19 @@ public class InterventionServiceImpl implements InterventionService {
             }
             intervention.getResultPhotoUrls().addAll(request.getResultPhotoUrls());
         }
-        return InterventionResponse.from(interventionRepository.save(intervention));
+        Intervention savedProgress = interventionRepository.save(intervention);
+        int pct = intervention.getProgressPercent() == null ? 0 : intervention.getProgressPercent();
+        setDutyStatus(intervention.getTechnicianId(), pct >= 40 ? DutyStatus.ON_SITE : DutyStatus.BUSY);
+        String desc = intervention.getWorkDescription() == null ? "" : intervention.getWorkDescription().toUpperCase();
+        if (desc.contains("BLOCKED")) {
+            WorkOrder wo = intervention.getWorkOrder();
+            Incident inc = wo != null ? wo.getIncident() : null;
+            notify(0L, RecipientType.ADMIN,
+                    "Technician blocked on \"" + (inc != null ? inc.getTitle() : "intervention #" + interventionId)
+                            + "\" — " + intervention.getWorkDescription(),
+                    inc != null ? inc.getId() : null);
+        }
+        return InterventionResponse.from(savedProgress);
     }
 
     @Override
@@ -106,6 +123,12 @@ public class InterventionServiceImpl implements InterventionService {
         if (request.getResult() == null || request.getResult().isBlank()) {
             throw new BusinessException("A result is required to complete the intervention "
                     + "(record what was done: photo documentation, materials, validation).");
+        }
+        boolean hasAfterPhoto = (intervention.getResultPhotoUrls() != null && !intervention.getResultPhotoUrls().isEmpty())
+                || (request.getResultPhotoUrls() != null && !request.getResultPhotoUrls().isEmpty());
+        if (!hasAfterPhoto) {
+            throw new BusinessException("An 'after' photo is required before completion "
+                    + "(upload it beforehand, or send it in resultPhotoUrls). The citizen will compare before/after to verify.");
         }
         intervention.setProgressPercent(100);
         intervention.setResult(request.getResult());
@@ -121,6 +144,7 @@ public class InterventionServiceImpl implements InterventionService {
         intervention.setCompletedAt(LocalDateTime.now());
         Intervention saved = interventionRepository.save(intervention);
 
+        setDutyStatus(intervention.getTechnicianId(), DutyStatus.FREE);
         WorkOrder order = intervention.getWorkOrder();
         if (order != null) {
             order.setStatus(WorkOrderStatus.COMPLETED);
@@ -131,7 +155,22 @@ public class InterventionServiceImpl implements InterventionService {
                 incidentRepository.save(incident);
                 notify(incident.getCitizenId(), RecipientType.CITIZEN,
                         "Repair finished for \"" + incident.getTitle() + "\". Result: " + saved.getResult()
-                                + " - please verify the resolution in the app.");
+                                + " - please verify: is it really fixed?",
+                        incident.getId());
+            }
+            // Grouped neighbours are fixed by the same visit.
+            if (order.getLinkedIncidentIds() != null) {
+                for (Long linkedId : order.getLinkedIncidentIds()) {
+                    incidentRepository.findById(linkedId).ifPresent(linked -> {
+                        if (linked.getStatus() == IncidentStatus.ASSIGNED || linked.getStatus() == IncidentStatus.IN_PROGRESS) {
+                            linked.setStatus(IncidentStatus.RESOLVED);
+                            incidentRepository.save(linked);
+                            notify(linked.getCitizenId(), RecipientType.CITIZEN,
+                                    "Repair finished for \"" + linked.getTitle() + "\" (grouped visit) - please verify: is it really fixed?",
+                                    linked.getId());
+                        }
+                    });
+                }
             }
         }
         return InterventionResponse.from(saved);
@@ -186,13 +225,22 @@ public class InterventionServiceImpl implements InterventionService {
                 .orElseThrow(() -> new ResourceNotFoundException("Intervention not found with id: " + id));
     }
 
-    private void notify(Long recipientId, RecipientType type, String message) {
+    private void notify(Long recipientId, RecipientType type, String message, Long incidentId) {
         Notification notification = new Notification();
         notification.setRecipientId(recipientId == null ? 0L : recipientId);
         notification.setRecipientType(type);
         notification.setMessage(message);
         notification.setNotificationType(NotificationType.IN_APP);
         notification.setIsRead(false);
+        notification.setIncidentId(incidentId);
         notificationService.createNotification(notification);
+    }
+
+    private void setDutyStatus(Long technicianId, DutyStatus status) {
+        if (technicianId == null) return;
+        technicianRepository.findById(technicianId).ifPresent(t -> {
+            t.setDutyStatus(status);
+            technicianRepository.save(t);
+        });
     }
 }

@@ -84,7 +84,8 @@ public class IncidentServiceImpl implements IncidentService {
         notificationService.createNotification(buildNotification(
                 saved.getCitizenId(),
                 RecipientType.CITIZEN,
-                "Your report \"" + saved.getTitle() + "\" was received. Tracking status: REPORTED."
+                "Your report \"" + saved.getTitle() + "\" was received. Tracking status: REPORTED.",
+                saved.getId()
         ));
         notifyMobilityIfTrafficRelated(saved);
         return saved;
@@ -107,7 +108,9 @@ public class IncidentServiceImpl implements IncidentService {
             throw new BusinessException("Only reported incidents can be reviewed. Current status: " + incident.getStatus());
         }
         String decision = request.getDecision().trim().toUpperCase(Locale.ROOT);
-        incident.setCategory(request.getCategory());
+        if (request.getCategory() != null) {
+            incident.setCategory(request.getCategory());
+        }
         incident.setPriority(request.getPriority() == null ? Priority.MEDIUM : request.getPriority());
         incident.setSeverity(request.getSeverity());
         incident.setReviewedBy(request.getReviewedBy() == null ? "Municipal Agent" : request.getReviewedBy());
@@ -116,10 +119,18 @@ public class IncidentServiceImpl implements IncidentService {
         if ("ACCEPT".equals(decision) || "ACCEPTED".equals(decision)) {
             incident.setStatus(IncidentStatus.ACCEPTED);
             incident.setRejectionReason(null);
+            // SLA: the system sets the "fix before" deadline from the priority the agent chose.
+            incident.setDeadlineAt(LocalDateTime.now().plusDays(slaDays(incident.getPriority())));
+            incident.setSla10hNotified(false);
+            incident.setSlaOverdueNotified(false);
+            // Recurrence: same place (~25 m), same type, repaired within the last 6 months?
+            incident.setRecurrenceCount(countPriorRepairs(incident) + 1);
             notificationService.createNotification(buildNotification(
                     incident.getCitizenId(),
                     RecipientType.CITIZEN,
                     "Good news: your incident \"" + incident.getTitle() + "\" was accepted. Priority: " + incident.getPriority()
+                            + " - fix planned before " + incident.getDeadlineAt().toLocalDate() + ".",
+                    incident.getId()
             ));
             notifyQuietly("Incident " + id + " accepted with priority " + incident.getPriority());
         } else if ("REJECT".equals(decision) || "REJECTED".equals(decision)) {
@@ -131,7 +142,8 @@ public class IncidentServiceImpl implements IncidentService {
             notificationService.createNotification(buildNotification(
                     incident.getCitizenId(),
                     RecipientType.CITIZEN,
-                    "Your incident \"" + incident.getTitle() + "\" was rejected: " + request.getRejectionReason()
+                    "Your incident \"" + incident.getTitle() + "\" was rejected: " + request.getRejectionReason(),
+                    incident.getId()
             ));
             notifyQuietly("Incident " + id + " rejected");
         } else {
@@ -246,17 +258,25 @@ public class IncidentServiceImpl implements IncidentService {
                     order.getTitle() + (order.getTechnicianId() != null ? " - technician #" + order.getTechnicianId() : ""),
                     incident.getUpdatedAt()
             ));
+            if (order.getPlannedDate() != null) {
+                events.add(new TimelineEvent(
+                        "MUNICIPALITY RESPONSIBLE",
+                        "Repair scheduled",
+                        "Visit planned " + order.getPlannedDate() + (order.getStartTime() != null ? " at " + order.getStartTime() : ""),
+                        incident.getUpdatedAt()
+                ));
+            }
             if (order.getIntervention() != null) {
                 events.add(new TimelineEvent(
                         "TECHNICIAN",
-                        "Intervention started",
+                        "On site",
                         order.getIntervention().getWorkDescription(),
                         order.getIntervention().getStartDateTime()
                 ));
                 if (order.getIntervention().getCompletedAt() != null) {
                     events.add(new TimelineEvent(
                             "TECHNICIAN",
-                            "Result recorded",
+                            "Fixed (result recorded)",
                             order.getIntervention().getResult(),
                             order.getIntervention().getCompletedAt()
                     ));
@@ -285,7 +305,9 @@ public class IncidentServiceImpl implements IncidentService {
                 .totalIncidents(incidentRepository.count())
                 .reported(incidentRepository.countByStatus(IncidentStatus.REPORTED))
                 .accepted(incidentRepository.countByStatus(IncidentStatus.ACCEPTED))
-                .inProgress(incidentRepository.countByStatus(IncidentStatus.IN_PROGRESS))
+                .inProgress(incidentRepository.countByStatus(IncidentStatus.IN_PROGRESS)
+                        + incidentRepository.countByStatus(IncidentStatus.ASSIGNED)
+                        + incidentRepository.countByStatus(IncidentStatus.REOPENED))
                 .resolved(incidentRepository.countByStatus(IncidentStatus.RESOLVED)
                         + incidentRepository.countByStatus(IncidentStatus.VERIFIED)
                         + incidentRepository.countByStatus(IncidentStatus.CLOSED))
@@ -358,13 +380,159 @@ public class IncidentServiceImpl implements IncidentService {
         }
     }
 
-    private Notification buildNotification(Long recipientId, RecipientType type, String message) {
+    private Notification buildNotification(Long recipientId, RecipientType type, String message, Long incidentId) {
         Notification notification = new Notification();
         notification.setRecipientId(recipientId == null ? 0L : recipientId);
         notification.setRecipientType(type);
         notification.setMessage(message);
         notification.setNotificationType(NotificationType.IN_APP);
         notification.setIsRead(false);
+        notification.setIncidentId(incidentId);
         return notification;
+    }
+
+    /** SLA delay in days per priority — the agent chooses the priority, the system counts. */
+    static long slaDays(Priority priority) {
+        if (priority == null) return 5;
+        return switch (priority) {
+            case CRITICAL -> 1;
+            case HIGH -> 2;
+            case MEDIUM -> 5;
+            case LOW -> 10;
+        };
+    }
+
+    /** Older incidents at the same place (~25 m), same category, repaired (RESOLVED/VERIFIED/CLOSED) in the last 6 months. */
+    private int countPriorRepairs(Incident current) {
+        if (current.getLatitude() == null || current.getLongitude() == null || current.getCategory() == null) {
+            return 0;
+        }
+        java.time.LocalDateTime sixMonthsAgo = LocalDateTime.now().minusMonths(6);
+        int count = 0;
+        for (Incident other : incidentRepository.findAll()) {
+            if (other.getId() != null && other.getId().equals(current.getId())) continue;
+            if (other.getCategory() != current.getCategory()) continue;
+            if (!List.of(IncidentStatus.RESOLVED, IncidentStatus.VERIFIED, IncidentStatus.CLOSED).contains(other.getStatus())) continue;
+            if (other.getCreatedAt() == null || other.getCreatedAt().isBefore(sixMonthsAgo)) continue;
+            if (distanceMeters(current.getLatitude(), current.getLongitude(), other.getLatitude(), other.getLongitude()) <= 25) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    static double distanceMeters(double lat1, double lon1, double lat2, double lon2) {
+        double earth = 6371000d;
+        double dLat = Math.toRadians(lat2 - lat1);
+        double dLon = Math.toRadians(lon2 - lon1);
+        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return earth * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    @Override
+    public IncidentResponse supportIncident(Long id) {
+        Incident incident = findIncident(id);
+        incident.setSupportCount(incident.getSupportCount() + 1);
+        return IncidentResponse.from(incidentRepository.save(incident));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<IncidentResponse> getNearbyIncidents(double latitude, double longitude, IncidentCategory category, double radiusMeters) {
+        List<IncidentStatus> active = List.of(IncidentStatus.REPORTED, IncidentStatus.UNDER_REVIEW,
+                IncidentStatus.ACCEPTED, IncidentStatus.ASSIGNED, IncidentStatus.IN_PROGRESS,
+                IncidentStatus.RESOLVED, IncidentStatus.REOPENED);
+        return incidentRepository.findByStatusIn(active).stream()
+                .filter(i -> category == null || i.getCategory() == category)
+                .filter(i -> i.getLatitude() != null && i.getLongitude() != null)
+                .map(i -> {
+                    double d = distanceMeters(latitude, longitude, i.getLatitude(), i.getLongitude());
+                    IncidentResponse r = IncidentResponse.from(i);
+                    r.setDistanceMeters((double) Math.round(d));
+                    return new Object[]{d, r};
+                })
+                .filter(pair -> (Double) pair[0] <= radiusMeters)
+                .sorted(Comparator.comparingDouble(pair -> (Double) pair[0]))
+                .map(pair -> (IncidentResponse) pair[1])
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<IncidentResponse> getIncidentHistory(Long id) {
+        Incident current = findIncident(id);
+        if (current.getLatitude() == null || current.getLongitude() == null) {
+            return List.of();
+        }
+        return incidentRepository.findAll().stream()
+                .filter(i -> !i.getId().equals(current.getId()))
+                .filter(i -> i.getCategory() == current.getCategory())
+                .filter(i -> i.getStatus() != IncidentStatus.CANCELLED)
+                .filter(i -> i.getLatitude() != null && i.getLongitude() != null)
+                .filter(i -> distanceMeters(current.getLatitude(), current.getLongitude(), i.getLatitude(), i.getLongitude()) <= 50)
+                .sorted(Comparator.comparing(Incident::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder())))
+                .map(IncidentResponse::from)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public com.smartcity.urbanincident.dto.TriageResponse triageIncident(Long id) {
+        Incident incident = findIncident(id);
+        String text = ((incident.getTitle() == null ? "" : incident.getTitle()) + " "
+                + (incident.getDescription() == null ? "" : incident.getDescription()) + " "
+                + (incident.getPhotoUrls() == null ? "" : String.join(" ", incident.getPhotoUrls())))
+                .toLowerCase(Locale.ROOT);
+
+        java.util.Map<String, List<String>> keywords = new java.util.LinkedHashMap<>();
+        keywords.put("STREET_LIGHT", List.of("light", "lamp", "dark", "lampadaire", "éclairage", "ampoule"));
+        keywords.put("ROAD_DAMAGE", List.of("pothole", "road", "asphalt", "crater", "nid de poule", "chaussée"));
+        keywords.put("WATER_LEAK", List.of("water", "leak", "flood", "pipe", "eau", "fuite", "inondation"));
+        keywords.put("WASTE_MANAGEMENT", List.of("garbage", "waste", "bin", "trash", "déchet", "ordure", "poubelle"));
+        keywords.put("PUBLIC_SAFETY", List.of("danger", "accident", "glass", "electric", "fire", "dangereux", "électrique"));
+        keywords.put("PARK_MAINTENANCE", List.of("park", "bench", "tree", "parc", "banc", "arbre"));
+        keywords.put("TRAFFIC", List.of("traffic", "jam", "signal", "feu", "circulation", "bouchon"));
+        keywords.put("VANDALISM", List.of("graffiti", "vandal", "tag"));
+        keywords.put("NOISE_POLLUTION", List.of("noise", "loud", "bruit", "sonore"));
+
+        java.util.Map<String, Integer> scores = new java.util.HashMap<>();
+        List<String> reasons = new java.util.ArrayList<>();
+        String bestCategory = incident.getCategory() != null ? incident.getCategory().name() : "OTHER";
+        int bestScore = 0;
+        for (var entry : keywords.entrySet()) {
+            int hits = 0;
+            for (String kw : entry.getValue()) {
+                if (text.contains(kw)) {
+                    hits++;
+                    reasons.add("Keyword '" + kw + "' found in the report/photos -> " + entry.getKey());
+                }
+            }
+            scores.put(entry.getKey(), hits);
+            if (hits > bestScore) {
+                bestScore = hits;
+                bestCategory = entry.getKey();
+            }
+        }
+        int photoCount = incident.getPhotoUrls() == null ? 0 : incident.getPhotoUrls().size();
+        reasons.add(photoCount + " photo(s) attached");
+        int confidence = bestScore == 0 ? 35 : Math.min(90, 55 + bestScore * 15);
+        if (bestScore == 0) {
+            reasons.add("No strong keyword match — keeping the citizen's category");
+        }
+        String severity = "MINOR";
+        if (text.contains("danger") || text.contains("accident") || text.contains("electric") || text.contains("fire")) {
+            severity = "MAJOR";
+            reasons.add("Danger-related keywords -> MAJOR severity suggested");
+        } else if (List.of("STREET_LIGHT", "ROAD_DAMAGE", "PUBLIC_SAFETY").contains(bestCategory)
+                || text.contains("deep") || text.contains("large")) {
+            severity = "MODERATE";
+        }
+        return com.smartcity.urbanincident.dto.TriageResponse.builder()
+                .suggestedCategory(bestCategory)
+                .suggestedSeverity(severity)
+                .confidencePercent(confidence)
+                .reasons(reasons)
+                .build();
     }
 }

@@ -47,6 +47,15 @@ class UrbanIncidentApplicationTests {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private com.smartcity.urbanincident.repository.IncidentRepository incidentRepository;
+
+    @Autowired
+    private com.smartcity.urbanincident.repository.WorkOrderRepository workOrderRepository;
+
+    @Autowired
+    private com.smartcity.urbanincident.service.ResolutionConfirmationService confirmationService;
+
     @Test
     void contextLoads() {
     }
@@ -191,7 +200,7 @@ class UrbanIncidentApplicationTests {
 
         mockMvc.perform(get("/api/incidents/{id}", incidentId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("VERIFIED"))
+                .andExpect(jsonPath("$.status").value("CLOSED"))
                 .andExpect(jsonPath("$.resolutionVerified").value(true));
 
         // ---------- Status tracking: timeline shows every actor ----------
@@ -232,6 +241,161 @@ class UrbanIncidentApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("REJECTED"))
                 .andExpect(jsonPath("$.rejectionReason").value("Duplicate report"));
+    }
+
+    @Test
+    void reopenedByCitizenThenFollowUpWorkOrderAndAutoVerify() throws Exception {
+        // --- Drive one incident to RESOLVED ---
+        long incidentId = driveToResolved("Reopen me light", 36.85, 10.20, "STREET_LIGHT", 3);
+
+        // Citizen answers "No, still broken" with a photo -> REOPENED
+        mockMvc.perform(post("/api/confirmations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"incidentId\":" + incidentId
+                                + ",\"isResolved\":false,\"feedback\":\"Still dark\",\"confirmedBy\":\"Test Citizen\""
+                                + ",\"photoUrls\":[\"https://example.com/still-dark.jpg\"]}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.isResolved").value(false))
+                .andExpect(jsonPath("$.verificationPhotoUrls[0]").value("https://example.com/still-dark.jpg"));
+
+        mockMvc.perform(get("/api/incidents/{id}", incidentId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("REOPENED"));
+
+        // Responsible creates a NEW follow-up work order (previous one is COMPLETED, so no 409)
+        String followUp = mockMvc.perform(post("/api/work-orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"incidentId\":" + incidentId + ",\"title\":\"Follow-up repair\",\"technicianId\":3}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("ASSIGNED"))
+                .andReturn().getResponse().getContentAsString();
+        org.junit.jupiter.api.Assertions.assertNotNull(extractId(followUp));
+
+        // --- Auto-verify: a second incident resolved 6 days ago without an answer becomes CLOSED ---
+        long staleId = driveToResolved("Stale light", 36.86, 10.21, "STREET_LIGHT", 1);
+        // Backdate the intervention completion to 6 days ago (simulates waiting 5+ days)
+        var staleIncident = incidentRepository.findById(staleId).orElseThrow();
+        workOrderRepository.findByIncidentId(staleId).get(0).getIntervention()
+                .setCompletedAt(java.time.LocalDateTime.now().minusDays(6));
+        int closed = confirmationService.autoVerifyStaleResolutions();
+        org.junit.jupiter.api.Assertions.assertTrue(closed >= 1, "expected at least one auto-verified closure");
+        mockMvc.perform(get("/api/incidents/{id}", staleId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CLOSED"));
+    }
+
+    @Test
+    void slaDeadlineRecurrenceNearbySupportOverlapAndGrouping() throws Exception {
+        // Two older REPAIRED street-light incidents at the exact same spot (recurrence history)
+        for (int i = 0; i < 2; i++) {
+            var old = new com.smartcity.urbanincident.entity.Incident();
+            old.setTitle("Old broken light " + i);
+            old.setCategory(com.smartcity.urbanincident.enums.IncidentCategory.STREET_LIGHT);
+            old.setLatitude(36.8225);
+            old.setLongitude(10.1708);
+            old.setCitizenId(9L);
+            old.setStatus(com.smartcity.urbanincident.enums.IncidentStatus.CLOSED);
+            incidentRepository.save(old);
+        }
+
+        // New report at the same spot -> duplicate warning data + support
+        long incidentId = createIncident("Street light out again", 36.8225, 10.1708, "STREET_LIGHT");
+
+        mockMvc.perform(get("/api/incidents/nearby")
+                        .param("latitude", "36.8225").param("longitude", "10.1708")
+                        .param("category", "STREET_LIGHT").param("radiusMeters", "100"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("\"distanceMeters\":0")));
+
+        mockMvc.perform(post("/api/incidents/{id}/support", incidentId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.supportCount").value(1));
+
+        // Agent accepts with HIGH -> deadline = +2 days, recurrence = 3rd failure
+        mockMvc.perform(patch("/api/incidents/{id}/review", incidentId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decision\":\"ACCEPT\",\"category\":\"STREET_LIGHT\",\"priority\":\"HIGH\",\"severity\":\"MODERATE\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.deadlineAt").exists())
+                .andExpect(jsonPath("$.recurrenceCount").value(3))
+                .andExpect(jsonPath("$.recurringFailure").value(true));
+
+        // History endpoint lists the older incidents at this spot (the 2 seeded repairs + the seeded open case)
+        mockMvc.perform(get("/api/incidents/{id}/history", incidentId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(org.hamcrest.Matchers.greaterThanOrEqualTo(2)));
+
+        // Grouping: a second accepted incident nearby joins the same work order visit
+        long neighbourId = createIncident("Second light out", 36.8228, 10.1711, "STREET_LIGHT");
+        mockMvc.perform(patch("/api/incidents/{id}/review", neighbourId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decision\":\"ACCEPT\",\"category\":\"STREET_LIGHT\",\"priority\":\"MEDIUM\"}"))
+                .andExpect(status().isOk());
+
+        String woJson = mockMvc.perform(post("/api/work-orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"incidentId\":" + incidentId + ",\"title\":\"Fix both lights\""
+                                + ",\"plannedDate\":\"2026-12-21\",\"startTime\":\"08:00\",\"estimatedDuration\":120"
+                                + ",\"technicianId\":2,\"additionalIncidentIds\":[" + neighbourId + "]}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.linkedIncidentIds[0]").value(neighbourId))
+                .andReturn().getResponse().getContentAsString();
+        long woId = extractId(woJson);
+
+        mockMvc.perform(get("/api/incidents/{id}", neighbourId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ASSIGNED"));
+
+        // Overlap: same technician, same day, overlapping window -> 409 on schedule
+        long thirdId = createIncident("Third light out", 36.83, 10.18, "STREET_LIGHT");
+        mockMvc.perform(patch("/api/incidents/{id}/review", thirdId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decision\":\"ACCEPT\",\"priority\":\"LOW\"}"))
+                .andExpect(status().isOk());
+        String wo2 = mockMvc.perform(post("/api/work-orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"incidentId\":" + thirdId + ",\"title\":\"Solo fix\",\"technicianId\":2"
+                                + ",\"plannedDate\":\"2026-12-21\",\"startTime\":\"09:00\",\"estimatedDuration\":60}"))
+                .andExpect(status().isConflict())
+                .andReturn().getResponse().getContentAsString();
+        org.junit.jupiter.api.Assertions.assertTrue(wo2.contains("already booked") || wo2.contains("overlap") || wo2.contains("booked"),
+                "expected overlap conflict message, got: " + wo2);
+        org.junit.jupiter.api.Assertions.assertTrue(woId > 0);
+    }
+
+    private long createIncident(String title, double lat, double lng, String category) throws Exception {
+        String json = mockMvc.perform(post("/api/incidents")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"" + title + "\",\"latitude\":" + lat + ",\"longitude\":" + lng
+                                + ",\"category\":\"" + category + "\",\"citizenId\":5}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return extractId(json);
+    }
+
+    private long driveToResolved(String title, double lat, double lng, String category, int technicianId) throws Exception {
+        long incidentId = createIncident(title, lat, lng, category);
+        mockMvc.perform(patch("/api/incidents/{id}/review", incidentId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decision\":\"ACCEPT\",\"category\":\"" + category + "\",\"priority\":\"HIGH\"}"))
+                .andExpect(status().isOk());
+        String woJson = mockMvc.perform(post("/api/work-orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"incidentId\":" + incidentId + ",\"title\":\"Fix " + title + "\""
+                                + ",\"technicianId\":" + technicianId + "}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long woId = extractId(woJson);
+        String ivJson = mockMvc.perform(post("/api/interventions/start")
+                        .param("workOrderId", String.valueOf(woId)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long ivId = extractId(ivJson);
+        mockMvc.perform(patch("/api/interventions/{id}/complete", ivId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"progressPercent\":100,\"result\":\"Fixed\",\"resultPhotoUrls\":[\"https://example.com/after.jpg\"]}"))
+                .andExpect(status().isOk());
+        return incidentId;
     }
 
     private long extractId(String json) {

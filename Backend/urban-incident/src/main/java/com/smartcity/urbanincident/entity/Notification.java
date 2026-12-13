@@ -36,6 +36,10 @@ public class Notification {
     
     @Column(name = "is_read", nullable = false)
     private Boolean isRead = false;
+
+    /** Related incident — clicking the notification opens that incident in the app. */
+    @Column(name = "incident_id")
+    private Long incidentId;
     
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

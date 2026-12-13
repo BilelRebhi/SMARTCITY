@@ -10,8 +10,11 @@ public interface ResolutionConfirmationService {
 
     ResolutionConfirmation createConfirmation(ResolutionConfirmation confirmation);
 
-    /** Citizen verifies (or disputes) a RESOLVED incident. Resolved -> VERIFIED, disputed -> back to IN_PROGRESS. */
+    /** Citizen verifies (or disputes) a RESOLVED incident. Fixed -> CLOSED, still broken -> REOPENED (follow-up work order). */
     ResolutionConfirmation verify(ConfirmationRequest request);
+
+    /** Auto-verify RESOLVED incidents whose citizen did not answer within 5 days. Returns how many were closed. */
+    int autoVerifyStaleResolutions();
 
     Optional<ResolutionConfirmation> getConfirmationById(Long id);
 

@@ -34,6 +34,8 @@ public class WorkOrderResponse {
     private Double longitude;
     private String address;
     private Long interventionId;
+    /** Nearby incidents grouped into this visit. */
+    private java.util.List<Long> linkedIncidentIds;
 
     public static WorkOrderResponse from(WorkOrder order) {
         if (order == null) {
@@ -65,6 +67,7 @@ public class WorkOrderResponse {
                 .longitude(order.getIncident() != null ? order.getIncident().getLongitude() : null)
                 .address(order.getIncident() != null ? order.getIncident().getAddress() : null)
                 .interventionId(interventionId)
+                .linkedIncidentIds(order.getLinkedIncidentIds())
                 .build();
     }
 }

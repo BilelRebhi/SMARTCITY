@@ -21,10 +21,10 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (technicianRepository.count() == 0) {
-            technicianRepository.save(new Technician(null, "Lina Ben Ali", "Roads & asphalt", "+216 20 111 001", true, "#00C2FF"));
-            technicianRepository.save(new Technician(null, "Karim Trabelsi", "Street lighting", "+216 20 111 002", true, "#7C5CFF"));
-            technicianRepository.save(new Technician(null, "Amine Gharbi", "Water network", "+216 20 111 003", true, "#00E0B8"));
-            technicianRepository.save(new Technician(null, "Sara Mansour", "Waste & parks", "+216 20 111 004", true, "#FFB020"));
+            technicianRepository.save(new Technician(null, "Lina Ben Ali", "Roads & asphalt", "+216 20 111 001", true, "#00C2FF", com.smartcity.urbanincident.enums.DutyStatus.FREE));
+            technicianRepository.save(new Technician(null, "Karim Trabelsi", "Street lighting", "+216 20 111 002", true, "#7C5CFF", com.smartcity.urbanincident.enums.DutyStatus.FREE));
+            technicianRepository.save(new Technician(null, "Amine Gharbi", "Water network", "+216 20 111 003", true, "#00E0B8", com.smartcity.urbanincident.enums.DutyStatus.FREE));
+            technicianRepository.save(new Technician(null, "Sara Mansour", "Waste & parks", "+216 20 111 004", true, "#FFB020", com.smartcity.urbanincident.enums.DutyStatus.FREE));
         }
         if (incidentRepository.count() == 0) {
             Incident pothole = new Incident();
@@ -51,6 +51,8 @@ public class DataSeeder implements CommandLineRunner {
             light.setStatus(IncidentStatus.ACCEPTED);
             light.setPriority(Priority.HIGH);
             light.setReviewedBy("Nadia Agent");
+            light.setReviewedAt(java.time.LocalDateTime.now().minusHours(5));
+            light.setDeadlineAt(java.time.LocalDateTime.now().plusDays(2).minusHours(5)); // HIGH = 2 days SLA
             incidentRepository.save(light);
         }
     }

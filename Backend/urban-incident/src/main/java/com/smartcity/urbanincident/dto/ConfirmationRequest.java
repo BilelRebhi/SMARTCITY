@@ -21,4 +21,7 @@ public class ConfirmationRequest {
 
     @Schema(example = "Youssef Citizen")
     private String confirmedBy;
+
+    @Schema(description = "Photos proving the repair (or that it is still broken) — upload via POST /api/media/upload")
+    private java.util.List<String> photoUrls;
 }

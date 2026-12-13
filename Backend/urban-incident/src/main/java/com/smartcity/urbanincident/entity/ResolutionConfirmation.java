@@ -35,6 +35,12 @@ public class ResolutionConfirmation {
     @Column(name = "confirmation_date", nullable = false)
     private LocalDateTime confirmationDate;
 
+    /** Photos attached by the citizen when answering "Yes, fixed" / "No, still broken". */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "confirmation_photos", joinColumns = @JoinColumn(name = "confirmation_id"))
+    @Column(name = "photo_url")
+    private java.util.List<String> verificationPhotoUrls = new java.util.ArrayList<>();
+
     @Column(name = "incident_id", nullable = false)
     private Long incidentId;
 

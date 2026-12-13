@@ -6,6 +6,8 @@ import com.smartcity.urbanincident.dto.IncidentResponse;
 import com.smartcity.urbanincident.dto.ReviewRequest;
 import com.smartcity.urbanincident.dto.TimelineEvent;
 import com.smartcity.urbanincident.dto.TrafficConditionDTO;
+import com.smartcity.urbanincident.dto.TriageResponse;
+import com.smartcity.urbanincident.enums.IncidentCategory;
 import com.smartcity.urbanincident.entity.Incident;
 import com.smartcity.urbanincident.enums.IncidentStatus;
 import com.smartcity.urbanincident.service.IncidentService;
@@ -96,6 +98,36 @@ public class IncidentController {
     @GetMapping("/traffic")
     public ResponseEntity<List<TrafficConditionDTO>> getTrafficConditions() {
         return ResponseEntity.ok(incidentService.getTrafficConditions());
+    }
+
+    @PostMapping("/{id}/support")
+    @PreAuthorize("hasAnyRole('CITIZEN', 'ADMIN', 'MUNICIPAL_AGENT')")
+    @Operation(summary = "Citizen: 'I see it too' — support an existing nearby report instead of duplicating it")
+    public ResponseEntity<IncidentResponse> supportIncident(@PathVariable Long id) {
+        return ResponseEntity.ok(incidentService.supportIncident(id));
+    }
+
+    @GetMapping("/nearby")
+    @Operation(summary = "Active incidents near a pinned point (duplicate warning), with distanceMeters")
+    public ResponseEntity<List<IncidentResponse>> nearby(
+            @RequestParam double latitude,
+            @RequestParam double longitude,
+            @RequestParam(required = false) IncidentCategory category,
+            @RequestParam(defaultValue = "100") double radiusMeters) {
+        return ResponseEntity.ok(incidentService.getNearbyIncidents(latitude, longitude, category, radiusMeters));
+    }
+
+    @GetMapping("/{id}/history")
+    @Operation(summary = "Responsible: older incidents at the same place/type (recurrence history)")
+    public ResponseEntity<List<IncidentResponse>> history(@PathVariable Long id) {
+        return ResponseEntity.ok(incidentService.getIncidentHistory(id));
+    }
+
+    @PostMapping("/{id}/triage")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MUNICIPAL_AGENT')")
+    @Operation(summary = "Photo triage: suggested category/severity for the agent (heuristic, agent decides)")
+    public ResponseEntity<TriageResponse> triage(@PathVariable Long id) {
+        return ResponseEntity.ok(incidentService.triageIncident(id));
     }
 
     @GetMapping("/{id}")

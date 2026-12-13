@@ -80,6 +80,24 @@ public class Incident {
 
     private LocalDateTime reviewedAt;
 
+    /** SLA: set by the system when the agent accepts (priority decides the delay: CRITICAL 1d, HIGH 2d, MEDIUM 5d, LOW 10d). */
+    @Column(name = "deadline_at")
+    private LocalDateTime deadlineAt;
+
+    /** How many citizens tapped "I see it too" on a nearby-duplicate warning. */
+    @Column(name = "support_count", nullable = false)
+    private int supportCount = 0;
+
+    /** Number of failures at the same place/type within 6 months (current incident included when repaired before). */
+    @Column(name = "recurrence_count", nullable = false)
+    private int recurrenceCount = 1;
+
+    @Column(name = "sla_10h_notified", nullable = false)
+    private boolean sla10hNotified = false;
+
+    @Column(name = "sla_overdue_notified", nullable = false)
+    private boolean slaOverdueNotified = false;
+
     @JsonIgnore
     @OneToMany(mappedBy = "incident", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<WorkOrder> workOrders = new ArrayList<>();

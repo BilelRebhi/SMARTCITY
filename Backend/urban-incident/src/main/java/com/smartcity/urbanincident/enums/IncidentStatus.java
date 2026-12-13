@@ -11,8 +11,9 @@ public enum IncidentStatus {
     REJECTED,      // Agent refused it (reason required)
     ASSIGNED,      // Admin created a work order and assigned a technician
     IN_PROGRESS,   // Technician started the intervention
-    RESOLVED,      // Technician recorded the result
-    VERIFIED,      // Citizen confirmed the resolution works
-    CLOSED,        // Archived
+    RESOLVED,      // Technician recorded the result ("after" photo) -> waiting citizen verification ("To verify")
+    VERIFIED,      // Legacy step, kept for history compatibility
+    REOPENED,      // Citizen said "still broken" -> back to the responsible for a follow-up work order
+    CLOSED,        // Citizen confirmed "Yes, fixed" (or auto-verified after 5 days)
     CANCELLED
 }

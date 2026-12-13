@@ -42,6 +42,16 @@ public class IncidentResponse {
     /** Progress % of the linked intervention (0-100), null before work starts. */
     private Integer workOrderProgress;
     private Boolean resolutionVerified;
+    /** SLA deadline ("fix before") set when the agent accepts the report. */
+    private LocalDateTime deadlineAt;
+    /** Citizens who tapped "I see it too" instead of duplicating the report. */
+    private int supportCount;
+    /** Failures at the same place/type in the last 6 months (1 = first time). */
+    private int recurrenceCount;
+    /** True when recurrenceCount >= 3 ("3rd failure in 6 months"). */
+    private boolean recurringFailure;
+    /** Distance in metres — only set by GET /api/incidents/nearby. */
+    private Double distanceMeters;
 
     public static IncidentResponse from(Incident incident) {
         if (incident == null) {
@@ -80,6 +90,10 @@ public class IncidentResponse {
                 .resolutionVerified(incident.getResolutionConfirmation() != null
                         ? incident.getResolutionConfirmation().getIsResolved()
                         : null)
+                .deadlineAt(incident.getDeadlineAt())
+                .supportCount(incident.getSupportCount())
+                .recurrenceCount(incident.getRecurrenceCount())
+                .recurringFailure(incident.getRecurrenceCount() >= 3)
                 .build();
     }
 }

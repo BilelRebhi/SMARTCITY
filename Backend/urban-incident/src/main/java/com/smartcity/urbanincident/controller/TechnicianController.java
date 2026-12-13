@@ -35,6 +35,17 @@ public class TechnicianController {
                 .orElseThrow(() -> new ResourceNotFoundException("Technician not found with id: " + id)));
     }
 
+    @PatchMapping("/{id}/duty-status")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICAL_TEAM')")
+    @Operation(summary = "Set duty status: FREE / BUSY (on the way) / ON_SITE / OFF_DUTY")
+    public ResponseEntity<Technician> setDutyStatus(@PathVariable Long id,
+                                                    @RequestParam com.smartcity.urbanincident.enums.DutyStatus status) {
+        Technician technician = technicianRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Technician not found with id: " + id));
+        technician.setDutyStatus(status);
+        return ResponseEntity.ok(technicianRepository.save(technician));
+    }
+
     @PatchMapping("/{id}/availability")
     @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICAL_TEAM')")
     @Operation(summary = "Toggle technician availability")

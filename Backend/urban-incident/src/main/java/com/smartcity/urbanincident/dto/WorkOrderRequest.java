@@ -38,4 +38,7 @@ public class WorkOrderRequest {
 
     @Schema(example = "1", description = "Optional: assign a technician right away")
     private Long technicianId;
+
+    @Schema(description = "Nearby ACCEPTED incidents grouped into the same visit (one work order, several incidents)")
+    private java.util.List<Long> additionalIncidentIds;
 }

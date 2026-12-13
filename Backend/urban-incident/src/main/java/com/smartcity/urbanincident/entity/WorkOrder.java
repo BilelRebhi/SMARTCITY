@@ -49,6 +49,12 @@ public class WorkOrder {
     
     @Column(name = "technician_id")
     private Long technicianId;
+
+    /** Nearby incidents grouped into this same intervention (same visit). */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "work_order_linked_incidents", joinColumns = @JoinColumn(name = "work_order_id"))
+    @Column(name = "linked_incident_id")
+    private java.util.List<Long> linkedIncidentIds = new java.util.ArrayList<>();
     
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "incident_id", nullable = false)
