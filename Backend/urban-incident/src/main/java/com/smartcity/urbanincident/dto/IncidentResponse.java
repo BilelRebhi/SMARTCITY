@@ -52,6 +52,8 @@ public class IncidentResponse {
     private boolean recurringFailure;
     /** Distance in metres — only set by GET /api/incidents/nearby. */
     private Double distanceMeters;
+    /** Planned visit date of the linked work order (shown as "Assigned · visit planned …" before work starts). */
+    private java.time.LocalDate plannedDate;
 
     public static IncidentResponse from(Incident incident) {
         if (incident == null) {
@@ -59,9 +61,11 @@ public class IncidentResponse {
         }
         Long workOrderId = null;
         Integer progress = null;
+        java.time.LocalDate plannedDate = null;
         if (incident.getWorkOrders() != null && !incident.getWorkOrders().isEmpty()) {
             var first = incident.getWorkOrders().get(0);
             workOrderId = first.getId();
+            plannedDate = first.getPlannedDate();
             if (first.getIntervention() != null) {
                 progress = first.getIntervention().getProgressPercent();
             }
@@ -94,6 +98,7 @@ public class IncidentResponse {
                 .supportCount(incident.getSupportCount())
                 .recurrenceCount(incident.getRecurrenceCount())
                 .recurringFailure(incident.getRecurrenceCount() >= 3)
+                .plannedDate(plannedDate)
                 .build();
     }
 }
