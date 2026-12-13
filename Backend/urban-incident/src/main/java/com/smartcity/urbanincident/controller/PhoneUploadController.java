@@ -30,12 +30,54 @@ public class PhoneUploadController {
 
     @PostMapping("/session")
     @Operation(summary = "Create a temporary upload session (5 min) for the QR code")
-    public ResponseEntity<Map<String, String>> createSession() {
+    public ResponseEntity<Map<String, Object>> createSession() {
         String token = phoneUploadService.createSession();
-        return ResponseEntity.ok(Map.of(
-                "token", token,
-                "path", "/api/media/phone/" + token,
-                "expiresAt", Instant.now().plus(PhoneUploadService.TTL).toString()));
+        java.util.List<String> hosts = detectLanHosts();
+        Map<String, Object> body = new java.util.LinkedHashMap<>();
+        body.put("token", token);
+        body.put("path", "/api/media/phone/" + token);
+        body.put("expiresAt", Instant.now().plus(PhoneUploadService.TTL).toString());
+        body.put("suggestedHosts", hosts);
+        body.put("suggestedHost", hosts.isEmpty() ? "" : hosts.get(0));
+        return ResponseEntity.ok(body);
+    }
+
+    /**
+     * Real LAN IPv4 addresses of this PC (physical adapters first, virtual
+     * VMware/Hyper-V/WSL adapters deprioritised) — the phone must use one of
+     * these, never "localhost" (which on the phone means the phone itself).
+     */
+    static java.util.List<String> detectLanHosts() {
+        java.util.List<String[]> candidates = new java.util.ArrayList<>();
+        try {
+            var interfaces = java.net.NetworkInterface.getNetworkInterfaces();
+            while (interfaces.hasMoreElements()) {
+                java.net.NetworkInterface iface = interfaces.nextElement();
+                if (!iface.isUp() || iface.isLoopback() || iface.isVirtual()) continue;
+                String name = (iface.getDisplayName() + " " + iface.getName()).toLowerCase();
+                boolean preferred = name.contains("wi-fi") || name.contains("wireless")
+                        || name.contains("ethernet") || name.contains("wi fi");
+                boolean virtualLooking = name.contains("vmware") || name.contains("virtual")
+                        || name.contains("hyper") || name.contains("wsl") || name.contains("docker")
+                        || name.contains("vethernet") || name.contains("loopback");
+                var addresses = iface.getInetAddresses();
+                while (addresses.hasMoreElements()) {
+                    java.net.InetAddress addr = addresses.nextElement();
+                    if (addr instanceof java.net.Inet4Address && !addr.isLoopbackAddress()) {
+                        String rank = virtualLooking ? "2" : (preferred ? "0" : "1");
+                        candidates.add(new String[]{addr.getHostAddress(), rank, name});
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            // fall through with whatever was collected
+        }
+        candidates.sort(java.util.Comparator.comparing(c -> c[1]));
+        java.util.List<String> hosts = new java.util.ArrayList<>();
+        for (String[] c : candidates) {
+            if (!hosts.contains(c[0])) hosts.add(c[0]);
+        }
+        return hosts;
     }
 
     @GetMapping(value = "/{token}", produces = MediaType.TEXT_HTML_VALUE)
