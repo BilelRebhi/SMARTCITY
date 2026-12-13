@@ -1,0 +1,51 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Municipality Responsible · Step 3</div>
+      <h1>Admin dashboard</h1>
+      <p>You organize the intervention: create the work order (one per incident), assign a technician and schedule the repair.</p>
+    </div>
+    <a class="u-btn u-btn-primary" routerLink="/urban-incident/admin/organize"><ui-icon name="calendar"></ui-icon> Organize an intervention</a>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+  @if (stats(); as s) {
+    <div class="u-grid-stats">
+      <div class="u-stat" style="--c:#00a8e8"><div class="num">{{ toOrganize() }}</div><div class="lbl">Accepted to organize</div></div>
+      <div class="u-stat" style="--c:#7c5cff"><div class="num">{{ s.openWorkOrders }}</div><div class="lbl">Open work orders</div></div>
+      <div class="u-stat" style="--c:#0a7dcc"><div class="num">{{ s.inProgress }}</div><div class="lbl">Incidents in progress</div></div>
+      <div class="u-stat" style="--c:#0fb5ba"><div class="num">{{ s.techniciansAvailable }}</div><div class="lbl">Technicians available</div></div>
+      <div class="u-stat" style="--c:#1fbf8f"><div class="num">{{ s.resolved }}</div><div class="lbl">Resolved</div></div>
+    </div>
+  }
+
+  <div class="u-card">
+    <h3>Latest work orders</h3>
+    @if (loading()) {
+      <p class="muted">Loading work orders…</p>
+    } @else if (workOrders().length === 0) {
+      <div class="u-empty"><span class="big">▤</span>No work order yet — organize an accepted incident first.</div>
+    } @else {
+      <div class="u-list">
+        @for (wo of workOrders(); track wo.id) {
+          <div class="u-item">
+            <div class="u-item-top">
+              <h4>{{ wo.title }}</h4>
+              <span class="u-tags">
+                @if (wo.priority) { <span class="u-prio" [class]="wo.priority">{{ wo.priority }}</span> }
+                <span class="u-chip" [class]="wo.status">{{ wo.status.replace('_', ' ') }}</span>
+              </span>
+            </div>
+            <div class="meta">Incident: {{ wo.incidentTitle }} @if (wo.plannedDate) { · Planned {{ wo.plannedDate | date:'dd MMM yyyy' }} }</div>
+            @if (wo.progressPercent !== null) {
+              <div class="u-progress"><i [style.width.%]="wo.progressPercent"></i></div>
+              <div class="u-progress-lbl"><span>Intervention progress</span><span>{{ wo.progressPercent }}%</span></div>
+            }
+          </div>
+        }
+      </div>
+    }
+    <a class="u-btn u-btn-ghost" style="margin-top:1rem" routerLink="/urban-incident/admin/work-orders"><ui-icon name="clipboard"></ui-icon> Open the work orders board</a>
+  </div>
+</div>

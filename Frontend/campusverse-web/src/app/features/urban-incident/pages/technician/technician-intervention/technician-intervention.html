@@ -1,0 +1,111 @@
+<div class="u-page">
+  <a class="back-link" routerLink="/urban-incident/technician/work-orders">← Back to my work orders</a>
+
+  @if (loading()) {
+    <p class="muted" style="margin-top:1rem">Loading the intervention…</p>
+  } @else if (error() && !workOrder()) {
+    <div class="alert error" style="margin-top:1rem">{{ error() }}</div>
+  } @else if (workOrder(); as wo) {
+    <div class="u-head" style="margin-top:.6rem">
+      <div>
+        <div class="u-eyebrow">Technician · Intervention</div>
+        <h1>{{ wo.title }}</h1>
+        <p>{{ wo.description || wo.incidentTitle }}</p>
+      </div>
+      <span class="u-tags">
+        @if (wo.priority) { <span class="u-prio" [class]="wo.priority">{{ wo.priority }}</span> }
+        <span class="u-chip" [class]="wo.status">{{ wo.status.replace('_', ' ') }}</span>
+      </span>
+    </div>
+
+    @if (error()) { <div class="alert error">{{ error() }}</div> }
+    @if (success()) { <div class="alert success">{{ success() }}</div> }
+
+    <div class="meta-line">
+      Incident #{{ wo.incidentId }} — {{ wo.incidentTitle }}
+      @if (wo.plannedDate) { · Planned {{ wo.plannedDate | date:'dd MMM yyyy' }} {{ wo.startTime || '' }} }
+      @if (wo.estimatedDuration) { · ~{{ wo.estimatedDuration }} min }
+      · {{ wo.address || '' }}
+    </div>
+
+    @if (!intervention()) {
+      <div class="u-card start-box">
+        @if (wo.technicianId) {
+          <h3>Ready to go on site?</h3>
+          <p class="muted">Starting marks the work order and the incident as <b>IN_PROGRESS</b> and notifies the citizen.</p>
+          <button type="button" class="u-btn u-btn-primary" [disabled]="busy()" (click)="start()">
+            @if (busy()) { <span class="u-spin"></span> Starting… } @else { <ui-icon name="play"></ui-icon> Start intervention }
+          </button>
+        } @else {
+          <div class="alert error" style="margin:0">No technician is assigned to this work order yet — ask the municipality responsible to assign you first.</div>
+        }
+      </div>
+    } @else if (intervention(); as iv) {
+      <div class="u-card">
+        <div class="ring-wrap">
+          <div class="ring">
+            <svg width="150" height="150" viewBox="0 0 150 150">
+              <defs>
+                <linearGradient id="uRingGrad" x1="0" x2="1"><stop offset="0" stop-color="#00a8e8"/><stop offset="1" stop-color="#1fbf8f"/></linearGradient>
+              </defs>
+              <circle cx="75" cy="75" r="62" fill="none" stroke="#e2effa" stroke-width="13"/>
+              <circle cx="75" cy="75" r="62" fill="none" stroke="url(#uRingGrad)" stroke-width="13" stroke-linecap="round"
+                      [attr.stroke-dasharray]="CIRC" [attr.stroke-dashoffset]="ringOffset(iv.completedAt ? 100 : progress())"/>
+            </svg>
+            <div class="ring-val">{{ iv.completedAt ? 100 : progress() }}<small>%</small></div>
+          </div>
+
+          <div class="ring-side">
+            <label>Progress — {{ iv.completedAt ? 'intervention completed' : progress() + '%' }}</label>
+            <input type="range" class="u-range" min="0" max="100" step="5"
+                   [ngModel]="progress()" (ngModelChange)="progress.set($event)" name="progress" [disabled]="!!iv.completedAt">
+            <label for="techDesc" style="margin-top:1rem">Work description</label>
+            <textarea id="techDesc" [(ngModel)]="workDescription" name="workDescription" rows="3"
+                      [disabled]="!!iv.completedAt" placeholder="What are you doing right now?"></textarea>
+            @if (!iv.completedAt) {
+              <button type="button" class="u-btn u-btn-ghost" [disabled]="busy()" (click)="saveProgress()">
+                @if (busy()) { <span class="u-spin"></span> Saving… } @else { <ui-icon name="clock"></ui-icon> Update progress }
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (iv.completedAt) {
+          <div class="done-box">
+            <h3>✓ Result recorded</h3>
+            <p>{{ iv.result }}</p>
+            <p class="muted">Completed {{ iv.completedAt | date:'dd MMM yyyy, HH:mm' }} — the citizen can now verify the resolution from “My Reports”.</p>
+            @if (iv.resultPhotoUrls.length) {
+              <div class="u-photos">
+                @for (u of iv.resultPhotoUrls; track $index) { <img [src]="u" alt="Result photo"> }
+              </div>
+            }
+          </div>
+        } @else {
+          <div style="margin-top:1.4rem">
+            <div class="form-grid">
+              <div class="full">
+                <label for="techResult">Final result *</label>
+                <textarea id="techResult" [(ngModel)]="result" name="result" rows="3"
+                          placeholder="e.g. Lamp replaced and tested — the street is lit again."></textarea>
+              </div>
+              <div class="full">
+                <label>Result photos (“after”)</label>
+                <label class="u-drop" for="techFiles"><ui-icon name="camera"></ui-icon> Upload “after” photos</label>
+                <input id="techFiles" type="file" accept="image/*" multiple hidden (change)="onPhotosSelected($event)">
+                @if (photoPreviews().length) {
+                  <div class="u-photos">
+                    @for (p of photoPreviews(); track $index) { <img [src]="p" alt="Result photo preview"> }
+                  </div>
+                }
+              </div>
+            </div>
+            <button type="button" class="u-btn u-btn-green u-btn-block" [disabled]="busy()" (click)="complete()">
+              @if (busy()) { <span class="u-spin"></span> Recording… } @else { <ui-icon name="check"></ui-icon> Complete repair · record result }
+            </button>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

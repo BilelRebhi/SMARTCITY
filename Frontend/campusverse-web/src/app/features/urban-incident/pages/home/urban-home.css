@@ -1,0 +1,34 @@
+.home { padding-top: .5rem; }
+.eyebrow { display: flex; align-items: center; gap: .6rem; font-weight: 900; letter-spacing: 2.5px; font-size: .78rem; color: #0b4f82; }
+.eyebrow i { width: 26px; height: 4px; border-radius: 4px; background: #0fb5ba; display: inline-block; }
+.home h1 { font-size: clamp(2rem, 4.5vw, 3.2rem); color: #073763; margin: .55rem 0 .3rem; letter-spacing: .2px; }
+.home h1 .grad { background: linear-gradient(90deg, #00a8e8, #0fb5ba); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.home .sub { color: #3d6488; font-weight: 700; max-width: 680px; line-height: 1.55; margin: 0 0 1.6rem; }
+
+.roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.1rem; }
+.role-card {
+  position: relative; display: block; text-decoration: none; background: #fff; border-radius: 20px; padding: 1.25rem 1.15rem 1.1rem;
+  border: 2px solid #dceefb; box-shadow: 0 12px 26px -16px rgba(7,55,99,.3); transition: .28s cubic-bezier(.2,.8,.3,1); animation: cardIn .6s cubic-bezier(.2,.8,.3,1) backwards;
+}
+@keyframes cardIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.role-card:hover { transform: translateY(-7px) rotate(-.4deg); border-color: #0fb5ba; box-shadow: 0 22px 40px -18px rgba(15,181,186,.5); }
+.role-icon { width: 56px; height: 56px; border-radius: 17px; display: grid; place-items: center; color: #fff; margin-bottom: .8rem; box-shadow: 0 10px 20px -8px rgba(7,55,99,.45); animation: bob 3.6s ease-in-out infinite; }
+.role-icon ui-icon { width: 28px; height: 28px; }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.role-card h3 { margin: 0; color: #073763; font-size: 1rem; line-height: 1.3; }
+.role-tag { display: inline-block; margin-top: .3rem; font-style: italic; font-weight: 800; font-size: .82rem; color: #0a7d8c; background: #e0f6f8; padding: .12rem .65rem; border-radius: 999px; }
+.role-card ul { list-style: none; margin: .7rem 0 .9rem; padding: 0; }
+.role-card li { font-size: .86rem; font-weight: 700; color: #40678a; padding: .18rem 0 .18rem 1rem; position: relative; }
+.role-card li::before { content: ""; position: absolute; left: 0; top: .55em; width: 7px; height: 7px; border-radius: 50%; background: #0fb5ba; }
+.role-card .open { display: inline-flex; align-items: center; gap: .45rem; font-weight: 900; font-size: .85rem; color: #00a8e8; }
+.role-card .open ui-icon { width: 16px; height: 16px; transition: .25s; }
+.role-card:hover .open ui-icon { transform: translateX(4px); }
+.role-arrow { position: absolute; right: -17px; top: 50%; transform: translateY(-50%); z-index: 2; width: 28px; height: 28px; border-radius: 50%; background: #00a8e8; color: #fff; display: grid; place-items: center; font-weight: 900; box-shadow: 0 8px 16px -6px rgba(0,168,232,.7); animation: nudge 1.6s ease-in-out infinite; }
+@keyframes nudge { 0%,100% { transform: translate(0,-50%); } 50% { transform: translate(3px,-50%); } }
+@media (max-width: 700px) { .role-arrow { display: none; } }
+
+.rules { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: 1.4rem; }
+.rules-label { font-weight: 900; color: #073763; letter-spacing: 1px; font-size: .85rem; display: flex; align-items: center; gap: .55rem; }
+.rules-label i { width: 22px; height: 4px; border-radius: 4px; background: #00a8e8; display: inline-block; }
+.rule-chip { font-size: .82rem; font-weight: 800; color: #0b4f82; background: rgba(255,255,255,.9); border: 1.5px solid #dceefb; padding: .5rem .8rem; border-radius: 12px; box-shadow: 0 6px 14px -8px rgba(7,55,99,.3); transition: .25s; }
+.rule-chip:hover { transform: translateY(-3px) rotate(-1deg); border-color: #0fb5ba; }

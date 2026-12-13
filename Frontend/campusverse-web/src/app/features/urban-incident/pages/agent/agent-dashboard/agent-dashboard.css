@@ -1,0 +1,4 @@
+.item-link { text-decoration: none; display: block; }
+.reviewed-row { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .65rem .2rem; border-bottom: 1px solid #e6f2fb; }
+.reviewed-row b { display: block; color: #073763; font-size: .92rem; }
+.reviewed-row small { color: #5f7f9c; font-weight: 700; }

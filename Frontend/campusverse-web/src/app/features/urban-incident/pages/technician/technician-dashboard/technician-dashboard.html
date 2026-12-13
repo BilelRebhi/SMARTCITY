@@ -1,0 +1,37 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Technician · Step 4</div>
+      <h1>Technician dashboard</h1>
+      <p>You are on the field. Pick your name, see the work orders assigned to you, then start the intervention and update your progress.</p>
+    </div>
+    <a class="u-btn u-btn-primary" routerLink="/urban-incident/technician/work-orders"><ui-icon name="wrench"></ui-icon> My work orders</a>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+  <label>Who are you?</label>
+  <div class="u-tech-grid">
+    @for (t of technicians(); track t.id) {
+      <div class="u-tech-card" [class.selected]="selectedTechnicianId === t.id" (click)="pick(t.id)">
+        <div class="u-avatar" [style.background]="t.avatarColor || '#00a8e8'">{{ initials(t.name) }}<span class="dot" [class.on]="t.available"></span></div>
+        <h5>{{ t.name }}</h5>
+        <p>{{ t.specialty }}</p>
+        <p>{{ t.available ? 'Available' : 'Unavailable' }}</p>
+      </div>
+    } @empty {
+      <p class="muted">No technician loaded.</p>
+    }
+  </div>
+
+  <div class="u-grid-stats" style="margin-top:1.2rem">
+    <div class="u-stat" style="--c:#7c5cff"><div class="num">{{ mine().length }}</div><div class="lbl">My work orders</div></div>
+    <div class="u-stat" style="--c:#0a7dcc"><div class="num">{{ mine().filter(w => w.status === 'IN_PROGRESS').length }}</div><div class="lbl">In progress</div></div>
+    <div class="u-stat" style="--c:#e8a100"><div class="num">{{ mine().filter(w => w.status === 'ASSIGNED').length }}</div><div class="lbl">To start</div></div>
+    <div class="u-stat" style="--c:#1fbf8f"><div class="num">{{ mine().filter(w => w.status === 'COMPLETED').length }}</div><div class="lbl">Completed</div></div>
+  </div>
+
+  @if (!loading() && mine().length === 0) {
+    <div class="u-empty"><span class="big">⚙</span>No work order assigned to this technician yet — the admin assigns them from “Organize Intervention”.</div>
+  }
+</div>

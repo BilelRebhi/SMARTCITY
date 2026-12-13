@@ -1,0 +1,92 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Municipality Responsible · Step 3</div>
+      <h1>Organize the intervention</h1>
+      <p>Accepted incidents are waiting below. Select one, create its unique work order, assign a technician and schedule the repair.</p>
+    </div>
+    <span class="u-chip ACCEPTED">{{ incidents().length }} accepted</span>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+  @if (success()) { <div class="alert success">{{ success() }}</div> }
+
+  <div class="u-two">
+    <div>
+      <h3 class="col-title">Accepted incidents</h3>
+      @if (loading()) {
+        <p class="muted">Loading…</p>
+      } @else if (incidents().length === 0) {
+        <div class="u-empty"><span class="big">▦</span>No accepted incident waiting.<br>Ask the agent to accept a report first.</div>
+      } @else {
+        <div class="u-list">
+          @for (inc of incidents(); track inc.id) {
+            <div class="u-item clickable" [class.selected]="selected()?.id === inc.id" (click)="select(inc)">
+              <div class="u-item-top">
+                <h4>{{ inc.title }}</h4>
+                <span class="u-tags">
+                  @if (inc.priority) { <span class="u-prio" [class]="inc.priority">{{ inc.priority }}</span> }
+                  <span class="u-chip" [class]="inc.status">{{ inc.status }}</span>
+                </span>
+              </div>
+              <div class="meta">{{ inc.category.replaceAll('_', ' ') }} · {{ inc.address || 'No address' }} · {{ inc.createdAt | date:'dd MMM yyyy' }}</div>
+              <p class="desc">{{ inc.description }}</p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div>
+      <h3 class="col-title">New work order</h3>
+      @if (selected(); as inc) {
+        <form class="u-card" (ngSubmit)="submit()">
+          <p class="muted" style="margin-top:0">For incident <b>#{{ inc.id }} — {{ inc.title }}</b> · priority inherited: <b>{{ inc.priority || 'MEDIUM' }}</b></p>
+          <div class="form-grid">
+            <div class="full">
+              <label for="woTitle">Work order title *</label>
+              <input id="woTitle" [(ngModel)]="title" name="title" required>
+            </div>
+            <div class="full">
+              <label for="woDesc">Description</label>
+              <textarea id="woDesc" [(ngModel)]="description" name="description" rows="3" placeholder="What must be done on site?"></textarea>
+            </div>
+            <div>
+              <label for="woDate">Planned date</label>
+              <input id="woDate" type="date" [(ngModel)]="plannedDate" name="plannedDate">
+            </div>
+            <div>
+              <label for="woDuration">Duration (minutes)</label>
+              <input id="woDuration" type="number" min="15" step="15" [(ngModel)]="estimatedDuration" name="estimatedDuration">
+            </div>
+            <div class="full">
+              <label for="woTime">Start time</label>
+              <input id="woTime" type="time" [(ngModel)]="startTime" name="startTime">
+            </div>
+          </div>
+
+          <label style="margin-top:1rem">Assign a technician (optional — or later from the board)</label>
+          <div class="u-tech-grid">
+            @for (t of technicians(); track t.id) {
+              <div class="u-tech-card" [class.selected]="technicianId === t.id" (click)="technicianId = t.id">
+                <div class="u-avatar" [style.background]="t.avatarColor || '#00a8e8'">{{ initials(t.name) }}<span class="dot" [class.on]="t.available"></span></div>
+                <h5>{{ t.name }}</h5>
+                <p>{{ t.specialty }}</p>
+                <p>{{ t.available ? 'Available' : 'Unavailable' }}</p>
+              </div>
+            } @empty {
+              <p class="muted">No technician loaded.</p>
+            }
+          </div>
+
+          <button type="submit" class="u-btn u-btn-primary u-btn-block" [disabled]="submitting()">
+            @if (submitting()) { <span class="u-spin"></span> Creating… }
+            @else { <ui-icon name="calendar"></ui-icon> Create the work order (one per incident) }
+          </button>
+        </form>
+      } @else {
+        <div class="u-empty"><span class="big">▤</span>Select an accepted incident on the left to create its work order.</div>
+      }
+    </div>
+  </div>
+</div>

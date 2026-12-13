@@ -1,0 +1,89 @@
+<div class="u-page">
+  <a class="back-link" routerLink="/urban-incident/agent/queue">← Back to the review queue</a>
+
+  @if (loading()) {
+    <p class="muted" style="margin-top:1rem">Loading the report…</p>
+  } @else if (error() && !incident()) {
+    <div class="alert error" style="margin-top:1rem">{{ error() }}</div>
+  } @else if (incident(); as inc) {
+    <div class="u-head" style="margin-top:.6rem">
+      <div>
+        <div class="u-eyebrow">Municipality Agent · Review &amp; validate</div>
+        <h1>{{ inc.title }}</h1>
+        <p>{{ inc.description }}</p>
+      </div>
+      <span class="u-chip" [class]="inc.status">{{ inc.status.replace('_', ' ') }}</span>
+    </div>
+
+    @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+    <div class="u-two">
+      <div class="u-card">
+        <h3>Check the report</h3>
+        <div class="meta-line">Reported by <b>{{ inc.citizenName }}</b> · {{ inc.createdAt | date:'dd MMM yyyy, HH:mm' }} · {{ inc.address || 'No address' }}</div>
+        <div class="meta-line">Current category: <b>{{ inc.category.replaceAll('_', ' ') }}</b> · Coordinates: {{ inc.latitude }}, {{ inc.longitude }}</div>
+        @if (inc.photoUrls.length) {
+          <div class="u-photos big">
+            @for (u of inc.photoUrls; track $index) { <img [src]="u" alt="Incident photo"> }
+          </div>
+        } @else {
+          <p class="muted">No photo attached to this report.</p>
+        }
+        <div style="margin-top:1rem">
+          <ui-mini-map [incidents]="[inc]"></ui-mini-map>
+        </div>
+        <p class="muted" style="margin-top:.6rem">The pin shows where the citizen reported the incident.</p>
+      </div>
+
+      <form class="u-card" (ngSubmit)="submit()">
+        <h3>Your decision</h3>
+        <label>Decision</label>
+        <div class="u-decision">
+          <button type="button" [class.on-accept]="decision === 'ACCEPT'" (click)="decision = 'ACCEPT'">✓ Accept</button>
+          <button type="button" [class.on-reject]="decision === 'REJECT'" (click)="decision = 'REJECT'">✕ Reject</button>
+        </div>
+
+        <div class="form-grid" style="margin-top:1rem">
+          <div>
+            <label for="category">Category</label>
+            <select id="category" [(ngModel)]="category" name="category">
+              @for (c of categories; track c) { <option [value]="c">{{ c.replaceAll('_', ' ') }}</option> }
+            </select>
+          </div>
+          <div>
+            <label for="severity">Severity</label>
+            <select id="severity" [(ngModel)]="severity" name="severity">
+              @for (s of severities; track s) { <option [value]="s">{{ s }}</option> }
+            </select>
+          </div>
+          <div class="full">
+            <label>Priority (Low → Critical)</label>
+            <div class="u-seg">
+              @for (p of priorities; track p) {
+                <button type="button" [class]="(priority === p ? 'on-' : '') + p" (click)="priority = p"
+                        [style.opacity]="priority === p ? 1 : .55">{{ p }}</button>
+              }
+            </div>
+          </div>
+          <div>
+            <label for="reviewedBy">Your name</label>
+            <input id="reviewedBy" [(ngModel)]="reviewedBy" name="reviewedBy">
+          </div>
+          @if (decision === 'REJECT') {
+            <div>
+              <label for="reason">Rejection reason *</label>
+              <input id="reason" [(ngModel)]="rejectionReason" name="rejectionReason" placeholder="Why is this report refused?">
+            </div>
+          }
+        </div>
+
+        <button type="submit" class="u-btn u-btn-block" [class.u-btn-green]="decision === 'ACCEPT'" [class.u-btn-red]="decision === 'REJECT'" [disabled]="submitting()">
+          @if (submitting()) { <span class="u-spin"></span> Saving… }
+          @else if (decision === 'ACCEPT') { <ui-icon name="check"></ui-icon> Accept — notify the citizen }
+          @else { <ui-icon name="flag"></ui-icon> Reject — notify the citizen }
+        </button>
+        <p class="muted" style="margin-top:.6rem">Accepted incidents move automatically to the municipality responsible's “Organize” list.</p>
+      </form>
+    </div>
+  }
+</div>

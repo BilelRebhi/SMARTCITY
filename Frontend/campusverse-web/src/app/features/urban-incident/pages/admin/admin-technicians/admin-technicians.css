@@ -1,0 +1,6 @@
+.u-tech-grid.big { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.static-card { cursor: default; }
+.static-card:hover { transform: none; }
+.avail { display: inline-block; margin-top: .5rem; font-size: .72rem; font-weight: 900; padding: .3rem .65rem; border-radius: 999px; background: #eef2f6; color: #5f7f9c; }
+.avail.on { background: #e6f9f1; color: #0d7a55; }
+.small-btn { margin-top: .7rem; padding: .45rem .8rem; font-size: .82rem; }

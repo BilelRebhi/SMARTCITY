@@ -18,6 +18,10 @@ import { RouterLink } from '@angular/router';
         <h2>Municipal Services</h2>
         <p class="muted">Browse service catalogue, submit online applications, and track processing status.</p>
       </a>
+      <a class="card tile" routerLink="/urban-incident">
+        <h2>Urban Incident</h2>
+        <p class="muted">Citizens report incidents, the municipality validates, organizes work orders and technicians repair — with a dashboard per actor.</p>
+      </a>
     </div>
   `,
   styles: `

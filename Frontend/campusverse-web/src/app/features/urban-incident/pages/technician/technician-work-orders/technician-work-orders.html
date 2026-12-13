@@ -1,0 +1,54 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Technician · Assignments</div>
+      <h1>My work orders</h1>
+      <p>Work orders assigned to you by the municipality responsible. Open one to start the repair, update progress and record the result.</p>
+    </div>
+    <button type="button" class="u-btn u-btn-ghost" (click)="loadMine()"><ui-icon name="clock"></ui-icon> Refresh</button>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+  <label>Who are you?</label>
+  <div class="u-tech-grid">
+    @for (t of technicians(); track t.id) {
+      <div class="u-tech-card" [class.selected]="selectedTechnicianId === t.id" (click)="pick(t.id)">
+        <div class="u-avatar" [style.background]="t.avatarColor || '#00a8e8'">{{ initials(t.name) }}<span class="dot" [class.on]="t.available"></span></div>
+        <h5>{{ t.name }}</h5>
+        <p>{{ t.specialty }}</p>
+      </div>
+    }
+  </div>
+
+  <h3 class="section">Assigned to you</h3>
+  @if (loading()) {
+    <p class="muted">Loading your work orders…</p>
+  } @else if (mine().length === 0) {
+    <div class="u-empty"><span class="big">⚙</span>No work order assigned to this technician yet.</div>
+  } @else {
+    <div class="u-list">
+      @for (wo of mine(); track wo.id) {
+        <div class="u-item clickable" (click)="openIntervention(wo.id)">
+          <div class="u-item-top">
+            <h4>{{ wo.title }}</h4>
+            <span class="u-tags">
+              @if (wo.priority) { <span class="u-prio" [class]="wo.priority">{{ wo.priority }}</span> }
+              <span class="u-chip" [class]="wo.status">{{ wo.status.replace('_', ' ') }}</span>
+            </span>
+          </div>
+          <div class="meta">{{ wo.incidentTitle }} · {{ wo.address || '' }} @if (wo.plannedDate) { · Planned {{ wo.plannedDate | date:'dd MMM yyyy' }} {{ wo.startTime || '' }} }</div>
+          @if (wo.description) { <p class="desc">{{ wo.description }}</p> }
+          @if (wo.progressPercent !== null) {
+            <div class="u-progress"><i [style.width.%]="wo.progressPercent"></i></div>
+            <div class="u-progress-lbl"><span>Progress</span><span>{{ wo.progressPercent }}%</span></div>
+          }
+          <span class="u-btn u-btn-primary open-btn">
+            <ui-icon name="play"></ui-icon>
+            {{ wo.status === 'COMPLETED' ? 'View result' : wo.interventionId ? 'Continue intervention' : 'Start intervention' }}
+          </span>
+        </div>
+      }
+    </div>
+  }
+</div>

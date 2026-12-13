@@ -1,0 +1,64 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Citizen space</div>
+      <h1>My citizen dashboard</h1>
+      <p>Welcome back. Report a new problem in one click, or follow the progress of your reports — from “Reported” to “Verified”.</p>
+    </div>
+    <a class="u-btn u-btn-primary" routerLink="/urban-incident/citizen/report"><ui-icon name="pin"></ui-icon> Report an incident</a>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+  <div class="u-grid-stats">
+    <div class="u-stat" style="--c:#00a8e8"><div class="num">{{ incidents().length }}</div><div class="lbl">My reports</div></div>
+    <div class="u-stat" style="--c:#ff7a45"><div class="num">{{ count('REPORTED') }}</div><div class="lbl">Waiting review</div></div>
+    <div class="u-stat" style="--c:#0a7dcc"><div class="num">{{ count('IN_PROGRESS') + count('ASSIGNED') }}</div><div class="lbl">Repair ongoing</div></div>
+    <div class="u-stat" style="--c:#1fbf8f"><div class="num">{{ count('RESOLVED') }}</div><div class="lbl">To verify</div></div>
+    <div class="u-stat" style="--c:#0d9d6c"><div class="num">{{ count('VERIFIED') }}</div><div class="lbl">Verified</div></div>
+  </div>
+
+  <div class="u-two">
+    <div class="u-card">
+      <h3>City live map — my reports</h3>
+      <p class="muted" style="margin:.2rem 0 .8rem">Coloured pulsing pins = your incidents. Click one to track it.</p>
+      <ui-mini-map [incidents]="incidents()" (incidentSelected)="openTrack($event)"></ui-mini-map>
+      <div class="legend">
+        <span><i style="background:#ff7a45"></i>Reported</span>
+        <span><i style="background:#00a8e8"></i>Accepted</span>
+        <span><i style="background:#7c5cff"></i>Assigned</span>
+        <span><i style="background:#0a7dcc"></i>In progress</span>
+        <span><i style="background:#1fbf8f"></i>Resolved</span>
+        <span><i style="background:#0d9d6c"></i>Verified</span>
+      </div>
+    </div>
+
+    <div class="u-card">
+      <h3>Latest reports</h3>
+      @if (loading()) {
+        <p class="muted">Loading your reports…</p>
+      } @else if (incidents().length === 0) {
+        <div class="u-empty"><span class="big">⌖</span>No report yet.<br><a routerLink="/urban-incident/citizen/report">Report your first incident</a></div>
+      } @else {
+        <div class="u-list">
+          @for (inc of incidents(); track inc.id) {
+            <div class="u-item clickable" (click)="openTrack(inc.id)">
+              <div class="u-item-top">
+                <h4>{{ inc.title }}</h4>
+                <span class="u-tags">
+                  @if (inc.priority) { <span class="u-prio" [class]="inc.priority">{{ inc.priority }}</span> }
+                  <span class="u-chip" [class]="inc.status">{{ inc.status.replace('_', ' ') }}</span>
+                </span>
+              </div>
+              <div class="meta">{{ inc.category }} · {{ inc.createdAt | date:'dd MMM yyyy' }}</div>
+              @if (inc.workOrderProgress !== null) {
+                <div class="u-progress"><i [style.width.%]="inc.workOrderProgress"></i></div>
+                <div class="u-progress-lbl"><span>Repair progress</span><span>{{ inc.workOrderProgress }}%</span></div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

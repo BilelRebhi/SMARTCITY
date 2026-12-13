@@ -1,0 +1,93 @@
+<div class="u-page">
+  <a class="back-link" routerLink="/urban-incident/citizen/my-reports">← Back to my reports</a>
+
+  @if (loading()) {
+    <p class="muted" style="margin-top:1rem">Loading tracking…</p>
+  } @else if (error() && !incident()) {
+    <div class="alert error" style="margin-top:1rem">{{ error() }}</div>
+  } @else if (incident(); as inc) {
+    <div class="u-head" style="margin-top:.6rem">
+      <div>
+        <div class="u-eyebrow">Citizen · Status tracking</div>
+        <h1>{{ inc.title }}</h1>
+        <p>{{ inc.description }}</p>
+      </div>
+      <span class="u-tags">
+        @if (inc.priority) { <span class="u-prio" [class]="inc.priority">{{ inc.priority }}</span> }
+        <span class="u-chip" [class]="inc.status">{{ inc.status.replace('_', ' ') }}</span>
+      </span>
+    </div>
+
+    @if (error()) { <div class="alert error">{{ error() }}</div> }
+    @if (success()) { <div class="alert success">{{ success() }}</div> }
+
+    <div class="u-two">
+      <div>
+        <div class="u-card">
+          <h3>Workflow progress</h3>
+          <div class="stepper">
+            <div class="fill-line" [style.width.%]="(stepIndex(inc) / 5) * 84"></div>
+            @for (s of steps; track s; let i = $index) {
+              <div class="step" [class.done]="i < stepIndex(inc)" [class.now]="i === stepIndex(inc)">
+                <div class="dot">{{ i < stepIndex(inc) ? '✓' : i + 1 }}</div>
+                <span>{{ s }}</span>
+              </div>
+            }
+          </div>
+          @if (inc.workOrderProgress !== null) {
+            <div class="u-progress"><i [style.width.%]="inc.workOrderProgress"></i></div>
+            <div class="u-progress-lbl"><span>Repair progress</span><span>{{ inc.workOrderProgress }}%</span></div>
+          }
+          <dl class="kv">
+            <dt>Category</dt><dd>{{ inc.category.replaceAll('_', ' ') }}</dd>
+            <dt>Address</dt><dd>{{ inc.address || '—' }}</dd>
+            <dt>Location</dt><dd>{{ inc.latitude }}, {{ inc.longitude }}</dd>
+            <dt>Reported</dt><dd>{{ inc.createdAt | date:'dd MMM yyyy, HH:mm' }}</dd>
+            @if (inc.reviewedBy) { <dt>Reviewed by</dt><dd>{{ inc.reviewedBy }} · {{ inc.reviewedAt | date:'dd MMM yyyy, HH:mm' }}</dd> }
+            @if (inc.status === 'REJECTED') { <dt>Rejection</dt><dd>{{ inc.rejectionReason }}</dd> }
+          </dl>
+          @if (inc.photoUrls.length) {
+            <div class="u-photos">
+              @for (u of inc.photoUrls; track $index) { <img [src]="u" alt="Incident photo"> }
+            </div>
+          }
+        </div>
+
+        @if (inc.status === 'RESOLVED') {
+          <div class="u-card verify-box">
+            <h3><ui-icon name="shield"></ui-icon> Resolution verification</h3>
+            <p class="muted">The technician recorded a result. Is the problem really fixed?</p>
+            <label for="feedback">Your feedback</label>
+            <textarea id="feedback" [(ngModel)]="feedback" rows="3" placeholder="e.g. Perfect, the pothole is gone. Thank you!"></textarea>
+            <div class="row" style="margin-top:.8rem">
+              <button type="button" class="u-btn u-btn-green" [disabled]="verifying()" (click)="verify(true)"><ui-icon name="check"></ui-icon> Yes, resolved</button>
+              <button type="button" class="u-btn u-btn-red" [disabled]="verifying()" (click)="verify(false)"><ui-icon name="flag"></ui-icon> Not fixed</button>
+            </div>
+          </div>
+        }
+        @if (inc.status === 'VERIFIED') {
+          <div class="u-card verified-box">
+            <h3>✓ Resolution verified</h3>
+            <p class="muted">You confirmed the repair. The municipality keeps the full history below.{{ confirmation()?.feedback ? ' Your feedback: “' + confirmation()!.feedback + '”' : '' }}</p>
+          </div>
+        }
+      </div>
+
+      <div class="u-card">
+        <h3>Status tracking timeline</h3>
+        <div class="timeline">
+          @for (e of timeline(); track $index) {
+            <div class="tl-event">
+              <span class="actor" [style.background]="actorColors[e.actor] || '#00a8e8'">{{ e.actor }}</span>
+              <h5>{{ e.action }}</h5>
+              <p>{{ e.detail }}</p>
+              <time>{{ e.at | date:'dd MMM yyyy, HH:mm' }}</time>
+            </div>
+          } @empty {
+            <p class="muted">No timeline events yet.</p>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

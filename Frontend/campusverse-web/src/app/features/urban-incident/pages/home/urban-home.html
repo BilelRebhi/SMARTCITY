@@ -1,0 +1,39 @@
+<div class="u-page home">
+  <div class="eyebrow"><i></i>04 / WORKFLOW &amp; ROLES</div>
+  <h1>HOW THE <span class="grad">WORKFLOW MOVES</span></h1>
+  <p class="sub">Each actor performs a specific step in the incident lifecycle. Choose your role to open <b>your own dashboard</b> — with its sidebar and its functionalities.</p>
+
+  <div class="roles">
+    @for (r of roles; track r.path; let i = $index) {
+      <a class="role-card" [routerLink]="r.path" [style.animation-delay.ms]="i * 90">
+        @if (i < 3) { <span class="role-arrow">›</span> }
+        <div class="role-icon" [style.background]="r.accent"><ui-icon [name]="r.icon"></ui-icon></div>
+        <h3>{{ r.label }}</h3>
+        <span class="role-tag">{{ r.tag }}</span>
+        <ul>
+          @for (p of r.points; track p) { <li>{{ p }}</li> }
+        </ul>
+        <span class="open">Open dashboard <ui-icon name="arrow"></ui-icon></span>
+      </a>
+    }
+  </div>
+
+  <div class="rules">
+    <span class="rules-label"><i></i>BUSINESS RULES</span>
+    <span class="rule-chip">◆ One work order per task</span>
+    <span class="rule-chip">◆ Priority: Low → Critical</span>
+    <span class="rule-chip">◆ Status tracking</span>
+    <span class="rule-chip">◆ Resolution verification</span>
+  </div>
+
+  @if (stats(); as s) {
+    <div class="u-grid-stats" style="margin-top:1.2rem">
+      <div class="u-stat" style="--c:#00a8e8"><div class="num">{{ s.totalIncidents }}</div><div class="lbl">Total incidents</div></div>
+      <div class="u-stat" style="--c:#ff7a45"><div class="num">{{ s.reported }}</div><div class="lbl">Waiting review</div></div>
+      <div class="u-stat" style="--c:#0a7dcc"><div class="num">{{ s.inProgress }}</div><div class="lbl">In progress</div></div>
+      <div class="u-stat" style="--c:#1fbf8f"><div class="num">{{ s.resolved }}</div><div class="lbl">Resolved</div></div>
+      <div class="u-stat" style="--c:#7c5cff"><div class="num">{{ s.openWorkOrders }}</div><div class="lbl">Open work orders</div></div>
+      <div class="u-stat" style="--c:#0fb5ba"><div class="num">{{ s.techniciansAvailable }}</div><div class="lbl">Technicians available</div></div>
+    </div>
+  }
+</div>

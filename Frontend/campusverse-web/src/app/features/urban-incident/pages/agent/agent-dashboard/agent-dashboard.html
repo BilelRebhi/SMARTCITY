@@ -1,0 +1,63 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Municipality Agent · Step 2</div>
+      <h1>Agent dashboard</h1>
+      <p>Review the reports sent by citizens: validate the serious ones (category + priority) so the responsible admin can organize the intervention, or reject with a reason.</p>
+    </div>
+    <a class="u-btn u-btn-primary" routerLink="/urban-incident/agent/queue"><ui-icon name="check"></ui-icon> Open the review queue</a>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+  @if (stats(); as s) {
+    <div class="u-grid-stats">
+      <div class="u-stat" style="--c:#ff7a45"><div class="num">{{ waiting().length }}</div><div class="lbl">Waiting review</div></div>
+      <div class="u-stat" style="--c:#00a8e8"><div class="num">{{ s.accepted }}</div><div class="lbl">Accepted</div></div>
+      <div class="u-stat" style="--c:#ff5d73"><div class="num">{{ s.rejected }}</div><div class="lbl">Rejected</div></div>
+      <div class="u-stat" style="--c:#0fb5ba"><div class="num">{{ s.totalIncidents }}</div><div class="lbl">Total incidents</div></div>
+    </div>
+  }
+
+  <div class="u-two">
+    <div class="u-card">
+      <h3>Waiting for your review</h3>
+      @if (loading()) {
+        <p class="muted">Loading the queue…</p>
+      } @else if (waiting().length === 0) {
+        <div class="u-empty"><span class="big">✓</span>The queue is empty — every report has been reviewed.</div>
+      } @else {
+        <div class="u-list">
+          @for (inc of waiting(); track inc.id) {
+            <a class="u-item clickable item-link" [routerLink]="['/urban-incident/agent/review', inc.id]">
+              <div class="u-item-top">
+                <h4>{{ inc.title }}</h4>
+                <span class="u-chip" [class]="inc.status">{{ inc.status.replace('_', ' ') }}</span>
+              </div>
+              <div class="meta">{{ inc.category.replaceAll('_', ' ') }} · by {{ inc.citizenName }} · {{ inc.createdAt | date:'dd MMM yyyy' }}</div>
+              <p class="desc">{{ inc.description }}</p>
+            </a>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="u-card">
+      <h3>Recently reviewed</h3>
+      @for (inc of reviewed(); track inc.id) {
+        <div class="reviewed-row">
+          <div>
+            <b>{{ inc.title }}</b>
+            <small>{{ inc.reviewedBy }} · {{ inc.reviewedAt | date:'dd MMM yyyy' }}</small>
+          </div>
+          <span class="u-tags">
+            @if (inc.priority) { <span class="u-prio" [class]="inc.priority">{{ inc.priority }}</span> }
+            <span class="u-chip" [class]="inc.status">{{ inc.status.replace('_', ' ') }}</span>
+          </span>
+        </div>
+      } @empty {
+        <p class="muted">Nothing reviewed yet in this session.</p>
+      }
+    </div>
+  </div>
+</div>

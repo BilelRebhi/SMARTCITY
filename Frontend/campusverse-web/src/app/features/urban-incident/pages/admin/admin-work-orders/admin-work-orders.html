@@ -1,0 +1,57 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Municipality Responsible · Board</div>
+      <h1>Work orders board</h1>
+      <p>Every intervention organized by the municipality. Assign a technician to unassigned orders, schedule repairs, and follow live progress.</p>
+    </div>
+    <button type="button" class="u-btn u-btn-ghost" (click)="load()"><ui-icon name="clock"></ui-icon> Refresh</button>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+  @if (success()) { <div class="alert success">{{ success() }}</div> }
+
+  @if (loading()) {
+    <p class="muted">Loading work orders…</p>
+  } @else if (workOrders().length === 0) {
+    <div class="u-empty"><span class="big">▤</span>No work order yet. Create one from the Organize page.</div>
+  } @else {
+    <div class="u-list">
+      @for (wo of workOrders(); track wo.id) {
+        <div class="u-item">
+          <div class="u-item-top">
+            <h4>{{ wo.title }}</h4>
+            <span class="u-tags">
+              @if (wo.priority) { <span class="u-prio" [class]="wo.priority">{{ wo.priority }}</span> }
+              <span class="u-chip" [class]="wo.status">{{ wo.status.replace('_', ' ') }}</span>
+            </span>
+          </div>
+          <div class="meta">
+            Incident #{{ wo.incidentId }} — {{ wo.incidentTitle }} · {{ wo.address || '' }}
+            @if (wo.plannedDate) { · Planned {{ wo.plannedDate | date:'dd MMM yyyy' }} {{ wo.startTime || '' }} }
+          </div>
+          @if (wo.description) { <p class="desc">{{ wo.description }}</p> }
+          <div class="meta" style="margin-top:.35rem">Technician: <b>{{ techName(wo.technicianId) }}</b></div>
+          @if (wo.progressPercent !== null) {
+            <div class="u-progress"><i [style.width.%]="wo.progressPercent"></i></div>
+            <div class="u-progress-lbl"><span>Intervention progress</span><span>{{ wo.progressPercent }}%</span></div>
+          }
+          @if (wo.resultNotes) { <p class="desc"><b>Result:</b> {{ wo.resultNotes }}</p> }
+
+          <div class="row" style="margin-top:.8rem">
+            @if (!wo.technicianId) {
+              <select [(ngModel)]="assignChoice[wo.id]" [name]="'assign-' + wo.id" style="width:230px" aria-label="Technician to assign">
+                @for (t of technicians(); track t.id) { <option [ngValue]="t.id">{{ t.name }} — {{ t.specialty }}</option> }
+              </select>
+              <button type="button" class="u-btn u-btn-primary" (click)="assign(wo)"><ui-icon name="users"></ui-icon> Assign technician</button>
+            }
+            @if (wo.status === 'ASSIGNED' || wo.status === 'PENDING') {
+              <input type="date" [(ngModel)]="scheduleDate[wo.id]" [name]="'sched-' + wo.id" aria-label="Planned date">
+              <button type="button" class="u-btn u-btn-ghost" (click)="schedule(wo)"><ui-icon name="calendar"></ui-icon> Schedule repair</button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

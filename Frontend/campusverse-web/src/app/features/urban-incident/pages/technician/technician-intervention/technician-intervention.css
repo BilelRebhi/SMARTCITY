@@ -1,0 +1,14 @@
+.back-link { color: #0b4f82; font-weight: 800; text-decoration: none; font-size: .9rem; }
+.back-link:hover { text-decoration: underline; }
+.meta-line { font-weight: 700; color: #41678a; margin: .2rem 0 1.1rem; }
+.start-box { max-width: 560px; }
+.ring-wrap { display: flex; gap: 1.6rem; align-items: flex-start; flex-wrap: wrap; }
+.ring { position: relative; width: 150px; height: 150px; flex: none; }
+.ring svg { transform: rotate(-90deg); }
+.ring circle:last-of-type { transition: stroke-dashoffset .6s cubic-bezier(.2,.8,.3,1); }
+.ring-val { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2rem; font-weight: 900; color: #073763; }
+.ring-val small { font-size: .8rem; color: #5f7f9c; }
+.ring-side { flex: 1; min-width: 240px; }
+.done-box { margin-top: 1.3rem; background: #f2fbf6; border: 2px solid #bdeeda; border-radius: 16px; padding: 1rem 1.2rem; }
+.done-box h3 { margin: 0 0 .35rem; color: #0d7a55; }
+.done-box p { margin: .25rem 0; color: #41678a; }

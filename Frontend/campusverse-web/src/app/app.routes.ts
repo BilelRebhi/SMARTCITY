@@ -14,5 +14,8 @@ export const routes: Routes = [
   // Municipal Services (Bilel)
   { path: 'municipal', loadChildren: () => import('./features/municipal/municipal.routes').then(m => m.MUNICIPAL_ROUTES) },
 
+  // Urban Incident (Sarah) — one sidebar dashboard per actor: citizen / agent / admin / technician
+  { path: 'urban-incident', loadChildren: () => import('./features/urban-incident/urban-incident.routes').then(m => m.URBAN_INCIDENT_ROUTES) },
+
   { path: '**', redirectTo: '' }
 ];

@@ -1,0 +1,71 @@
+<div class="shell">
+  <!-- ================= Sidebar (one per actor, fed by the route data) ================= -->
+  <aside class="sidebar">
+    <div class="side-brand">
+      <span class="side-badge" [style.background]="data().accent"><ui-icon name="pin"></ui-icon></span>
+      <div>
+        <div class="side-name">URBAN <span>PULSE</span></div>
+        <div class="side-sub">Smart City · Incident MS</div>
+      </div>
+    </div>
+
+    <div class="side-role" [style.background]="data().accent">
+      <div class="role-label">{{ data().roleLabel }}</div>
+      <div class="role-tag">{{ data().roleTag }}</div>
+    </div>
+
+    <nav class="side-nav">
+      @for (item of data().nav; track item.path) {
+        <a [routerLink]="[data().basePath, item.path]" routerLinkActive="active" class="nav-item">
+          <ui-icon [name]="item.icon"></ui-icon><span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="side-foot">
+      <div class="foot-title">Switch workspace</div>
+      @for (r of otherRoles; track r.path) {
+        @if (!data().basePath || r.path.split('/')[2] !== data().basePath.split('/')[2]) {
+          <a [routerLink]="r.path" class="switch-link">{{ r.label }}<ui-icon name="arrow"></ui-icon></a>
+        }
+      }
+      <a routerLink="/" class="switch-link home"><ui-icon name="home"></ui-icon> CampusVerse home</a>
+    </div>
+  </aside>
+
+  <!-- ================= Content ================= -->
+  <section class="content-wrap">
+    <header class="content-top">
+      <div>
+        <div class="crumb">Urban Incident <span>/</span> {{ data().roleLabel }}</div>
+        <div class="page-title">{{ currentLabel() || data().roleLabel }}</div>
+      </div>
+      <div class="top-actions">
+        <a class="swagger-link" href="http://localhost:8082/swagger-ui.html" target="_blank" rel="noopener">Swagger ↗</a>
+        <div class="bell-box">
+          <button type="button" class="bell-btn" (click)="toggleNotifications()" aria-label="Notifications">
+            <ui-icon name="bell"></ui-icon>
+            @if (unreadCount) { <span class="bell-count">{{ unreadCount }}</span> }
+          </button>
+          @if (notifOpen()) {
+            <div class="notif-panel">
+              <div class="notif-title">Notifications</div>
+              @for (n of notifications(); track n.id) {
+                <button type="button" class="notif-item" [class.read]="n.isRead" (click)="markRead(n)">
+                  {{ n.message }}
+                  <small>{{ n.createdAt | date:'dd MMM yyyy HH:mm' }} · {{ n.isRead ? 'read' : 'unread' }}</small>
+                </button>
+              } @empty {
+                <div class="notif-item read">No notifications yet — one is created at every workflow step.</div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main class="content-body">
+      <router-outlet></router-outlet>
+    </main>
+  </section>
+</div>

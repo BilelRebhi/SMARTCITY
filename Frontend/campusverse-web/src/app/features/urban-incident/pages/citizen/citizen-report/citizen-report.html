@@ -1,0 +1,86 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Citizen · Step 1</div>
+      <h1>Report an incident</h1>
+      <p>Describe the problem, attach photos and pin its exact location on the map. The municipality agent will then review your report.</p>
+    </div>
+    <span class="u-chip REPORTED">New report</span>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+  <form (ngSubmit)="submit()" class="u-two">
+    <div class="u-card">
+      <div class="form-grid">
+        <div class="full">
+          <label for="title">Title *</label>
+          <input id="title" [(ngModel)]="title" name="title" required placeholder="e.g. Deep pothole near the tram crossing">
+        </div>
+        <div>
+          <label for="category">Category</label>
+          <select id="category" [(ngModel)]="category" name="category">
+            @for (c of categories; track c) { <option [value]="c">{{ c.replaceAll('_', ' ') }}</option> }
+          </select>
+        </div>
+        <div>
+          <label for="address">Address</label>
+          <input id="address" [(ngModel)]="address" name="address" placeholder="Street, district, landmark…">
+        </div>
+        <div class="full">
+          <label for="description">Description *</label>
+          <textarea id="description" [(ngModel)]="description" name="description" rows="4" required
+                    placeholder="What did you see? Since when? Is it dangerous for pedestrians or drivers?"></textarea>
+        </div>
+        <div class="full">
+          <label>Photo URL</label>
+          <div class="row">
+            <input [(ngModel)]="photoUrlInput" name="photoUrl" placeholder="https://…" style="flex:1">
+            <button type="button" class="u-btn u-btn-ghost" (click)="addPhotoUrl()"><ui-icon name="camera"></ui-icon> Add URL</button>
+          </div>
+          @if (photoUrls().length) {
+            <div class="u-photos">
+              @for (url of photoUrls(); track $index) {
+                <span class="thumb-wrap">
+                  <img [src]="url" alt="Incident photo">
+                  <button type="button" (click)="removePhotoUrl($index)" title="Remove">×</button>
+                </span>
+              }
+            </div>
+          }
+        </div>
+        <div class="full">
+          <label>Upload photos</label>
+          <label class="u-drop" for="files">
+            <ui-icon name="camera"></ui-icon>
+            <div>Click to upload photos of the incident</div>
+            <small class="muted">JPG / PNG — stored by the micro-service, then attached to your report</small>
+          </label>
+          <input id="files" type="file" accept="image/*" multiple hidden (change)="onFilesSelected($event)">
+          @if (filePreviews().length) {
+            <div class="u-photos">
+              @for (p of filePreviews(); track $index) { <img [src]="p" alt="Selected photo"> }
+            </div>
+            <small class="muted">{{ selectedFiles().length }} photo(s) ready to upload</small>
+          }
+        </div>
+      </div>
+
+      <button type="submit" class="u-btn u-btn-primary u-btn-block" [disabled]="submitting()">
+        @if (submitting()) { <span class="u-spin"></span> Sending to the municipality… }
+        @else { <ui-icon name="send"></ui-icon> Send the report }
+      </button>
+    </div>
+
+    <div class="u-card">
+      <h3><ui-icon name="pin"></ui-icon> Pin the location</h3>
+      <p class="muted" style="margin:.25rem 0 .8rem">Click anywhere on the city map — the red pin follows your click and its coordinates are sent with the report.</p>
+      <ui-mini-map [clickable]="true" [draftLat]="draftLat" [draftLng]="draftLng" (pinPicked)="onPinPicked($event)"></ui-mini-map>
+      <div class="pin-readout">
+        <ui-icon name="pin"></ui-icon>
+        <span>Latitude <b>{{ draftLat?.toFixed(4) }}</b> · Longitude <b>{{ draftLng?.toFixed(4) }}</b></span>
+      </div>
+      <p class="muted" style="margin-top:.7rem">The agent and the technician will see this exact spot when reviewing and repairing the incident.</p>
+    </div>
+  </form>
+</div>

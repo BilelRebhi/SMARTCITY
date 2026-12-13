@@ -1,0 +1,34 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Municipality Responsible · Team</div>
+      <h1>Technicians</h1>
+      <p>The field team you assign work orders to. Toggle availability when someone is off-duty — unavailable technicians should not receive new assignments.</p>
+    </div>
+    <button type="button" class="u-btn u-btn-ghost" (click)="load()"><ui-icon name="clock"></ui-icon> Refresh</button>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+  @if (loading()) {
+    <p class="muted">Loading technicians…</p>
+  } @else {
+    <div class="u-tech-grid big">
+      @for (t of technicians(); track t.id) {
+        <div class="u-tech-card static-card">
+          <div class="u-avatar" [style.background]="t.avatarColor || '#00a8e8'">{{ initials(t.name) }}<span class="dot" [class.on]="t.available"></span></div>
+          <h5>{{ t.name }}</h5>
+          <p>{{ t.specialty }}</p>
+          <p>{{ t.phone }}</p>
+          <p><b>{{ openCount(t.id) }}</b> open work order(s)</p>
+          <span class="avail" [class.on]="t.available">{{ t.available ? 'Available' : 'Unavailable' }}</span>
+          <button type="button" class="u-btn u-btn-ghost small-btn" (click)="toggleAvailability(t)">
+            {{ t.available ? 'Mark unavailable' : 'Mark available' }}
+          </button>
+        </div>
+      } @empty {
+        <div class="u-empty"><span class="big">⚙</span>No technician registered yet.</div>
+      }
+    </div>
+  }
+</div>

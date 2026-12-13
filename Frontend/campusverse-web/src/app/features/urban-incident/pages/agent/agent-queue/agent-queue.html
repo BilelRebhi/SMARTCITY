@@ -1,0 +1,39 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Municipality Agent · Review</div>
+      <h1>Review queue</h1>
+      <p>Reports sent by citizens, oldest first. Open a report to check its photos and location, then accept it (category + priority) or reject it with a reason.</p>
+    </div>
+    <button type="button" class="u-btn u-btn-ghost" (click)="load()"><ui-icon name="clock"></ui-icon> Refresh</button>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+  @if (loading()) {
+    <p class="muted">Loading the queue…</p>
+  } @else if (incidents().length === 0) {
+    <div class="u-empty"><span class="big">✓</span>The review queue is empty. New citizen reports will appear here.</div>
+  } @else {
+    <div class="u-list">
+      @for (inc of incidents(); track inc.id) {
+        <a class="u-item clickable item-link" [routerLink]="['/urban-incident/agent/review', inc.id]">
+          <div class="u-item-top">
+            <h4>{{ inc.title }}</h4>
+            <span class="u-tags">
+              <span class="u-chip" [class]="inc.status">{{ inc.status.replace('_', ' ') }}</span>
+              <span class="u-btn u-btn-primary review-btn"><ui-icon name="check"></ui-icon> Review</span>
+            </span>
+          </div>
+          <div class="meta">{{ inc.category.replaceAll('_', ' ') }} · by {{ inc.citizenName }} · {{ inc.createdAt | date:'dd MMM yyyy, HH:mm' }} · {{ inc.address || 'No address' }}</div>
+          <p class="desc">{{ inc.description }}</p>
+          @if (inc.photoUrls.length) {
+            <div class="u-photos">
+              @for (u of inc.photoUrls; track $index) { <img [src]="u" alt="Incident photo"> }
+            </div>
+          }
+        </a>
+      }
+    </div>
+  }
+</div>
