@@ -124,38 +124,43 @@ public class PhoneUploadController {
                   p{color:#41678a;font-weight:700;line-height:1.5}
                   .btn{display:inline-block;background:linear-gradient(90deg,#00a8e8,#0fb5ba);color:#fff;font-weight:900;border:none;border-radius:14px;padding:1rem 1.4rem;font-size:1.05rem;width:100%;box-sizing:border-box;margin-top:1rem}
                   input[type=file]{display:none}
+                  .btn.secondary{background:#eef6fd;color:#0b4f82;border:2px solid #00a8e8}
                   .preview{width:100%;border-radius:14px;margin-top:1rem;display:none}
                   .ok{color:#0d7a55;font-weight:900;font-size:1.1rem;display:none;margin-top:1rem}
                 </style></head><body>
                 <div class="card">
                   <h1>📷 Add your photo</h1>
-                  <p>Take or choose a photo of the problem, then tap Send. It appears automatically in your report on the computer.</p>
-                  <label class="btn" for="f" id="pickLabel">Choose photo</label>
-                  <input type="file" id="f" accept="image/*" capture="environment">
+                  <p>Take a new photo, or choose an existing one from your gallery — then tap Send. It appears automatically in your report on the computer.</p>
+                  <label class="btn" for="cameraInput">📷 Take a photo</label>
+                  <input type="file" id="cameraInput" accept="image/*" capture="environment">
+                  <label class="btn secondary" for="galleryInput">🖼️ Choose from gallery</label>
+                  <input type="file" id="galleryInput" accept="image/*">
                   <img id="preview" class="preview" alt="Your photo">
                   <button class="btn" id="send" style="display:none">Send photo</button>
                   <div class="ok" id="ok">✓ Photo sent! You can close this page and go back to your computer.</div>
                 </div>
                 <script>
                   const token = "__PHONE_TOKEN__";
-                  const input = document.getElementById('f');
                   const send = document.getElementById('send');
                   const preview = document.getElementById('preview');
-                  input.addEventListener('change', () => {
+                  let chosenFile = null;
+                  function onPick(input) {
                     if (!input.files.length) return;
-                    preview.src = URL.createObjectURL(input.files[0]);
+                    chosenFile = input.files[0];
+                    preview.src = URL.createObjectURL(chosenFile);
                     preview.style.display = 'block';
                     send.style.display = 'block';
-                    document.getElementById('pickLabel').textContent = 'Change photo';
-                  });
+                  }
+                  document.getElementById('cameraInput').addEventListener('change', function() { onPick(this); });
+                  document.getElementById('galleryInput').addEventListener('change', function() { onPick(this); });
                   send.addEventListener('click', async () => {
+                    if (!chosenFile) return;
                     const fd = new FormData();
-                    fd.append('file', input.files[0]);
+                    fd.append('file', chosenFile);
                     send.disabled = true; send.textContent = 'Sending…';
                     const res = await fetch('/api/media/phone/' + token, { method: 'POST', body: fd });
                     if (res.ok) {
                       send.style.display = 'none';
-                      document.getElementById('pickLabel').style.display = 'none';
                       document.getElementById('ok').style.display = 'block';
                     } else {
                       send.disabled = false; send.textContent = 'Retry — link may have expired';

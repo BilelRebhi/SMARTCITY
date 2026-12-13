@@ -423,7 +423,9 @@ class UrbanIncidentApplicationTests {
 
         mockMvc.perform(get("/api/media/phone/{token}", token))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Add your photo")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Add your photo")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Take a photo")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Choose from gallery")));
 
         // Real multipart upload verified end-to-end with curl against the running app
         // (session -> upload -> status DONE). MockMvc multipart binding is unreliable here,
