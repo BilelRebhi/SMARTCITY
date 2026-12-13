@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { AuthService, DEMO_ACCOUNTS, DemoAccount } from '../../services/auth.service';
 import { UiIcon } from '../../components/ui-icon/ui-icon';
@@ -11,7 +11,7 @@ import { UiIcon } from '../../components/ui-icon/ui-icon';
  */
 @Component({
   selector: 'app-urban-login',
-  imports: [UiIcon],
+  imports: [UiIcon, RouterLink],
   templateUrl: './urban-login.html',
   styleUrls: ['./urban-login.css', '../../shared/urban-shared.css']
 })

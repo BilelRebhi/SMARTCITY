@@ -1,44 +1,45 @@
-.pin-readout {
-  display: flex;
-  align-items: center;
-  gap: .6rem;
-  background: #f0fbff;
-  border: 1.5px dashed #8ecae6;
-  border-radius: 13px;
-  padding: .7rem .9rem;
-  font-weight: 700;
-  font-size: .88rem;
-  color: #1a4d72;
-  margin-top: .9rem;
+.steps-head { display: flex; align-items: center; gap: .6rem; margin: .4rem 0 1.1rem; }
+.step-pill {
+  display: inline-flex; align-items: center; gap: .5rem; border: 2px solid #dceefb; background: #fff;
+  border-radius: 999px; padding: .5rem 1rem .5rem .55rem; font-weight: 900; color: #5f7f9c; cursor: pointer; transition: .22s; font-family: inherit;
 }
-.pin-readout b { color: #0ea5e9; }
+.step-pill .step-num { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #e2effa; color: #0b4f82; font-weight: 900; font-size: .85rem; }
+.step-pill.active { border-color: #00a8e8; color: #073763; box-shadow: 0 10px 22px -12px rgba(0,168,232,.7); }
+.step-pill.active .step-num { background: linear-gradient(140deg, #00a8e8, #0fb5ba); color: #fff; }
+.step-pill.done { border-color: #1fbf8f; color: #0d7a55; }
+.step-pill.done .step-num { background: #1fbf8f; color: #fff; }
+.step-line { flex: 1; height: 3px; border-radius: 3px; background: #dceefb; min-width: 18px; }
 
-.thumb-wrap {
-  position: relative;
-  display: inline-block;
+.wizard-nav { display: flex; justify-content: space-between; gap: .8rem; margin-top: 1.3rem; flex-wrap: wrap; }
+.big-drop { padding: 1.6rem 1rem; margin-top: .8rem; }
+.big-drop ui-icon { width: 30px; height: 30px; color: #00a8e8; }
+.thumb-wrap { position: relative; display: inline-block; }
+.thumb-wrap img { width: 92px; height: 66px; object-fit: cover; border-radius: 10px; }
+.thumb-wrap button { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border: none; border-radius: 50%; background: rgba(7,55,99,.78); color: #fff; font-size: .8rem; cursor: pointer; line-height: 1; }
+
+.pin-readout { display: flex; align-items: center; gap: .6rem; background: #eef9ff; border: 1.5px dashed #7cc4e8; border-radius: 13px; padding: .65rem .85rem; font-weight: 800; font-size: .88rem; color: #0b4f82; margin-top: .8rem; }
+.pin-readout b { color: #00a8e8; }
+.pin-readout ui-icon { color: #ff5d73; width: 18px; height: 18px; }
+
+.dup-banner {
+  margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+  background: linear-gradient(140deg, #fff7e8, #ffeeda); border: 2px solid #ffb020; border-radius: 16px; padding: 1rem 1.1rem;
+  animation: uPageIn .4s cubic-bezier(.2,.8,.3,1);
 }
-.thumb-wrap img {
-  width: 92px;
-  height: 66px;
-  object-fit: cover;
-  border-radius: 10px;
-  box-shadow: 0 4px 10px -4px rgba(10,37,64,.3);
+.dup-banner b { color: #9a6a00; }
+.dup-banner p { margin: .3rem 0 0; font-weight: 700; color: #7a5510; max-width: 520px; line-height: 1.5; }
+.dup-actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+
+.voice-box { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; background: linear-gradient(140deg, #eef9ff, #e6fbf3); border: 2px solid #bdeeda; border-radius: 16px; padding: 1rem 1.1rem; }
+.ai-note { display: block; margin-top: .5rem; color: #0d7a55; font-weight: 800; }
+
+.cat-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: .7rem; margin-top: .5rem; }
+.cat-tile {
+  display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: .95rem .6rem;
+  border: 2.5px solid #dceefb; background: #f7fcff; border-radius: 16px; cursor: pointer; transition: .22s;
+  font-weight: 900; color: #41678a; font-size: .86rem; font-family: inherit;
 }
-.thumb-wrap button {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 20px;
-  height: 20px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(10,37,64,.72);
-  color: #fff;
-  font-size: .78rem;
-  cursor: pointer;
-  line-height: 1;
-  display: grid;
-  place-items: center;
-  transition: background .15s;
-}
-.thumb-wrap button:hover { background: #ef4444; }
+.cat-tile:hover { transform: translateY(-3px); border-color: var(--tile); }
+.cat-tile.on { border-color: var(--tile); background: #fff; color: #073763; box-shadow: 0 14px 24px -14px rgba(7,55,99,.45); transform: translateY(-3px); }
+.cat-mono { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: .95rem; box-shadow: 0 10px 18px -8px rgba(7,55,99,.5); }
+.u-card h3 ui-icon { color: #0fb5ba; vertical-align: -3px; margin-right: .3rem; width: 20px; height: 20px; }

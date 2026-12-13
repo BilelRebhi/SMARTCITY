@@ -11,3 +11,7 @@
 
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
 .form-grid .full { grid-column: 1 / -1; }
+.recur-alert { margin-top:.7rem; font-weight:800; color:#9a6a00; background:#fff7e8; border:1.5px dashed #ffb020; border-radius:12px; padding:.6rem .8rem; font-size:.88rem; }
+.triage-box { display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; flex-wrap:wrap; background:linear-gradient(140deg,#eef9ff,#f3efff); border:2px solid #c9d8ff; border-radius:16px; padding:1rem 1.1rem; margin-bottom:1rem; }
+.triage-box p { margin:.3rem 0; color:#41678a; font-weight:700; }
+.triage-box ul { margin:.3rem 0 .3rem 1.1rem; padding:0; color:#41678a; font-size:.85rem; font-weight:700; }

@@ -41,7 +41,7 @@
             <h4>{{ inc.title }}</h4>
             <span class="u-tags">
               @if (inc.priority) { <span class="u-prio" [class]="inc.priority">{{ inc.priority }}</span> }
-              <span class="u-chip" [class]="inc.status">{{ inc.status.replace('_', ' ') }}</span>
+              <span class="u-chip" [class]="inc.status">{{ inc.status === 'RESOLVED' ? 'TO VERIFY' : inc.status === 'CLOSED' ? 'CLOSED ✓ FIXED' : inc.status.replace('_', ' ') }}</span>
             </span>
           </div>
           <div class="meta">
@@ -50,9 +50,11 @@
             · Reported {{ inc.createdAt | date:'dd MMM yyyy' }}
           </div>
           <p class="desc">{{ inc.description }}</p>
-          @if (inc.workOrderProgress !== null) {
+          @if (inc.workOrderProgress !== null && inc.workOrderProgress > 0) {
             <div class="u-progress"><i [style.width.%]="inc.workOrderProgress"></i></div>
             <div class="u-progress-lbl"><span>Repair progress</span><span>{{ inc.workOrderProgress }}%</span></div>
+          } @else if (inc.status === 'ASSIGNED' || inc.status === 'REOPENED') {
+            <p class="planned-line">Assigned@if (inc.plannedDate) { · visit planned {{ inc.plannedDate | date:'dd MMM' }} } — not started yet</p>
           }
           @if (inc.status === 'REJECTED') {
             <p class="desc" style="color:#9e1a30"><strong>Rejected:</strong> {{ inc.rejectionReason }}</p>

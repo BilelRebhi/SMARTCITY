@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
-  Incident, WorkOrder, WorkOrderRequest, Technician, DashboardStats, AppNotification
+  Incident, WorkOrder, WorkOrderRequest, Technician, DashboardStats, AppNotification, DutyStatus
 } from '../models/urban-incident.model';
 
 /**
@@ -61,6 +61,10 @@ export class AdminApiService {
 
   getTechnicians(): Observable<Technician[]> {
     return this.http.get<Technician[]>('/api/technicians');
+  }
+
+  setDutyStatus(id: number, status: DutyStatus): Observable<Technician> {
+    return this.http.patch<Technician>(`/api/technicians/${id}/duty-status?status=${status}`, {});
   }
 
   setTechnicianAvailability(id: number, available: boolean): Observable<Technician> {

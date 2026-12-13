@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import {
-  INCIDENT_CATEGORIES, Incident, PRIORITIES, Priority, SEVERITIES, Severity
+  INCIDENT_CATEGORIES, Incident, PRIORITIES, Priority, SEVERITIES, Severity, TriageResponse
 } from '../../../models/urban-incident.model';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
 import { AgentApiService } from '../../../services/agent-api.service';
@@ -23,6 +23,7 @@ export class AgentReview implements OnInit {
   private readonly router = inject(Router);
 
   readonly incident = signal<Incident | null>(null);
+  readonly triage = signal<TriageResponse | null>(null);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly submitting = signal(false);
@@ -46,9 +47,22 @@ export class AgentReview implements OnInit {
         this.category = inc.category || String(INCIDENT_CATEGORIES[0]);
         if (inc.priority) this.priority = inc.priority;
         this.loading.set(false);
+        if (inc.photoUrls?.length) {
+          this.service.triageIncident(id).subscribe({
+            next: t => this.triage.set(t),
+            error: () => this.triage.set(null)
+          });
+        }
       },
       error: err => { this.error.set(UrbanIncidentService.errorMessage(err)); this.loading.set(false); }
     });
+  }
+
+  applyTriage(): void {
+    const t = this.triage();
+    if (!t) return;
+    this.category = t.suggestedCategory;
+    this.severity = t.suggestedSeverity as Severity;
   }
 
   submit(): void {

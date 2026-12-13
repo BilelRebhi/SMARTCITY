@@ -1,13 +1,14 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 
-import { Technician, WorkOrder } from '../../../models/urban-incident.model';
+import { DutyStatus, Technician, WorkOrder } from '../../../models/urban-incident.model';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
 import { AdminApiService } from '../../../services/admin-api.service';
 
 /** Admin page (sidebar > Technicians): team cards with availability toggle and workload. */
 @Component({
   selector: 'app-admin-technicians',
-  imports: [],
+  imports: [FormsModule],
   templateUrl: './admin-technicians.html',
   styleUrls: ['./admin-technicians.css', '../../../shared/urban-shared.css']
 })
@@ -38,6 +39,14 @@ export class AdminTechnicians implements OnInit {
 
   openCount(technicianId: number): number {
     return this.workOrders().filter(w => w.technicianId === technicianId && w.status !== 'COMPLETED' && w.status !== 'CANCELLED').length;
+  }
+
+  setDuty(tech: Technician, status: DutyStatus): void {
+    this.error.set(null);
+    this.service.setDutyStatus(tech.id, status).subscribe({
+      next: () => this.load(),
+      error: err => this.error.set(UrbanIncidentService.errorMessage(err))
+    });
   }
 
   toggleAvailability(tech: Technician): void {

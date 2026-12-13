@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
-  Incident, ReviewRequest, DashboardStats, AppNotification
+  Incident, ReviewRequest, DashboardStats, AppNotification, TriageResponse
 } from '../models/urban-incident.model';
 
 /**
@@ -35,6 +35,11 @@ export class AgentApiService {
   /** Global stats for the dashboard counters */
   getStats(): Observable<DashboardStats> {
     return this.http.get<DashboardStats>('/api/incidents/stats');
+  }
+
+  /** Photo triage: suggested category/severity — the agent keeps the final say */
+  triageIncident(id: number): Observable<TriageResponse> {
+    return this.http.post<TriageResponse>(`/api/incidents/${id}/triage`, {});
   }
 
   /** Notifications for the agent (all, since agents monitor the full flow) */

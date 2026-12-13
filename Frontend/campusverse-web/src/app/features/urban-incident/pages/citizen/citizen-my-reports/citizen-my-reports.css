@@ -13,3 +13,4 @@
   font-size: .78rem;
   padding: .35rem .75rem;
 }
+.planned-line { margin-top:.6rem; font-weight:800; color:#7a5510; background:#fff7e8; border:1.5px dashed #ffb020; border-radius:12px; padding:.55rem .75rem; font-size:.85rem; display:inline-block; }

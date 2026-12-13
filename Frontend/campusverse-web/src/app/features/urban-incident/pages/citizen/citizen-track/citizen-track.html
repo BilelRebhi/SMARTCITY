@@ -18,7 +18,7 @@
       </div>
       <span class="u-tags">
         @if (inc.priority) { <span class="u-prio" [class]="inc.priority">{{ inc.priority }}</span> }
-        <span class="u-chip" [class]="inc.status">{{ inc.status.replace('_', ' ') }}</span>
+        <span class="u-chip" [class]="inc.status">{{ statusLabel(inc.status) }}</span>
       </span>
     </div>
 
@@ -46,7 +46,7 @@
             }
           </div>
 
-          @if (inc.workOrderProgress !== null) {
+          @if (inc.workOrderProgress !== null && inc.workOrderProgress > 0) {
             <div class="u-progress" style="margin-top:1rem">
               <i [style.width.%]="inc.workOrderProgress"></i>
             </div>
@@ -54,6 +54,10 @@
               <span>Repair progress</span>
               <span>{{ inc.workOrderProgress }}%</span>
             </div>
+          } @else if (inc.status === 'ASSIGNED' || inc.status === 'REOPENED') {
+            <p class="planned-line">
+              Assigned@if (inc.plannedDate) { · visit planned {{ inc.plannedDate | date:'dd MMM' }} } — the technician has not started yet.
+            </p>
           }
 
           <dl class="kv">
@@ -83,27 +87,52 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
               Resolution verification
             </h3>
-            <p class="muted">The technician recorded a result. Is the problem really fixed?</p>
-            <label for="feedback">Your feedback (optional)</label>
+            <p class="muted">The technician recorded a result with an “after” photo. Is it really fixed?</p>
+
+            @if (afterPhoto()) {
+              <div class="ba-slider">
+                <img class="ba-img before" [src]="beforePhoto() || afterPhoto()" alt="Before">
+                <img class="ba-img after" [src]="afterPhoto()" alt="After"
+                     [style.clip-path]="'inset(0 ' + (100 - comparePct()) + '% 0 0)'">
+                <span class="ba-tag before-tag">Before</span>
+                <span class="ba-tag after-tag">After</span>
+                <input type="range" class="ba-range" min="0" max="100" [ngModel]="comparePct()"
+                       (ngModelChange)="comparePct.set($event)" name="compare" aria-label="Compare before and after">
+              </div>
+              <small class="muted">Drag to compare before / after</small>
+            }
+
+            <label for="feedback" style="margin-top:.8rem">Your feedback (optional)</label>
             <textarea id="feedback" [(ngModel)]="feedback" rows="3" placeholder="e.g. Perfect, the pothole is gone. Thank you!"></textarea>
+
+            <label style="margin-top:.8rem">Add a photo of what you see now (optional)</label>
+            <label class="u-drop" for="verifyFiles">Tap to add a photo</label>
+            <input id="verifyFiles" type="file" accept="image/*" multiple hidden (change)="onVerifyFilesSelected($event)">
+            @if (verifyPreviews().length) {
+              <div class="u-photos">
+                @for (p of verifyPreviews(); track $index) { <img [src]="p" alt="Your verification photo"> }
+              </div>
+            }
+
             <div class="row" style="margin-top:.9rem;gap:.7rem">
               <button type="button" class="u-btn u-btn-green" [disabled]="verifying()" (click)="verify(true)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-                Yes, it's resolved
+                Yes, fixed
               </button>
               <button type="button" class="u-btn u-btn-red" [disabled]="verifying()" (click)="verify(false)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
-                Not fixed
+                No, still broken — reopen
               </button>
             </div>
+            <small class="muted" style="display:block;margin-top:.6rem">No answer within 5 days? The system auto-verifies the repair as fixed.</small>
           </div>
         }
 
-        @if (inc.status === 'VERIFIED') {
+        @if (inc.status === 'CLOSED' || inc.status === 'VERIFIED') {
           <div class="u-card verified-box">
             <h3>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-              Resolution verified
+              {{ inc.status === 'CLOSED' ? 'Closed — fixed and confirmed' : 'Resolution verified' }}
             </h3>
             <p class="muted">
               You confirmed the repair. The municipality keeps the full history below.
@@ -111,6 +140,17 @@
                 Your feedback: "<em>{{ confirmation()!.feedback }}</em>"
               }
             </p>
+            @if (confirmation()?.verificationPhotoUrls?.length) {
+              <div class="u-photos">
+                @for (u of confirmation()!.verificationPhotoUrls; track $index) { <img [src]="u" alt="Verification photo"> }
+              </div>
+            }
+          </div>
+        }
+        @if (inc.status === 'REOPENED') {
+          <div class="u-card reopened-box">
+            <h3>Reopened — follow-up in preparation</h3>
+            <p class="muted">You told us it is still broken. The municipality responsible has been alerted and will create a follow-up work order.</p>
           </div>
         }
       </div>

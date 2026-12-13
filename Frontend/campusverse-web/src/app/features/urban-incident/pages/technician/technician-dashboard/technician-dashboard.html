@@ -56,6 +56,36 @@
     </div>
   </div>
 
+  <div class="u-card" style="margin-bottom:1.1rem">
+    <h3>Today's route</h3>
+    @if (selectedTechnician(); as me) {
+      <p class="muted" style="margin:.2rem 0 .7rem">
+        Your status: <b>{{ me.dutyStatus.replace('_', ' ') }}</b>
+      </p>
+      <div class="row" style="margin-bottom:.9rem">
+        @for (d of dutyOptions; track d) {
+          <button type="button" class="u-btn" [class.u-btn-primary]="me.dutyStatus === d" (click)="setDuty(d)">{{ d.replace('_', ' ') }}</button>
+        }
+      </div>
+    }
+    @if (todayRoute().length === 0) {
+      <p class="muted">No visit planned for today — your assigned orders appear here in route order.</p>
+    } @else {
+      <div class="route-list">
+        @for (wo of todayRoute(); track wo.id; let i = $index) {
+          <button type="button" class="route-stop" (click)="openIntervention(wo.id)">
+            <span class="route-num">{{ i + 1 }}</span>
+            <span class="route-main">
+              <b>{{ wo.startTime || '--:--' }} · {{ wo.title }}</b>
+              <small>{{ wo.incidentTitle }} · {{ wo.address || '' }}</small>
+            </span>
+            <span class="u-chip" [class]="wo.status">{{ wo.status.replace('_', ' ') }}</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+
   @if (!loading() && mine().length === 0) {
     <div class="u-empty">
       <span class="big">⚙️</span>

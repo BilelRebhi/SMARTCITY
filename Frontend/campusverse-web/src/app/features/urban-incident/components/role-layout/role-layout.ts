@@ -111,6 +111,19 @@ export class RoleLayout implements OnInit {
     });
   }
 
+  /** Notifications open the related incident (in the signed-in role's workspace). */
+  openNotification(notification: AppNotification): void {
+    this.markRead(notification);
+    this.notifOpen.set(false);
+    const id = notification.incidentId;
+    if (!id) return;
+    const role = this.data().roleKey;
+    if (role === 'citizen') this.router.navigate(['/urban-incident/citizen/track', id]);
+    else if (role === 'agent') this.router.navigate(['/urban-incident/agent/review', id]);
+    else if (role === 'admin') this.router.navigateByUrl('/urban-incident/admin/work-orders');
+    else this.router.navigateByUrl('/urban-incident/technician/work-orders');
+  }
+
   markRead(notification: AppNotification): void {
     if (notification.isRead) return;
     const role = this.data().roleKey;

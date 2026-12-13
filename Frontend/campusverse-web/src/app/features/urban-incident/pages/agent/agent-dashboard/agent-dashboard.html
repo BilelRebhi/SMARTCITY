@@ -34,6 +34,20 @@
     </div>
   }
 
+  <div class="u-card sla-panel">
+    <h3>SLA watch — fix-by deadlines</h3>
+    <p class="muted" style="margin:.2rem 0 .8rem">Your priority choice starts the countdown (High = 2 days). Green on track · orange &lt;10h left · red overdue — the responsible is alerted automatically.</p>
+    @for (inc of deadlines(); track inc.id) {
+      <div class="sla-row">
+        <span class="sla-dot" [class]="slaClass(inc)"></span>
+        <span class="sla-main"><b>{{ inc.title }}</b><small>{{ inc.priority }} · fix before {{ inc.deadlineAt | date:'dd MMM, HH:mm' }}</small></span>
+        <span class="sla-chip" [class]="slaClass(inc)">{{ slaLabel(inc) }}</span>
+      </div>
+    } @empty {
+      <p class="muted">No accepted incident with a running deadline.</p>
+    }
+  </div>
+
   <div class="u-two">
     <div class="u-card">
       <h3>

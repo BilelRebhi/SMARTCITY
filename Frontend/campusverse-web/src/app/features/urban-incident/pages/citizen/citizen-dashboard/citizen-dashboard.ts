@@ -19,6 +19,7 @@ export class CitizenDashboard implements OnInit {
   private readonly router = inject(Router);
 
   readonly incidents = signal<Incident[]>([]);
+  readonly cityIncidents = signal<Incident[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
 
@@ -32,10 +33,22 @@ export class CitizenDashboard implements OnInit {
       next: list => { this.incidents.set(list); this.loading.set(false); },
       error: err => { this.error.set(UrbanIncidentService.errorMessage(err)); this.loading.set(false); }
     });
+    this.service.getCityIncidents().subscribe({
+      next: list => this.cityIncidents.set(list),
+      error: () => { /* map falls back to my incidents */ }
+    });
   }
 
   count(status: string): number {
     return this.incidents().filter(i => i.status === status).length;
+  }
+
+  /** City pulse counter: incidents fixed (closed/verified/resolved) in the last 7 days. */
+  fixedThisWeek(): number {
+    const weekAgo = Date.now() - 7 * 86400000;
+    const source = this.cityIncidents().length ? this.cityIncidents() : this.incidents();
+    return source.filter(i => ['CLOSED', 'VERIFIED', 'RESOLVED'].includes(i.status)
+      && +new Date(i.updatedAt) >= weekAgo).length;
   }
 
   openTrack(id: number): void {

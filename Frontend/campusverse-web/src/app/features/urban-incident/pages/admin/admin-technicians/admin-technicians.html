@@ -29,14 +29,16 @@
           <p style="font-weight:700;font-size:.8rem;margin:.3rem 0">
             <strong>{{ openCount(t.id) }}</strong> open order(s)
           </p>
-          <span class="avail-badge" [style.background]="t.available ? '#edfaf5' : '#fff0f3'"
-                [style.color]="t.available ? '#0a6a3f' : '#9e1a30'"
-                style="display:inline-block;font-size:.72rem;font-weight:800;padding:.2rem .6rem;border-radius:999px;margin:.3rem 0 .6rem">
-            {{ t.available ? '● Available' : '○ Unavailable' }}
+          <span class="avail-badge duty-{{ t.dutyStatus.toLowerCase() }}">
+            {{ t.dutyStatus === 'FREE' ? '● Free' : t.dutyStatus === 'BUSY' ? '◐ Busy — on the way' : t.dutyStatus === 'ON_SITE' ? '⚠ On site' : '○ Off duty' }}
           </span>
-          <button type="button" class="u-btn u-btn-ghost" style="width:100%;font-size:.78rem;padding:.45rem" (click)="toggleAvailability(t)">
-            {{ t.available ? 'Mark unavailable' : 'Mark available' }}
-          </button>
+          <select [ngModel]="t.dutyStatus" (ngModelChange)="setDuty(t, $event)" name="duty" aria-label="Duty status"
+                  style="width:100%;font-size:.8rem;font-weight:700;margin-top:.2rem">
+            <option value="FREE">Free</option>
+            <option value="BUSY">Busy (on the way)</option>
+            <option value="ON_SITE">On site</option>
+            <option value="OFF_DUTY">Off duty</option>
+          </select>
         </div>
       } @empty {
         <div class="u-empty"><span class="big">⚙️</span>No technician registered yet.</div>

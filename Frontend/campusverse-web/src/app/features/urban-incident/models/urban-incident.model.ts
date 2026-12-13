@@ -2,7 +2,7 @@
 
 export type IncidentStatus =
   | 'REPORTED' | 'UNDER_REVIEW' | 'ACCEPTED' | 'REJECTED' | 'ASSIGNED'
-  | 'IN_PROGRESS' | 'RESOLVED' | 'VERIFIED' | 'CLOSED' | 'CANCELLED';
+  | 'IN_PROGRESS' | 'RESOLVED' | 'VERIFIED' | 'REOPENED' | 'CLOSED' | 'CANCELLED';
 
 export type WorkOrderStatus = 'PENDING' | 'ASSIGNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 export type Priority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -30,7 +30,15 @@ export interface Incident {
   workOrderId: number | null;
   workOrderProgress: number | null;
   resolutionVerified: boolean | null;
+  deadlineAt: string | null;
+  supportCount: number;
+  recurrenceCount: number;
+  recurringFailure: boolean;
+  distanceMeters: number | null;
+  plannedDate: string | null;
 }
+
+export type DutyStatus = 'FREE' | 'BUSY' | 'ON_SITE' | 'OFF_DUTY';
 
 export interface IncidentRequest {
   title: string;
@@ -71,6 +79,7 @@ export interface WorkOrder {
   longitude: number;
   address: string;
   interventionId: number | null;
+  linkedIncidentIds: number[];
 }
 
 export interface WorkOrderRequest {
@@ -82,6 +91,7 @@ export interface WorkOrderRequest {
   startTime?: string | null;
   estimatedDuration?: number | null;
   technicianId?: number | null;
+  additionalIncidentIds?: number[];
 }
 
 export interface Intervention {
@@ -110,6 +120,7 @@ export interface ConfirmationRequest {
   isResolved: boolean;
   feedback?: string;
   confirmedBy?: string;
+  photoUrls?: string[];
 }
 
 export interface ResolutionConfirmation {
@@ -119,6 +130,14 @@ export interface ResolutionConfirmation {
   confirmedBy: string | null;
   confirmationDate: string;
   incidentId: number;
+  verificationPhotoUrls: string[];
+}
+
+export interface TriageResponse {
+  suggestedCategory: string;
+  suggestedSeverity: string;
+  confidencePercent: number;
+  reasons: string[];
 }
 
 export interface Technician {
@@ -128,6 +147,7 @@ export interface Technician {
   phone: string;
   available: boolean;
   avatarColor: string;
+  dutyStatus: DutyStatus;
 }
 
 export interface AppNotification {
@@ -138,6 +158,7 @@ export interface AppNotification {
   notificationType: string;
   isRead: boolean;
   createdAt: string;
+  incidentId: number | null;
 }
 
 export interface DashboardStats {

@@ -11,12 +11,8 @@
       </div>
     </div>
 
-    <div class="role-badge" [style.background]="data().accent">
-      <div class="role-avatar">{{ initials(session()?.name || data().roleLabel) }}</div>
-      <div class="role-info">
-        <span class="role-name">{{ session()?.name || data().roleLabel }}</span>
-        <span class="role-sub">{{ data().roleTag }}</span>
-      </div>
+    <div class="role-tag-strip" [style.background]="data().accent">
+      {{ data().roleLabel }} · {{ data().roleTag }}
     </div>
 
     <nav class="side-nav">
@@ -65,9 +61,6 @@
       </div>
 
       <div class="topbar-right">
-        <a class="swagger-btn" href="http://localhost:8082/swagger-ui.html" target="_blank" rel="noopener">
-          <ui-icon name="route"></ui-icon> Swagger
-        </a>
         <div class="notif-wrap">
           <button type="button" class="notif-btn" (click)="toggleNotifications()" aria-label="Notifications">
             <ui-icon name="bell"></ui-icon>
@@ -80,7 +73,7 @@
                 @if (unreadCount) { <span class="notif-unread-count">{{ unreadCount }} unread</span> }
               </div>
               @for (n of notifications(); track n.id) {
-                <button type="button" class="notif-row" [class.read]="n.isRead" (click)="markRead(n)">
+                <button type="button" class="notif-row" [class.read]="n.isRead" (click)="openNotification(n)">
                   <span class="notif-dot" [class.read]="n.isRead"></span>
                   <span class="notif-content">
                     <span class="notif-msg">{{ n.message }}</span>

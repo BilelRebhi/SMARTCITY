@@ -1,16 +1,12 @@
-<div class="u-page">
-  <a class="back-link" routerLink="/urban-incident/technician/work-orders">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15,18 9,12 15,6"/></svg>
-    Back to my work orders
-  </a>
+<div class="u-page tech-mobile">
+  <a class="back-link" routerLink="/urban-incident/technician/work-orders">← Back to my work orders</a>
 
   @if (loading()) {
-    <p class="muted" style="margin-top:1.5rem">Loading intervention…</p>
+    <p class="muted" style="margin-top:1rem">Loading intervention…</p>
   } @else if (error() && !workOrder()) {
     <div class="alert error" style="margin-top:1rem">{{ error() }}</div>
   } @else if (workOrder(); as wo) {
-
-    <div class="u-head" style="margin-top:.8rem">
+    <div class="u-head" style="margin-top:.6rem">
       <div>
         <div class="u-eyebrow">Technician · Intervention</div>
         <h1>{{ wo.title }}</h1>
@@ -18,129 +14,156 @@
       </div>
       <span class="u-tags">
         @if (wo.priority) { <span class="u-prio" [class]="wo.priority">{{ wo.priority }}</span> }
-        <span class="u-chip" [class]="wo.status">{{ wo.status.replace('_', ' ') }}</span>
+        <span class="u-chip" [class]="wo.status">{{ wo.status === 'ASSIGNED' ? 'ASSIGNED' : wo.status.replace('_', ' ') }}</span>
       </span>
     </div>
 
-    @if (error())   { <div class="alert error">{{ error() }}</div> }
+    @if (error()) { <div class="alert error">{{ error() }}</div> }
     @if (success()) { <div class="alert success">{{ success() }}</div> }
 
-    <div class="meta-info">
-      <span>Incident #{{ wo.incidentId }} — {{ wo.incidentTitle }}</span>
-      @if (wo.plannedDate) { <span>Planned {{ wo.plannedDate | date:'dd MMM yyyy' }}</span> }
-      @if (wo.estimatedDuration) { <span>~{{ wo.estimatedDuration }} min</span> }
-      @if (wo.address) { <span>{{ wo.address }}</span> }
+    <p class="meta-line">
+      Incident #{{ wo.incidentId }} — {{ wo.incidentTitle }}
+      @if (wo.plannedDate) { · Visit planned {{ wo.plannedDate | date:'dd MMM yyyy' }} {{ wo.startTime || '' }} }
+      @if (wo.address) { · {{ wo.address }} }
+    </p>
+
+    <!-- Quick actions -->
+    <div class="quick-actions">
+      <a class="u-btn u-btn-primary" [href]="navigateUrl(wo)" target="_blank" rel="noopener">Navigate</a>
+      <a class="u-btn u-btn-ghost" href="tel:+21671300000">Call responsible</a>
+      @if (intervention() && !intervention()!.completedAt) {
+        <button type="button" class="u-btn u-btn-red" (click)="blockedOpen.set(!blockedOpen())">I'm blocked</button>
+      }
     </div>
 
-    <!-- Start box -->
+    @if (blockedOpen()) {
+      <div class="u-card blocked-box">
+        <h3>Problem on site</h3>
+        <label for="blockedReason">Reason</label>
+        <select id="blockedReason" [(ngModel)]="blockedReason" name="blockedReason">
+          <option>Missing part</option>
+          <option>Weather</option>
+          <option>Needs another team</option>
+          <option>Access impossible</option>
+        </select>
+        <label for="blockedDesc" style="margin-top:.7rem">Details for the responsible</label>
+        <textarea id="blockedDesc" [(ngModel)]="workDescription" name="blockedDesc" rows="2" placeholder="e.g. Need a replacement lamp post, current one is corroded"></textarea>
+        <button type="button" class="u-btn u-btn-red u-btn-block" [disabled]="busy()" (click)="reportBlocked()">
+          @if (busy()) { <span class="u-spin"></span> Sending… } @else { Report blocked — alert the responsible }
+        </button>
+      </div>
+    }
+
+    <!-- ═══ Mobile step flow ═══ -->
     @if (!intervention()) {
-      <div class="u-card start-box">
+      <div class="u-card step-card">
         @if (wo.technicianId) {
-          <h3>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38d9e0" stroke-width="2" stroke-linecap="round"><polygon points="5,3 19,12 5,21"/></svg>
-            Ready to go on site?
-          </h3>
-          <p class="muted">Starting marks the work order and incident as <strong>IN_PROGRESS</strong> and notifies the citizen.</p>
-          <button type="button" class="u-btn u-btn-primary" [disabled]="busy()" (click)="start()" style="margin-top:.8rem">
-            @if (busy()) {
-              <span class="u-spin"></span> Starting…
-            } @else {
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polygon points="5,3 19,12 5,21"/></svg>
-              Start intervention
-            }
-          </button>
+          <div class="steps-flow">
+            <div class="flow-step current">
+              <span class="flow-dot">1</span>
+              <div class="flow-body">
+                <h4>On my way</h4>
+                <p>Start now — your status becomes <b>Busy</b> and the citizen is notified you are coming.</p>
+                <button type="button" class="u-btn u-btn-primary flow-btn" [disabled]="busy()" (click)="start()">
+                  @if (busy()) { <span class="u-spin"></span> Starting… } @else { I'm on my way → }
+                </button>
+              </div>
+            </div>
+            <div class="flow-step locked"><span class="flow-dot">2</span><div class="flow-body"><h4>Arrived</h4></div></div>
+            <div class="flow-step locked"><span class="flow-dot">3</span><div class="flow-body"><h4>Repairing</h4></div></div>
+            <div class="flow-step locked"><span class="flow-dot">4</span><div class="flow-body"><h4>Done</h4></div></div>
+          </div>
         } @else {
-          <div class="alert error" style="margin:0">No technician assigned to this work order yet — ask the municipality responsible to assign you first.</div>
+          <div class="alert error" style="margin:0">No technician assigned yet — ask the municipality responsible to assign you first.</div>
         }
       </div>
     } @else if (intervention(); as iv) {
-      <div class="u-card">
-        <!-- Progress ring + slider -->
-        <div class="ring-wrap">
-          <div class="ring">
-            <svg width="150" height="150" viewBox="0 0 150 150">
-              <defs>
-                <linearGradient id="uRingGrad" x1="0" x2="1">
-                  <stop offset="0" stop-color="#0ea5e9"/>
-                  <stop offset="1" stop-color="#10b981"/>
-                </linearGradient>
-              </defs>
-              <circle cx="75" cy="75" r="62" fill="none" stroke="#e5eef6" stroke-width="12"/>
-              <circle cx="75" cy="75" r="62" fill="none" stroke="url(#uRingGrad)" stroke-width="12"
-                      stroke-linecap="round" [attr.stroke-dasharray]="CIRC"
-                      [attr.stroke-dashoffset]="ringOffset(iv.completedAt ? 100 : progress())"/>
-            </svg>
-            <div class="ring-val">{{ iv.completedAt ? 100 : progress() }}<small>%</small></div>
+      <div class="u-card step-card">
+        <div class="steps-flow">
+          <div class="flow-step done">
+            <span class="flow-dot">✓</span>
+            <div class="flow-body"><h4>On my way</h4><p>Started {{ iv.startDateTime | date:'HH:mm' }}</p></div>
           </div>
 
-          <div class="ring-side">
-            <label>Progress — {{ iv.completedAt ? 'completed ✓' : progress() + '%' }}</label>
-            <input type="range" class="u-range" min="0" max="100" step="5"
-                   [ngModel]="progress()" (ngModelChange)="progress.set($event)"
-                   name="progress" [disabled]="!!iv.completedAt">
-            <label for="techDesc" style="margin-top:.9rem">Work description</label>
-            <textarea id="techDesc" [(ngModel)]="workDescription" name="workDescription" rows="3"
-                      [disabled]="!!iv.completedAt" placeholder="What are you doing right now?"></textarea>
-            @if (!iv.completedAt) {
-              <button type="button" class="u-btn u-btn-ghost" [disabled]="busy()" (click)="saveProgress()" style="margin-top:.7rem">
-                @if (busy()) {
-                  <span class="u-spin"></span> Saving…
-                } @else {
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
-                  Update progress
-                }
-              </button>
-            }
+          <div class="flow-step" [class.done]="progress() >= 50" [class.current]="progress() < 50">
+            <span class="flow-dot">{{ progress() >= 50 ? '✓' : '2' }}</span>
+            <div class="flow-body">
+              <h4>Arrived on site</h4>
+              @if (progress() < 50 && !iv.completedAt) {
+                <button type="button" class="u-btn u-btn-primary flow-btn" [disabled]="busy()" (click)="advanceTo(50, 'Arrived on site')">I arrived →</button>
+              }
+            </div>
+          </div>
+
+          <div class="flow-step" [class.done]="progress() >= 75" [class.current]="progress() >= 50 && progress() < 75" [class.locked]="progress() < 50">
+            <span class="flow-dot">{{ progress() >= 75 ? '✓' : '3' }}</span>
+            <div class="flow-body">
+              <h4>Repairing</h4>
+              @if (progress() >= 50 && progress() < 75 && !iv.completedAt) {
+                <button type="button" class="u-btn u-btn-primary flow-btn" [disabled]="busy()" (click)="advanceTo(75, 'Repairing')">Start repairing →</button>
+              }
+            </div>
+          </div>
+
+          <div class="flow-step" [class.done]="!!iv.completedAt" [class.current]="progress() >= 75 && !iv.completedAt" [class.locked]="progress() < 75 && !iv.completedAt">
+            <span class="flow-dot">{{ iv.completedAt ? '✓' : '4' }}</span>
+            <div class="flow-body"><h4>Done</h4></div>
           </div>
         </div>
 
-        <!-- Completed state -->
+        <label for="techDesc" style="margin-top:1rem">Work notes</label>
+        <textarea id="techDesc" [(ngModel)]="workDescription" name="workDescription" rows="2"
+                  [disabled]="!!iv.completedAt" placeholder="What are you doing right now?"></textarea>
+
         @if (iv.completedAt) {
           <div class="done-box">
-            <h3>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-              Result recorded
-            </h3>
+            <h3>Result recorded — waiting citizen verification</h3>
             <p>{{ iv.result }}</p>
-            <p class="muted">Completed {{ iv.completedAt | date:'dd MMM yyyy, HH:mm' }} — the citizen can now verify the resolution from "My Reports".</p>
-            @if (iv.resultPhotoUrls.length) {
+            <p class="muted">Completed {{ iv.completedAt | date:'dd MMM yyyy, HH:mm' }}. The citizen compares before/after and answers “Yes, fixed” or “No, reopen”.</p>
+            <div class="ba-row">
+              @if (beforePhoto()) { <figure><img [src]="beforePhoto()" alt="Before"><figcaption>Before</figcaption></figure> }
+              @if (iv.resultPhotoUrls.length) { <figure><img [src]="iv.resultPhotoUrls[0]" alt="After"><figcaption>After</figcaption></figure> }
+            </div>
+          </div>
+        } @else {
+          <div style="margin-top:1.2rem">
+            <h3>Finish the repair</h3>
+            <div class="ba-row">
+              @if (beforePhoto()) {
+                <figure><img [src]="beforePhoto()" alt="Before"><figcaption>Before (citizen photo)</figcaption></figure>
+              }
+              <figure>
+                @if (photoPreviews().length) {
+                  <img [src]="photoPreviews()[0]" alt="After preview">
+                } @else if (iv.resultPhotoUrls.length) {
+                  <img [src]="iv.resultPhotoUrls[0]" alt="After">
+                } @else {
+                  <div class="ba-empty">No “after” photo yet</div>
+                }
+                <figcaption>After (yours)</figcaption>
+              </figure>
+            </div>
+
+            <label class="u-drop" for="techFiles" style="margin-top:.9rem">
+              Take / upload the “after” photo *required*
+            </label>
+            <input id="techFiles" type="file" accept="image/*" multiple hidden (change)="onPhotosSelected($event)">
+            @if (photoPreviews().length) {
               <div class="u-photos">
-                @for (u of iv.resultPhotoUrls; track $index) { <img [src]="u" alt="Result photo"> }
+                @for (p of photoPreviews(); track $index) { <img [src]="p" alt="After preview"> }
               </div>
             }
-          </div>
 
-        } @else {
-          <!-- Complete form -->
-          <div style="margin-top:1.4rem">
-            <div class="form-grid">
-              <div class="full">
-                <label for="techResult">Final result *</label>
-                <textarea id="techResult" [(ngModel)]="result" name="result" rows="3"
-                  placeholder="e.g. Lamp replaced and tested — the street is lit again."></textarea>
-              </div>
-              <div class="full">
-                <label>"After" photos</label>
-                <label class="u-drop" for="techFiles">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                  <div>Upload "after" photos</div>
-                </label>
-                <input id="techFiles" type="file" accept="image/*" multiple hidden (change)="onPhotosSelected($event)">
-                @if (photoPreviews().length) {
-                  <div class="u-photos" style="margin-top:.6rem">
-                    @for (p of photoPreviews(); track $index) { <img [src]="p" alt="Result preview"> }
-                  </div>
-                }
-              </div>
-            </div>
-            <button type="button" class="u-btn u-btn-green u-btn-block" [disabled]="busy()" (click)="complete()">
-              @if (busy()) {
-                <span class="u-spin"></span> Recording…
-              } @else {
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-                Complete repair — record result
-              }
+            <label for="techResult" style="margin-top:.9rem">Final result *</label>
+            <textarea id="techResult" [(ngModel)]="result" name="result" rows="3"
+                      placeholder="e.g. Lamp replaced and tested — the street is lit again."></textarea>
+
+            <button type="button" class="u-btn u-btn-green u-btn-block big-done" [disabled]="busy() || (progress() < 75)" (click)="complete()">
+              @if (busy()) { <span class="u-spin"></span> Recording… }
+              @else if (!hasAfterPhoto()) { Add an “after” photo to finish }
+              @else { ✓ Done — record result }
             </button>
+            @if (progress() < 75) { <small class="muted">Tap “I arrived” then “Start repairing” before finishing.</small> }
           </div>
         }
       </div>

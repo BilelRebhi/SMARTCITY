@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
-import { Technician, WorkOrder } from '../../../models/urban-incident.model';
+import { DutyStatus, Technician, WorkOrder } from '../../../models/urban-incident.model';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
 import { TechnicianApiService } from '../../../services/technician-api.service';
 
@@ -51,5 +51,26 @@ export class TechnicianDashboard implements OnInit {
 
   openIntervention(workOrderId: number): void {
     this.router.navigate(['/urban-incident/technician/intervention', workOrderId]);
+  }
+
+  /** Today's route: my visits planned for today, in start-time order. */
+  todayRoute(): WorkOrder[] {
+    const today = new Date().toISOString().slice(0, 10);
+    return this.mine()
+      .filter(w => w.plannedDate === today)
+      .sort((a, b) => String(a.startTime || '').localeCompare(String(b.startTime || '')));
+  }
+
+  selectedTechnician(): Technician | undefined {
+    return this.technicians().find(t => t.id === this.selectedTechnicianId);
+  }
+
+  readonly dutyOptions: DutyStatus[] = ['FREE', 'BUSY', 'ON_SITE', 'OFF_DUTY'];
+
+  setDuty(status: DutyStatus): void {
+    this.service.setDutyStatus(this.selectedTechnicianId, status).subscribe({
+      next: updated => this.technicians.update(list => list.map(t => t.id === updated.id ? updated : t)),
+      error: err => this.error.set(UrbanIncidentService.errorMessage(err))
+    });
   }
 }

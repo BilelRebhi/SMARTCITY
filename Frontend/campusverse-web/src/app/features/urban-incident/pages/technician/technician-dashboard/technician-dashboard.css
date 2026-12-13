@@ -1,1 +1,8 @@
 /* Technician dashboard — shared styles. */
+.route-list { display:flex; flex-direction:column; gap:.55rem; }
+.route-stop { display:flex; align-items:center; gap:.8rem; text-align:left; width:100%; background:#f7fcff; border:2px solid #dceefb; border-radius:14px; padding:.7rem .9rem; cursor:pointer; font-family:inherit; transition:.2s; }
+.route-stop:hover { border-color:#0fb5ba; background:#fff; transform:translateX(4px); }
+.route-num { width:32px; height:32px; flex:none; border-radius:50%; display:grid; place-items:center; font-weight:900; color:#fff; background:linear-gradient(140deg,#ff8a3d,#ffb020); }
+.route-main { flex:1; display:flex; flex-direction:column; min-width:0; }
+.route-main b { color:#073763; font-size:.92rem; }
+.route-main small { color:#5f7f9c; font-weight:700; }

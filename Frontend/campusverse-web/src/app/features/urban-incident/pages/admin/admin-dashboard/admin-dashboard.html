@@ -38,6 +38,29 @@
     </div>
   }
 
+  <div class="u-two" style="margin-bottom:1.1rem">
+    <div class="u-card">
+      <h3>Hotspot map</h3>
+      <p class="muted" style="margin:.2rem 0 .8rem">Where problems keep occurring — coloured by status.</p>
+      <ui-mini-map [incidents]="allIncidents()"></ui-mini-map>
+    </div>
+    <div class="u-card">
+      <h3>Delays &amp; alerts</h3>
+      @for (inc of delays(); track inc.id) {
+        <div class="sla-row">
+          <span class="sla-dot" [class]="slaClass(inc)"></span>
+          <span class="sla-main"><b>{{ inc.title }}</b><small>{{ inc.priority }} · deadline {{ inc.deadlineAt | date:'dd MMM, HH:mm' }}</small></span>
+          <span class="sla-chip" [class]="slaClass(inc)">{{ slaLabel(inc) }}</span>
+        </div>
+      } @empty {
+        <p class="muted">No incident close to its deadline.</p>
+      }
+      @for (inc of recurring(); track inc.id) {
+        <p class="recur-line">{{ inc.recurrenceCount }}rd failure in 6 months — “{{ inc.title }}”: plan a deeper fix, not another patch.</p>
+      }
+    </div>
+  </div>
+
   <div class="u-card">
     <h3>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38d9e0" stroke-width="2" stroke-linecap="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>

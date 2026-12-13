@@ -1,31 +1,32 @@
 :host { display: block; }
 
-.citymap {
-  position: relative; height: 320px; border-radius: 18px; overflow: hidden;
-  border: 2px solid #dceefb;
-  background:
-    radial-gradient(circle at 78% 22%, rgba(120,220,170,.55) 0 46px, transparent 47px),
-    radial-gradient(circle at 16% 74%, rgba(120,220,170,.5) 0 58px, transparent 59px),
-    radial-gradient(circle at 58% 86%, rgba(120,220,170,.45) 0 38px, transparent 39px),
-    linear-gradient(160deg, #eef9ff, #d8f1ff 55%, #cdeffd);
+.map-wrap { position: relative; }
+.leaflet-host { height: 340px; width: 100%; border-radius: 16px; border: 2px solid #dceefb; z-index: 1; }
+.leaflet-host.clickable { cursor: crosshair; }
+
+.locate-btn {
+  position: absolute; top: 10px; right: 10px; z-index: 600;
+  display: inline-flex; align-items: center; gap: .45rem;
+  background: #fff; color: #0b4f82; font-weight: 900; font-size: .82rem;
+  border: 2px solid #00a8e8; border-radius: 999px; padding: .5rem .9rem; cursor: pointer;
+  box-shadow: 0 10px 20px -10px rgba(7,55,99,.5); transition: .2s; font-family: inherit;
 }
-.citymap.clickable { cursor: crosshair; }
-.citymap.clickable:hover { border-color: #0fb5ba; }
+.locate-btn:hover { background: #00a8e8; color: #fff; transform: translateY(-1px); }
 
-.street { position: absolute; background: rgba(255,255,255,.95); box-shadow: 0 0 0 1px rgba(140,190,225,.5); border-radius: 6px; }
-.street::after { content: ""; position: absolute; inset: 45%; background: repeating-linear-gradient(90deg, #ffd75e 0 9px, transparent 9px 18px); opacity: .8; }
-
-.route { position: absolute; inset: 0; width: 100%; height: 100%; }
-.route path { fill: none; stroke: #00a8e8; stroke-width: .7; stroke-dasharray: 2 1.6; stroke-linecap: round; opacity: .65; animation: dashMove 1.4s linear infinite; }
-@keyframes dashMove { to { stroke-dashoffset: -14; } }
-
-.map-pin { position: absolute; transform: translate(-50%,-100%); cursor: pointer; z-index: 3; animation: pinDrop .5s cubic-bezier(.2,1.4,.3,1); }
-.map-pin .pin-head { width: 32px; height: 32px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); display: grid; place-items: center; color: #fff; font-weight: 900; font-size: .72rem; border: 2.5px solid #fff; box-shadow: 0 8px 16px -6px rgba(7,55,99,.5); transition: .2s; }
-.map-pin:hover .pin-head { scale: 1.25; }
-.map-pin .pulse { position: absolute; left: 50%; bottom: -3px; width: 15px; height: 15px; border-radius: 50%; transform: translateX(-50%); background: rgba(15,181,186,.5); animation: pinPulse 2s ease-out infinite; }
-@keyframes pinPulse { 0% { scale: .4; opacity: 1; } 100% { scale: 3.1; opacity: 0; } }
-@keyframes pinDrop { from { transform: translate(-50%,-220%); opacity: 0; } to { transform: translate(-50%,-100%); opacity: 1; } }
-
-.draft-pin { position: absolute; transform: translate(-50%,-100%); z-index: 4; pointer-events: none; animation: pinDrop .4s cubic-bezier(.2,1.4,.3,1); }
-.draft-pin .pin-head { width: 38px; height: 38px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); background: #ff5d73; border: 3px solid #fff; box-shadow: 0 10px 20px -6px rgba(255,93,115,.7); display: grid; place-items: center; color: #fff; }
-.draft-pin ui-icon { width: 18px; height: 18px; transform: rotate(45deg); }
+/* Coloured teardrop pins (divIcon) */
+.ui-leaflet-pin-wrap { background: transparent; border: none; }
+.ui-pin {
+  position: relative; display: grid; place-items: center; width: 30px; height: 30px;
+  border-radius: 50% 50% 50% 5px; transform: rotate(-45deg);
+  color: #fff; font-weight: 900; font-size: .72rem; border: 2.5px solid #fff;
+  box-shadow: 0 8px 16px -6px rgba(7,55,99,.55);
+}
+.ui-pin::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px;
+  border-radius: 50%; background: rgba(255,255,255,.9);
+}
+.ui-pin.pulse::before {
+  content: ""; position: absolute; inset: -9px; border-radius: 50%;
+  border: 2.5px solid currentColor; opacity: .45; animation: uiPinPulse 2s ease-out infinite;
+}
+@keyframes uiPinPulse { 0% { transform: scale(.55); opacity: .8; } 100% { transform: scale(1.5); opacity: 0; } }

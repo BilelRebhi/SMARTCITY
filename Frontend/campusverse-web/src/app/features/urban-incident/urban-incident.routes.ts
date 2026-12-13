@@ -4,6 +4,7 @@ import { RoleLayout } from './components/role-layout/role-layout';
 import { roleGuard } from './guards/role.guard';
 import { UrbanHome } from './pages/home/urban-home';
 import { UrbanLogin } from './pages/login/urban-login';
+import { CityMap } from './pages/city-map/city-map';
 import { CitizenDashboard } from './pages/citizen/citizen-dashboard/citizen-dashboard';
 import { CitizenReport } from './pages/citizen/citizen-report/citizen-report';
 import { CitizenMyReports } from './pages/citizen/citizen-my-reports/citizen-my-reports';
@@ -28,6 +29,8 @@ export const URBAN_INCIDENT_ROUTES: Routes = [
   // Entry: UrbanHome redirects to the login page or to the signed-in role's dashboard.
   { path: '', component: UrbanHome, title: 'Urban Incident | Smart City' },
   { path: 'login', component: UrbanLogin, title: 'Sign in | Urban Incident' },
+  // Public City Pulse map — no login required, no reporter names shown.
+  { path: 'city', component: CityMap, title: 'City Pulse Map | Urban Incident' },
 
   // ---------------------------------------------------------------- CITIZEN
   {

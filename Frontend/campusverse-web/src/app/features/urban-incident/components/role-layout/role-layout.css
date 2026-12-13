@@ -110,3 +110,4 @@
   .page-body { padding: 1.1rem .9rem 2.2rem; }
   .topbar { padding: .75rem .95rem; }
 }
+.role-tag-strip { border-radius:12px; padding:.55rem .85rem; color:#fff; font-weight:900; font-size:.82rem; margin-bottom:1.15rem; box-shadow:0 12px 22px -12px rgba(0,0,0,.5); text-align:center; }

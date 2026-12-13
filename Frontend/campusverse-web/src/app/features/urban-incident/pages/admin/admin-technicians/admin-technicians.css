@@ -4,3 +4,7 @@
 .avail { display: inline-block; margin-top: .5rem; font-size: .72rem; font-weight: 900; padding: .3rem .65rem; border-radius: 999px; background: #eef2f6; color: #5f7f9c; }
 .avail.on { background: #e6f9f1; color: #0d7a55; }
 .small-btn { margin-top: .7rem; padding: .45rem .8rem; font-size: .82rem; }
+.avail-badge.duty-free { background:#edfaf5; color:#0a6a3f; }
+.avail-badge.duty-busy { background:#fff3d6; color:#9a6a00; }
+.avail-badge.duty-on_site { background:#e3f2ff; color:#0a5c94; }
+.avail-badge.duty-off_duty { background:#fff0f3; color:#9e1a30; }

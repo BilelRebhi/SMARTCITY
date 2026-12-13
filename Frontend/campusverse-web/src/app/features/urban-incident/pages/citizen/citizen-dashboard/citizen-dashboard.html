@@ -44,10 +44,11 @@
     <div class="u-card">
       <h3>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38d9e0" stroke-width="2" stroke-linecap="round"><polygon points="3,6 9,3 15,6 21,3 21,18 15,21 9,18 3,21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
-        City map — my incidents
+        City map — my neighbourhood
       </h3>
-      <p class="muted" style="margin:.2rem 0 .9rem;font-size:.82rem">Click a pin to open the full tracking page.</p>
-      <ui-mini-map [incidents]="incidents()" (incidentSelected)="openTrack($event)"></ui-mini-map>
+      <p class="muted" style="margin:.2rem 0 .9rem;font-size:.82rem">The city pulse: every incident, coloured by status. Click your pin to open its tracking page.</p>
+      <p class="pulse-line"><b>{{ fixedThisWeek() }}</b> fixed this week in the city</p>
+      <ui-mini-map [incidents]="cityIncidents().length ? cityIncidents() : incidents()" (incidentSelected)="openTrack($event)"></ui-mini-map>
       <div class="map-legend">
         <span><i style="background:#f26500"></i>Reported</span>
         <span><i style="background:#0ea5e9"></i>Accepted</span>

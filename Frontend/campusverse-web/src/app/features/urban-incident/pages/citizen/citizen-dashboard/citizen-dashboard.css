@@ -54,3 +54,4 @@
 .welcome-banner h2 { margin: 0 0 .4rem; font-size: 1.3rem; font-weight: 800; }
 .welcome-banner p  { margin: 0; opacity: .88; font-size: .9rem; }
 .welcome-banner .wb-action { position: relative; z-index: 1; }
+.pulse-line { font-weight:800; color:#0d7a55; background:#e6f9f1; border-radius:999px; display:inline-block; padding:.35rem .8rem; font-size:.85rem; margin:0 0 .8rem; }
