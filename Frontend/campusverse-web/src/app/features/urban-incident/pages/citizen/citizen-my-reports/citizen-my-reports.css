@@ -1,3 +1,15 @@
-.filters { margin-bottom: 1rem; }
-.item-link { text-decoration: none; display: block; }
-.verify-hint { margin-top: .7rem; pointer-events: none; }
+.filters {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.2rem;
+}
+.filters label { margin: 0; }
+.filters select { width: 200px; }
+
+.verify-hint {
+  margin-top: .7rem;
+  font-size: .78rem;
+  padding: .35rem .75rem;
+}

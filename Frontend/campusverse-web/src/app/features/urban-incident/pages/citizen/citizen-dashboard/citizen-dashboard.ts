@@ -4,18 +4,18 @@ import { Router, RouterLink } from '@angular/router';
 
 import { Incident } from '../../../models/urban-incident.model';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
-import { UiIcon } from '../../../components/ui-icon/ui-icon';
+import { CitizenApiService } from '../../../services/citizen-api.service';
 import { MiniMap } from '../../../components/mini-map/mini-map';
 
 /** Citizen home: my counters, live map of my reports and quick actions. */
 @Component({
   selector: 'app-citizen-dashboard',
-  imports: [RouterLink, DatePipe, UiIcon, MiniMap],
+  imports: [RouterLink, DatePipe, MiniMap],
   templateUrl: './citizen-dashboard.html',
   styleUrls: ['./citizen-dashboard.css', '../../../shared/urban-shared.css']
 })
 export class CitizenDashboard implements OnInit {
-  private readonly service = inject(UrbanIncidentService);
+  private readonly service = inject(CitizenApiService);
   private readonly router = inject(Router);
 
   readonly incidents = signal<Incident[]>([]);
@@ -28,7 +28,7 @@ export class CitizenDashboard implements OnInit {
 
   load(): void {
     this.loading.set(true);
-    this.service.getIncidentsByCitizen(this.service.citizenId).subscribe({
+    this.service.getMyIncidents().subscribe({
       next: list => { this.incidents.set(list); this.loading.set(false); },
       error: err => { this.error.set(UrbanIncidentService.errorMessage(err)); this.loading.set(false); }
     });

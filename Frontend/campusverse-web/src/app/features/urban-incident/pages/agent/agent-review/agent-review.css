@@ -1,5 +1,13 @@
-.back-link { color: #0b4f82; font-weight: 800; text-decoration: none; font-size: .9rem; }
-.back-link:hover { text-decoration: underline; }
-.meta-line { font-weight: 700; color: #41678a; margin: .3rem 0; }
-.u-photos.big img { width: 150px; height: 105px; }
-.u-seg button.on { outline: 3px solid rgba(7,55,99,.35); outline-offset: 1px; }
+.meta-line {
+  font-weight: 600;
+  color: #3a6080;
+  margin: .35rem 0;
+  font-size: .88rem;
+  line-height: 1.5;
+}
+.meta-line b { color: #0a2540; }
+
+.u-photos.big img { width: 140px; height: 100px; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+.form-grid .full { grid-column: 1 / -1; }

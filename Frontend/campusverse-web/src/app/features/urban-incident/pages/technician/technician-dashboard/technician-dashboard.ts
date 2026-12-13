@@ -3,17 +3,17 @@ import { Router, RouterLink } from '@angular/router';
 
 import { Technician, WorkOrder } from '../../../models/urban-incident.model';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
-import { UiIcon } from '../../../components/ui-icon/ui-icon';
+import { TechnicianApiService } from '../../../services/technician-api.service';
 
 /** Technician home: pick who you are, see your workload and jump to an intervention. */
 @Component({
   selector: 'app-technician-dashboard',
-  imports: [RouterLink, UiIcon],
+  imports: [RouterLink],
   templateUrl: './technician-dashboard.html',
   styleUrls: ['./technician-dashboard.css', '../../../shared/urban-shared.css']
 })
 export class TechnicianDashboard implements OnInit {
-  private readonly service = inject(UrbanIncidentService);
+  private readonly service = inject(TechnicianApiService);
   private readonly router = inject(Router);
 
   readonly technicians = signal<Technician[]>([]);
@@ -30,16 +30,16 @@ export class TechnicianDashboard implements OnInit {
   }
 
   get selectedTechnicianId(): number {
-    return this.service.selectedTechnicianId();
+    return this.service.activeTechnicianId();
   }
 
   pick(id: number): void {
-    this.service.selectedTechnicianId.set(id);
+    this.service.activeTechnicianId.set(id);
     this.loadMine();
   }
 
   loadMine(): void {
-    this.service.getWorkOrdersByTechnician(this.service.selectedTechnicianId()).subscribe({
+    this.service.getMyWorkOrders(this.service.activeTechnicianId()).subscribe({
       next: list => { this.mine.set(list); this.loading.set(false); },
       error: () => this.loading.set(false)
     });

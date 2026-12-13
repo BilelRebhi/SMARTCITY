@@ -3,7 +3,7 @@
     <div>
       <div class="u-eyebrow">Citizen · Step 1</div>
       <h1>Report an incident</h1>
-      <p>Describe the problem, attach photos and pin its exact location on the map. The municipality agent will then review your report.</p>
+      <p>Describe the problem, attach photos and pin the exact location. The municipality agent will then review your report.</p>
     </div>
     <span class="u-chip REPORTED">New report</span>
   </div>
@@ -11,11 +11,16 @@
   @if (error()) { <div class="alert error">{{ error() }}</div> }
 
   <form (ngSubmit)="submit()" class="u-two">
+    <!-- Form fields -->
     <div class="u-card">
+      <h3>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38d9e0" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Incident details
+      </h3>
       <div class="form-grid">
         <div class="full">
           <label for="title">Title *</label>
-          <input id="title" [(ngModel)]="title" name="title" required placeholder="e.g. Deep pothole near the tram crossing">
+          <input id="title" [(ngModel)]="title" name="title" required placeholder="e.g. Deep pothole near tram crossing">
         </div>
         <div>
           <label for="category">Category</label>
@@ -30,57 +35,73 @@
         <div class="full">
           <label for="description">Description *</label>
           <textarea id="description" [(ngModel)]="description" name="description" rows="4" required
-                    placeholder="What did you see? Since when? Is it dangerous for pedestrians or drivers?"></textarea>
+            placeholder="What did you see? Since when? Is it dangerous?"></textarea>
         </div>
+
+        <!-- Photo URL -->
         <div class="full">
           <label>Photo URL</label>
           <div class="row">
             <input [(ngModel)]="photoUrlInput" name="photoUrl" placeholder="https://…" style="flex:1">
-            <button type="button" class="u-btn u-btn-ghost" (click)="addPhotoUrl()"><ui-icon name="camera"></ui-icon> Add URL</button>
+            <button type="button" class="u-btn u-btn-ghost" (click)="addPhotoUrl()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              Add
+            </button>
           </div>
           @if (photoUrls().length) {
-            <div class="u-photos">
+            <div class="u-photos" style="margin-top:.6rem">
               @for (url of photoUrls(); track $index) {
                 <span class="thumb-wrap">
                   <img [src]="url" alt="Incident photo">
-                  <button type="button" (click)="removePhotoUrl($index)" title="Remove">×</button>
+                  <button type="button" (click)="removePhotoUrl($index)">×</button>
                 </span>
               }
             </div>
           }
         </div>
+
+        <!-- File upload -->
         <div class="full">
           <label>Upload photos</label>
           <label class="u-drop" for="files">
-            <ui-icon name="camera"></ui-icon>
-            <div>Click to upload photos of the incident</div>
-            <small class="muted">JPG / PNG — stored by the micro-service, then attached to your report</small>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div style="margin-top:.4rem">Click to upload photos of the incident</div>
+            <small class="muted">JPG / PNG — attached to your report</small>
           </label>
           <input id="files" type="file" accept="image/*" multiple hidden (change)="onFilesSelected($event)">
           @if (filePreviews().length) {
-            <div class="u-photos">
+            <div class="u-photos" style="margin-top:.6rem">
               @for (p of filePreviews(); track $index) { <img [src]="p" alt="Selected photo"> }
             </div>
-            <small class="muted">{{ selectedFiles().length }} photo(s) ready to upload</small>
+            <small class="muted" style="display:block;margin-top:.35rem">{{ selectedFiles().length }} photo(s) ready to upload</small>
           }
         </div>
       </div>
 
       <button type="submit" class="u-btn u-btn-primary u-btn-block" [disabled]="submitting()">
         @if (submitting()) { <span class="u-spin"></span> Sending to the municipality… }
-        @else { <ui-icon name="send"></ui-icon> Send the report }
+        @else {
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22,2 15,22 11,13 2,9"/></svg>
+          Send report
+        }
       </button>
     </div>
 
+    <!-- Map card -->
     <div class="u-card">
-      <h3><ui-icon name="pin"></ui-icon> Pin the location</h3>
-      <p class="muted" style="margin:.25rem 0 .8rem">Click anywhere on the city map — the red pin follows your click and its coordinates are sent with the report.</p>
+      <h3>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38d9e0" stroke-width="2" stroke-linecap="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        Pin the location
+      </h3>
+      <p class="muted" style="margin:.2rem 0 .9rem;font-size:.82rem">
+        Click anywhere on the map — the pin will follow your click and coordinates are sent with the report.
+      </p>
       <ui-mini-map [clickable]="true" [draftLat]="draftLat" [draftLng]="draftLng" (pinPicked)="onPinPicked($event)"></ui-mini-map>
       <div class="pin-readout">
-        <ui-icon name="pin"></ui-icon>
-        <span>Latitude <b>{{ draftLat?.toFixed(4) }}</b> · Longitude <b>{{ draftLng?.toFixed(4) }}</b></span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        <span>Lat <b>{{ draftLat?.toFixed(4) }}</b> · Lng <b>{{ draftLng?.toFixed(4) }}</b></span>
       </div>
-      <p class="muted" style="margin-top:.7rem">The agent and the technician will see this exact spot when reviewing and repairing the incident.</p>
+      <p class="muted" style="margin-top:.7rem;font-size:.82rem">The agent and technician will see this exact location when reviewing and repairing the incident.</p>
     </div>
   </form>
 </div>

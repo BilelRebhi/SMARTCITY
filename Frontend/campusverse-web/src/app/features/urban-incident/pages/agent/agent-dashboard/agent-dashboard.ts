@@ -4,17 +4,17 @@ import { RouterLink } from '@angular/router';
 
 import { DashboardStats, Incident } from '../../../models/urban-incident.model';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
-import { UiIcon } from '../../../components/ui-icon/ui-icon';
+import { AgentApiService } from '../../../services/agent-api.service';
 
 /** Agent home: waiting reports, already-validated incidents and global counters. */
 @Component({
   selector: 'app-agent-dashboard',
-  imports: [RouterLink, DatePipe, UiIcon],
+  imports: [RouterLink, DatePipe],
   templateUrl: './agent-dashboard.html',
   styleUrls: ['./agent-dashboard.css', '../../../shared/urban-shared.css']
 })
 export class AgentDashboard implements OnInit {
-  private readonly service = inject(UrbanIncidentService);
+  private readonly service = inject(AgentApiService);
 
   readonly stats = signal<DashboardStats | null>(null);
   readonly waiting = signal<Incident[]>([]);
@@ -32,14 +32,14 @@ export class AgentDashboard implements OnInit {
       next: s => this.stats.set(s),
       error: err => this.error.set(UrbanIncidentService.errorMessage(err))
     });
-    this.service.getAgentQueue().subscribe({
+    this.service.getReviewQueue().subscribe({
       next: queue => {
         this.waiting.set(queue);
         this.loading.set(false);
       },
       error: () => this.loading.set(false)
     });
-    this.service.getIncidents().subscribe({
+    this.service.getAllIncidents().subscribe({
       next: all => this.reviewed.set(
         all.filter(i => i.reviewedAt)
           .sort((a, b) => +new Date(b.reviewedAt!) - +new Date(a.reviewedAt!))

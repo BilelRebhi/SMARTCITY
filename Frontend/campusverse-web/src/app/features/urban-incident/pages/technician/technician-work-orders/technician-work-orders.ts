@@ -4,17 +4,17 @@ import { Router } from '@angular/router';
 
 import { Technician, WorkOrder } from '../../../models/urban-incident.model';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
-import { UiIcon } from '../../../components/ui-icon/ui-icon';
+import { TechnicianApiService } from '../../../services/technician-api.service';
 
 /** Technician page (sidebar > My Work Orders): assignments of the selected technician. */
 @Component({
   selector: 'app-technician-work-orders',
-  imports: [DatePipe, UiIcon],
+  imports: [DatePipe],
   templateUrl: './technician-work-orders.html',
   styleUrls: ['./technician-work-orders.css', '../../../shared/urban-shared.css']
 })
 export class TechnicianWorkOrders implements OnInit {
-  private readonly service = inject(UrbanIncidentService);
+  private readonly service = inject(TechnicianApiService);
   private readonly router = inject(Router);
 
   readonly technicians = signal<Technician[]>([]);
@@ -31,17 +31,17 @@ export class TechnicianWorkOrders implements OnInit {
   }
 
   get selectedTechnicianId(): number {
-    return this.service.selectedTechnicianId();
+    return this.service.activeTechnicianId();
   }
 
   pick(id: number): void {
-    this.service.selectedTechnicianId.set(id);
+    this.service.activeTechnicianId.set(id);
     this.loadMine();
   }
 
   loadMine(): void {
     this.loading.set(true);
-    this.service.getWorkOrdersByTechnician(this.service.selectedTechnicianId()).subscribe({
+    this.service.getMyWorkOrders(this.service.activeTechnicianId()).subscribe({
       next: list => { this.mine.set(list); this.loading.set(false); },
       error: err => { this.error.set(UrbanIncidentService.errorMessage(err)); this.loading.set(false); }
     });

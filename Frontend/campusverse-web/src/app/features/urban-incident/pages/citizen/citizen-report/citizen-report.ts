@@ -6,18 +6,18 @@ import { switchMap } from 'rxjs/operators';
 
 import { DEMO_CITIZEN_NAME, INCIDENT_CATEGORIES } from '../../../models/urban-incident.model';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
-import { UiIcon } from '../../../components/ui-icon/ui-icon';
+import { CitizenApiService } from '../../../services/citizen-api.service';
 import { MiniMap } from '../../../components/mini-map/mini-map';
 
 /** Citizen page (sidebar > Report Incident): description, photos and pinned location. */
 @Component({
   selector: 'app-citizen-report',
-  imports: [FormsModule, UiIcon, MiniMap],
+  imports: [FormsModule, MiniMap],
   templateUrl: './citizen-report.html',
   styleUrls: ['./citizen-report.css', '../../../shared/urban-shared.css']
 })
 export class CitizenReport {
-  private readonly service = inject(UrbanIncidentService);
+  private readonly service = inject(CitizenApiService);
   private readonly router = inject(Router);
 
   readonly categories = INCIDENT_CATEGORIES;
@@ -79,7 +79,7 @@ export class CitizenReport {
     }
     this.submitting.set(true);
     this.error.set(null);
-    this.service.createIncident({
+    this.service.reportIncident({
       title: this.title.trim(),
       description: this.description.trim(),
       category: this.category,
@@ -93,7 +93,7 @@ export class CitizenReport {
       switchMap(incident => {
         const files = this.selectedFiles();
         if (!files.length) return of(incident);
-        return this.service.uploadIncidentPhotos(incident.id, files);
+        return this.service.uploadPhotos(incident.id, files);
       })
     ).subscribe({
       next: incident => this.router.navigate(['/urban-incident/citizen/track', incident.id]),

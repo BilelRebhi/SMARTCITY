@@ -7,7 +7,7 @@ import { of } from 'rxjs';
 
 import { Intervention, WorkOrder } from '../../../models/urban-incident.model';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
-import { UiIcon } from '../../../components/ui-icon/ui-icon';
+import { TechnicianApiService } from '../../../services/technician-api.service';
 
 /**
  * Technician page opened from My Work Orders:
@@ -16,12 +16,12 @@ import { UiIcon } from '../../../components/ui-icon/ui-icon';
  */
 @Component({
   selector: 'app-technician-intervention',
-  imports: [RouterLink, DatePipe, FormsModule, UiIcon],
+  imports: [RouterLink, DatePipe, FormsModule],
   templateUrl: './technician-intervention.html',
   styleUrls: ['./technician-intervention.css', '../../../shared/urban-shared.css']
 })
 export class TechnicianIntervention implements OnInit {
-  private readonly service = inject(UrbanIncidentService);
+  private readonly service = inject(TechnicianApiService);
   private readonly route = inject(ActivatedRoute);
 
   readonly workOrder = signal<WorkOrder | null>(null);

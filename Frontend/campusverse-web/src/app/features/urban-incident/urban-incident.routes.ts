@@ -1,7 +1,9 @@
 import { Routes } from '@angular/router';
 
 import { RoleLayout } from './components/role-layout/role-layout';
+import { roleGuard } from './guards/role.guard';
 import { UrbanHome } from './pages/home/urban-home';
+import { UrbanLogin } from './pages/login/urban-login';
 import { CitizenDashboard } from './pages/citizen/citizen-dashboard/citizen-dashboard';
 import { CitizenReport } from './pages/citizen/citizen-report/citizen-report';
 import { CitizenMyReports } from './pages/citizen/citizen-my-reports/citizen-my-reports';
@@ -23,13 +25,17 @@ import { TechnicianIntervention } from './pages/technician/technician-interventi
  * the `data` of every role section drives the sidebar menu of that actor.
  */
 export const URBAN_INCIDENT_ROUTES: Routes = [
-  { path: '', component: UrbanHome, title: 'Urban Incident | CampusVerse' },
+  // Entry: UrbanHome redirects to the login page or to the signed-in role's dashboard.
+  { path: '', component: UrbanHome, title: 'Urban Incident | Smart City' },
+  { path: 'login', component: UrbanLogin, title: 'Sign in | Urban Incident' },
 
   // ---------------------------------------------------------------- CITIZEN
   {
     path: 'citizen',
     component: RoleLayout,
+    canActivate: [roleGuard],
     data: {
+      roles: ['citizen'],
       roleKey: 'citizen',
       roleLabel: 'Citizen',
       roleTag: 'Report incident',
@@ -54,7 +60,9 @@ export const URBAN_INCIDENT_ROUTES: Routes = [
   {
     path: 'agent',
     component: RoleLayout,
+    canActivate: [roleGuard],
     data: {
+      roles: ['agent'],
       roleKey: 'agent',
       roleLabel: 'Municipality Agent',
       roleTag: 'Review & validate',
@@ -77,7 +85,9 @@ export const URBAN_INCIDENT_ROUTES: Routes = [
   {
     path: 'admin',
     component: RoleLayout,
+    canActivate: [roleGuard],
     data: {
+      roles: ['admin'],
       roleKey: 'admin',
       roleLabel: 'Municipality Responsible',
       roleTag: 'Organize intervention · Admin',
@@ -103,7 +113,9 @@ export const URBAN_INCIDENT_ROUTES: Routes = [
   {
     path: 'technician',
     component: RoleLayout,
+    canActivate: [roleGuard],
     data: {
+      roles: ['technician'],
       roleKey: 'technician',
       roleLabel: 'Technician',
       roleTag: 'Execute & update',

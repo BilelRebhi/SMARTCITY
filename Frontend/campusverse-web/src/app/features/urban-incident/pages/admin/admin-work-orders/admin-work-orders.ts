@@ -4,17 +4,17 @@ import { FormsModule } from '@angular/forms';
 
 import { Technician, WorkOrder } from '../../../models/urban-incident.model';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
-import { UiIcon } from '../../../components/ui-icon/ui-icon';
+import { AdminApiService } from '../../../services/admin-api.service';
 
 /** Admin page (sidebar > Work Orders): board with assign + schedule actions and live progress. */
 @Component({
   selector: 'app-admin-work-orders',
-  imports: [DatePipe, FormsModule, UiIcon],
+  imports: [DatePipe, FormsModule],
   templateUrl: './admin-work-orders.html',
   styleUrls: ['./admin-work-orders.css', '../../../shared/urban-shared.css']
 })
 export class AdminWorkOrders implements OnInit {
-  private readonly service = inject(UrbanIncidentService);
+  private readonly service = inject(AdminApiService);
 
   readonly workOrders = signal<WorkOrder[]>([]);
   readonly technicians = signal<Technician[]>([]);
@@ -31,7 +31,7 @@ export class AdminWorkOrders implements OnInit {
 
   load(): void {
     this.loading.set(true);
-    this.service.getWorkOrders().subscribe({
+    this.service.getAllWorkOrders().subscribe({
       next: list => { this.workOrders.set(list); this.loading.set(false); },
       error: err => { this.error.set(UrbanIncidentService.errorMessage(err)); this.loading.set(false); }
     });

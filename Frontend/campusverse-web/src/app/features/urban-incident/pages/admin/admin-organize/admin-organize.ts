@@ -4,17 +4,17 @@ import { FormsModule } from '@angular/forms';
 
 import { Incident, Technician } from '../../../models/urban-incident.model';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
-import { UiIcon } from '../../../components/ui-icon/ui-icon';
+import { AdminApiService } from '../../../services/admin-api.service';
 
 /** Admin page (sidebar > Organize Intervention): accepted incidents -> work order + technician + schedule. */
 @Component({
   selector: 'app-admin-organize',
-  imports: [DatePipe, FormsModule, UiIcon],
+  imports: [DatePipe, FormsModule],
   templateUrl: './admin-organize.html',
   styleUrls: ['./admin-organize.css', '../../../shared/urban-shared.css']
 })
 export class AdminOrganize implements OnInit {
-  private readonly service = inject(UrbanIncidentService);
+  private readonly service = inject(AdminApiService);
 
   readonly incidents = signal<Incident[]>([]);
   readonly technicians = signal<Technician[]>([]);
@@ -38,7 +38,7 @@ export class AdminOrganize implements OnInit {
 
   load(): void {
     this.loading.set(true);
-    this.service.getIncidents().subscribe({
+    this.service.getAllIncidents().subscribe({
       next: all => {
         this.incidents.set(all.filter(i => i.status === 'ACCEPTED'));
         this.loading.set(false);

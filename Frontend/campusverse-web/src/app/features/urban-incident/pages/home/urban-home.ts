@@ -1,19 +1,21 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { DashboardStats } from '../../models/urban-incident.model';
+import { AuthService } from '../../services/auth.service';
 import { UrbanIncidentService } from '../../services/urban-incident.service';
-import { UiIcon } from '../../components/ui-icon/ui-icon';
 
-/** Landing page of the feature: pick your actor workspace (each opens its own sidebar dashboard). */
+/** Entry page: signed-out users go to the Keycloak-style login, signed-in users to their role dashboard. */
 @Component({
   selector: 'app-urban-home',
-  imports: [RouterLink, UiIcon],
+  imports: [RouterLink],
   templateUrl: './urban-home.html',
   styleUrls: ['./urban-home.css', '../../shared/urban-shared.css']
 })
 export class UrbanHome implements OnInit {
   private readonly service = inject(UrbanIncidentService);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   readonly stats = signal<DashboardStats | null>(null);
 
   readonly roles = [
@@ -40,6 +42,7 @@ export class UrbanHome implements OnInit {
   ];
 
   ngOnInit(): void {
+    this.router.navigateByUrl(this.auth.isAuthenticated ? this.auth.homePath : '/urban-incident/login');
     this.service.getStats().subscribe({ next: s => this.stats.set(s), error: () => this.stats.set(null) });
   }
 }

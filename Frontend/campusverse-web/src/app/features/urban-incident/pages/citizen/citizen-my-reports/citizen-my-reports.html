@@ -3,31 +3,40 @@
     <div>
       <div class="u-eyebrow">Citizen · Tracking</div>
       <h1>My reports &amp; tracking</h1>
-      <p>Every incident you reported, with its current step in the municipal workflow. Click a report to open its full tracking page (timeline + resolution verification).</p>
+      <p>All your reports with their current step in the municipal workflow. Click any report to open the full tracking page.</p>
     </div>
-    <a class="u-btn u-btn-primary" routerLink="/urban-incident/citizen/report"><ui-icon name="pin"></ui-icon> New report</a>
+    <a class="u-btn u-btn-primary" routerLink="/urban-incident/citizen/report">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      New report
+    </a>
   </div>
 
   @if (error()) { <div class="alert error">{{ error() }}</div> }
 
-  <div class="filters row">
-    <label for="statusFilter" style="margin:0">Status</label>
-    <select id="statusFilter" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)" style="width:220px">
+  <div class="filters">
+    <label for="sf">Filter by status</label>
+    <select id="sf" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
       @for (f of filters; track f) {
         <option [value]="f">{{ f === '' ? 'All statuses' : f.replaceAll('_', ' ') }}</option>
       }
     </select>
-    <button type="button" class="u-btn u-btn-ghost" (click)="load()"><ui-icon name="clock"></ui-icon> Refresh</button>
+    <button type="button" class="u-btn u-btn-ghost" (click)="load()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23,4 23,10 17,10"/><polyline points="1,20 1,14 7,14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      Refresh
+    </button>
   </div>
 
   @if (loading()) {
     <p class="muted">Loading your reports…</p>
   } @else if (visible.length === 0) {
-    <div class="u-empty"><span class="big">⌖</span>No report in this filter yet.</div>
+    <div class="u-empty">
+      <span class="big">📋</span>
+      No report matches this filter yet.
+    </div>
   } @else {
     <div class="u-list">
       @for (inc of visible; track inc.id) {
-        <a class="u-item clickable item-link" [routerLink]="['/urban-incident/citizen/track', inc.id]">
+        <a class="u-item clickable" [routerLink]="['/urban-incident/citizen/track', inc.id]">
           <div class="u-item-top">
             <h4>{{ inc.title }}</h4>
             <span class="u-tags">
@@ -35,17 +44,24 @@
               <span class="u-chip" [class]="inc.status">{{ inc.status.replace('_', ' ') }}</span>
             </span>
           </div>
-          <div class="meta">{{ inc.category.replaceAll('_', ' ') }} · {{ inc.address || 'No address' }} · Reported {{ inc.createdAt | date:'dd MMM yyyy, HH:mm' }}</div>
+          <div class="meta">
+            {{ inc.category.replaceAll('_', ' ') }}
+            @if (inc.address) { · {{ inc.address }} }
+            · Reported {{ inc.createdAt | date:'dd MMM yyyy' }}
+          </div>
           <p class="desc">{{ inc.description }}</p>
           @if (inc.workOrderProgress !== null) {
             <div class="u-progress"><i [style.width.%]="inc.workOrderProgress"></i></div>
             <div class="u-progress-lbl"><span>Repair progress</span><span>{{ inc.workOrderProgress }}%</span></div>
           }
           @if (inc.status === 'REJECTED') {
-            <p class="desc"><b>Rejected:</b> {{ inc.rejectionReason }}</p>
+            <p class="desc" style="color:#9e1a30"><strong>Rejected:</strong> {{ inc.rejectionReason }}</p>
           }
           @if (inc.status === 'RESOLVED') {
-            <span class="u-btn u-btn-green verify-hint"><ui-icon name="shield"></ui-icon> Verify the resolution</span>
+            <span class="u-btn u-btn-green verify-hint" style="pointer-events:none">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+              Tap to verify resolution
+            </span>
           }
         </a>
       }

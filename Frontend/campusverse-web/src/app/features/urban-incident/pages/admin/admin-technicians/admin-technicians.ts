@@ -2,17 +2,17 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 
 import { Technician, WorkOrder } from '../../../models/urban-incident.model';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
-import { UiIcon } from '../../../components/ui-icon/ui-icon';
+import { AdminApiService } from '../../../services/admin-api.service';
 
 /** Admin page (sidebar > Technicians): team cards with availability toggle and workload. */
 @Component({
   selector: 'app-admin-technicians',
-  imports: [UiIcon],
+  imports: [],
   templateUrl: './admin-technicians.html',
   styleUrls: ['./admin-technicians.css', '../../../shared/urban-shared.css']
 })
 export class AdminTechnicians implements OnInit {
-  private readonly service = inject(UrbanIncidentService);
+  private readonly service = inject(AdminApiService);
 
   readonly technicians = signal<Technician[]>([]);
   readonly workOrders = signal<WorkOrder[]>([]);
@@ -29,7 +29,7 @@ export class AdminTechnicians implements OnInit {
       next: list => { this.technicians.set(list); this.loading.set(false); },
       error: err => { this.error.set(UrbanIncidentService.errorMessage(err)); this.loading.set(false); }
     });
-    this.service.getWorkOrders().subscribe({ next: list => this.workOrders.set(list), error: () => { /* optional */ } });
+    this.service.getAllWorkOrders().subscribe({ next: list => this.workOrders.set(list), error: () => { /* optional */ } });
   }
 
   initials(name: string): string {

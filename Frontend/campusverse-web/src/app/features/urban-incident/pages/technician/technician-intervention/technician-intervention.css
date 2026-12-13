@@ -1,14 +1,52 @@
-.back-link { color: #0b4f82; font-weight: 800; text-decoration: none; font-size: .9rem; }
-.back-link:hover { text-decoration: underline; }
-.meta-line { font-weight: 700; color: #41678a; margin: .2rem 0 1.1rem; }
+.meta-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem .9rem;
+  margin: 0 0 1.1rem;
+  font-size: .84rem;
+  font-weight: 600;
+  color: #5a7f99;
+}
+.meta-info span::before { content: '·'; margin-right: .9rem; opacity: .4; }
+.meta-info span:first-child::before { content: ''; margin: 0; }
+
 .start-box { max-width: 560px; }
-.ring-wrap { display: flex; gap: 1.6rem; align-items: flex-start; flex-wrap: wrap; }
-.ring { position: relative; width: 150px; height: 150px; flex: none; }
+
+.ring-wrap {
+  display: flex;
+  gap: 1.6rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-bottom: .5rem;
+}
+.ring {
+  position: relative;
+  width: 150px; height: 150px;
+  flex: none;
+}
 .ring svg { transform: rotate(-90deg); }
 .ring circle:last-of-type { transition: stroke-dashoffset .6s cubic-bezier(.2,.8,.3,1); }
-.ring-val { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2rem; font-weight: 900; color: #073763; }
-.ring-val small { font-size: .8rem; color: #5f7f9c; }
-.ring-side { flex: 1; min-width: 240px; }
-.done-box { margin-top: 1.3rem; background: #f2fbf6; border: 2px solid #bdeeda; border-radius: 16px; padding: 1rem 1.2rem; }
-.done-box h3 { margin: 0 0 .35rem; color: #0d7a55; }
-.done-box p { margin: .25rem 0; color: #41678a; }
+
+.ring-val {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  font-weight: 900;
+  color: #0a2540;
+  line-height: 1;
+}
+.ring-val small { font-size: .78rem; color: #7a9bb5; display: block; text-align: center; margin-top: .1rem; }
+
+.ring-side { flex: 1; min-width: 230px; }
+
+.done-box {
+  margin-top: 1.3rem;
+  background: linear-gradient(135deg, #edfaf5, #f0fbff);
+  border: 1.5px solid #a8eecc;
+  border-radius: 18px;
+  padding: 1.1rem 1.3rem;
+}
+.done-box h3 { margin: 0 0 .4rem; color: #0a6a3f; display: flex; align-items: center; gap: .5rem; }
+.done-box p { margin: .25rem 0; color: #3a6080; font-size: .9rem; }

@@ -7,18 +7,18 @@ import {
   INCIDENT_CATEGORIES, Incident, PRIORITIES, Priority, SEVERITIES, Severity
 } from '../../../models/urban-incident.model';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
-import { UiIcon } from '../../../components/ui-icon/ui-icon';
+import { AgentApiService } from '../../../services/agent-api.service';
 import { MiniMap } from '../../../components/mini-map/mini-map';
 
 /** Agent page opened from the queue: check the report, accept/reject, set category & priority. */
 @Component({
   selector: 'app-agent-review',
-  imports: [RouterLink, DatePipe, FormsModule, UiIcon, MiniMap],
+  imports: [RouterLink, DatePipe, FormsModule, MiniMap],
   templateUrl: './agent-review.html',
   styleUrls: ['./agent-review.css', '../../../shared/urban-shared.css']
 })
 export class AgentReview implements OnInit {
-  private readonly service = inject(UrbanIncidentService);
+  private readonly service = inject(AgentApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 

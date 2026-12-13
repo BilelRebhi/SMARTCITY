@@ -1,7 +1,44 @@
-.pin-readout { display: flex; align-items: center; gap: .6rem; background: #eef9ff; border: 1.5px dashed #7cc4e8; border-radius: 13px; padding: .65rem .85rem; font-weight: 800; font-size: .88rem; color: #0b4f82; margin-top: .8rem; }
-.pin-readout b { color: #00a8e8; }
-.pin-readout ui-icon { color: #ff5d73; }
-.thumb-wrap { position: relative; display: inline-block; }
-.thumb-wrap img { width: 92px; height: 66px; object-fit: cover; border-radius: 10px; }
-.thumb-wrap button { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border: none; border-radius: 50%; background: rgba(7,55,99,.78); color: #fff; font-size: .8rem; cursor: pointer; line-height: 1; }
-.u-card h3 ui-icon { color: #0fb5ba; vertical-align: -3px; margin-right: .3rem; }
+.pin-readout {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  background: #f0fbff;
+  border: 1.5px dashed #8ecae6;
+  border-radius: 13px;
+  padding: .7rem .9rem;
+  font-weight: 700;
+  font-size: .88rem;
+  color: #1a4d72;
+  margin-top: .9rem;
+}
+.pin-readout b { color: #0ea5e9; }
+
+.thumb-wrap {
+  position: relative;
+  display: inline-block;
+}
+.thumb-wrap img {
+  width: 92px;
+  height: 66px;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px -4px rgba(10,37,64,.3);
+}
+.thumb-wrap button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(10,37,64,.72);
+  color: #fff;
+  font-size: .78rem;
+  cursor: pointer;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  transition: background .15s;
+}
+.thumb-wrap button:hover { background: #ef4444; }

@@ -3,32 +3,45 @@
     <div>
       <div class="u-eyebrow">Municipality Agent · Review</div>
       <h1>Review queue</h1>
-      <p>Reports sent by citizens, oldest first. Open a report to check its photos and location, then accept it (category + priority) or reject it with a reason.</p>
+      <p>Reports sent by citizens, oldest first. Open a report to check its photos and location, then accept or reject with a reason.</p>
     </div>
-    <button type="button" class="u-btn u-btn-ghost" (click)="load()"><ui-icon name="clock"></ui-icon> Refresh</button>
+    <button type="button" class="u-btn u-btn-ghost" (click)="load()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23,4 23,10 17,10"/><polyline points="1,20 1,14 7,14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      Refresh
+    </button>
   </div>
 
   @if (error()) { <div class="alert error">{{ error() }}</div> }
 
   @if (loading()) {
-    <p class="muted">Loading the queue…</p>
+    <p class="muted">Loading queue…</p>
   } @else if (incidents().length === 0) {
-    <div class="u-empty"><span class="big">✓</span>The review queue is empty. New citizen reports will appear here.</div>
+    <div class="u-empty">
+      <span class="big">✅</span>
+      Queue is empty. New citizen reports will appear here.
+    </div>
   } @else {
     <div class="u-list">
       @for (inc of incidents(); track inc.id) {
-        <a class="u-item clickable item-link" [routerLink]="['/urban-incident/agent/review', inc.id]">
+        <a class="u-item clickable" [routerLink]="['/urban-incident/agent/review', inc.id]">
           <div class="u-item-top">
             <h4>{{ inc.title }}</h4>
             <span class="u-tags">
               <span class="u-chip" [class]="inc.status">{{ inc.status.replace('_', ' ') }}</span>
-              <span class="u-btn u-btn-primary review-btn"><ui-icon name="check"></ui-icon> Review</span>
+              <span class="u-btn u-btn-primary" style="font-size:.78rem;padding:.32rem .7rem;pointer-events:none">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                Review
+              </span>
             </span>
           </div>
-          <div class="meta">{{ inc.category.replaceAll('_', ' ') }} · by {{ inc.citizenName }} · {{ inc.createdAt | date:'dd MMM yyyy, HH:mm' }} · {{ inc.address || 'No address' }}</div>
+          <div class="meta">
+            {{ inc.category.replaceAll('_', ' ') }} · by {{ inc.citizenName }}
+            · {{ inc.createdAt | date:'dd MMM yyyy, HH:mm' }}
+            @if (inc.address) { · {{ inc.address }} }
+          </div>
           <p class="desc">{{ inc.description }}</p>
           @if (inc.photoUrls.length) {
-            <div class="u-photos">
+            <div class="u-photos" style="margin-top:.6rem">
               @for (u of inc.photoUrls; track $index) { <img [src]="u" alt="Incident photo"> }
             </div>
           }

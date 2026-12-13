@@ -5,17 +5,17 @@ import { RouterLink } from '@angular/router';
 
 import { Incident } from '../../../models/urban-incident.model';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
-import { UiIcon } from '../../../components/ui-icon/ui-icon';
+import { CitizenApiService } from '../../../services/citizen-api.service';
 
 /** Citizen page (sidebar > My Reports & Tracking): every report with its live status. */
 @Component({
   selector: 'app-citizen-my-reports',
-  imports: [RouterLink, DatePipe, FormsModule, UiIcon],
+  imports: [RouterLink, DatePipe, FormsModule],
   templateUrl: './citizen-my-reports.html',
   styleUrls: ['./citizen-my-reports.css', '../../../shared/urban-shared.css']
 })
 export class CitizenMyReports implements OnInit {
-  private readonly service = inject(UrbanIncidentService);
+  private readonly service = inject(CitizenApiService);
 
   readonly incidents = signal<Incident[]>([]);
   readonly loading = signal(true);
@@ -30,7 +30,7 @@ export class CitizenMyReports implements OnInit {
 
   load(): void {
     this.loading.set(true);
-    this.service.getIncidentsByCitizen(this.service.citizenId).subscribe({
+    this.service.getMyIncidents().subscribe({
       next: list => { this.incidents.set(list); this.loading.set(false); },
       error: err => { this.error.set(UrbanIncidentService.errorMessage(err)); this.loading.set(false); }
     });

@@ -1,19 +1,32 @@
 .topbar {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 1rem;
   padding: 0 1.5rem;
-  height: 60px;
-  background: var(--primary);
+  height: 56px;
+  background: linear-gradient(90deg, #073763, #0b4f82);
   color: #fff;
+  position: relative;
+  z-index: 70;
 }
 
 .brand {
-  font-weight: 700;
-  font-size: 1.25rem;
+  font-weight: 900;
+  font-size: 1.2rem;
   color: #fff;
   text-decoration: none;
+  letter-spacing: .3px;
 }
+
+.brand span { color: #25d3da; }
+
+.topbar-sub { font-size: .8rem; font-weight: 700; color: #9fc6dd; }
+.spacer { flex: 1; }
+.ext-link {
+  font-size: .82rem; font-weight: 800; color: #fff; text-decoration: none;
+  border: 1.5px solid rgba(255,255,255,.35); padding: .4rem .8rem; border-radius: 999px; transition: .2s;
+}
+.ext-link:hover { background: rgba(255,255,255,.14); }
 
 nav {
   display: flex;

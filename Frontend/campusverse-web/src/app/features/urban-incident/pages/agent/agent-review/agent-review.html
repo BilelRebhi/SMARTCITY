@@ -1,12 +1,16 @@
 <div class="u-page">
-  <a class="back-link" routerLink="/urban-incident/agent/queue">← Back to the review queue</a>
+  <a class="back-link" routerLink="/urban-incident/agent/queue">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15,18 9,12 15,6"/></svg>
+    Back to review queue
+  </a>
 
   @if (loading()) {
-    <p class="muted" style="margin-top:1rem">Loading the report…</p>
+    <p class="muted" style="margin-top:1.5rem">Loading report…</p>
   } @else if (error() && !incident()) {
     <div class="alert error" style="margin-top:1rem">{{ error() }}</div>
   } @else if (incident(); as inc) {
-    <div class="u-head" style="margin-top:.6rem">
+
+    <div class="u-head" style="margin-top:.8rem">
       <div>
         <div class="u-eyebrow">Municipality Agent · Review &amp; validate</div>
         <h1>{{ inc.title }}</h1>
@@ -18,29 +22,47 @@
     @if (error()) { <div class="alert error">{{ error() }}</div> }
 
     <div class="u-two">
+      <!-- Left: report details -->
       <div class="u-card">
-        <h3>Check the report</h3>
-        <div class="meta-line">Reported by <b>{{ inc.citizenName }}</b> · {{ inc.createdAt | date:'dd MMM yyyy, HH:mm' }} · {{ inc.address || 'No address' }}</div>
-        <div class="meta-line">Current category: <b>{{ inc.category.replaceAll('_', ' ') }}</b> · Coordinates: {{ inc.latitude }}, {{ inc.longitude }}</div>
+        <h3>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38d9e0" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Report details
+        </h3>
+        <p class="meta-line">Reported by <b>{{ inc.citizenName }}</b> · {{ inc.createdAt | date:'dd MMM yyyy, HH:mm' }}</p>
+        <p class="meta-line">Address: <b>{{ inc.address || 'Not specified' }}</b> · Category: <b>{{ inc.category.replaceAll('_', ' ') }}</b></p>
+        <p class="meta-line">Coordinates: <b>{{ inc.latitude }}, {{ inc.longitude }}</b></p>
+
         @if (inc.photoUrls.length) {
-          <div class="u-photos big">
+          <div class="u-photos big" style="margin-top:.8rem">
             @for (u of inc.photoUrls; track $index) { <img [src]="u" alt="Incident photo"> }
           </div>
         } @else {
-          <p class="muted">No photo attached to this report.</p>
+          <p class="muted" style="margin-top:.6rem">No photo attached.</p>
         }
+
         <div style="margin-top:1rem">
           <ui-mini-map [incidents]="[inc]"></ui-mini-map>
         </div>
-        <p class="muted" style="margin-top:.6rem">The pin shows where the citizen reported the incident.</p>
+        <p class="muted" style="margin-top:.5rem;font-size:.8rem">The pin shows where the citizen reported the incident.</p>
       </div>
 
+      <!-- Right: decision form -->
       <form class="u-card" (ngSubmit)="submit()">
-        <h3>Your decision</h3>
-        <label>Decision</label>
+        <h3>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38d9e0" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+          Your decision
+        </h3>
+
+        <label>Decision *</label>
         <div class="u-decision">
-          <button type="button" [class.on-accept]="decision === 'ACCEPT'" (click)="decision = 'ACCEPT'">✓ Accept</button>
-          <button type="button" [class.on-reject]="decision === 'REJECT'" (click)="decision = 'REJECT'">✕ Reject</button>
+          <button type="button" [class.on-accept]="decision === 'ACCEPT'" (click)="decision = 'ACCEPT'">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            Accept
+          </button>
+          <button type="button" [class.on-reject]="decision === 'REJECT'" (click)="decision = 'REJECT'">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Reject
+          </button>
         </div>
 
         <div class="form-grid" style="margin-top:1rem">
@@ -57,17 +79,19 @@
             </select>
           </div>
           <div class="full">
-            <label>Priority (Low → Critical)</label>
+            <label>Priority</label>
             <div class="u-seg">
               @for (p of priorities; track p) {
-                <button type="button" [class]="(priority === p ? 'on-' : '') + p" (click)="priority = p"
-                        [style.opacity]="priority === p ? 1 : .55">{{ p }}</button>
+                <button type="button"
+                        [class]="priority === p ? 'on-' + p : ''"
+                        [style.opacity]="priority === p ? 1 : .5"
+                        (click)="priority = p">{{ p }}</button>
               }
             </div>
           </div>
           <div>
             <label for="reviewedBy">Your name</label>
-            <input id="reviewedBy" [(ngModel)]="reviewedBy" name="reviewedBy">
+            <input id="reviewedBy" [(ngModel)]="reviewedBy" name="reviewedBy" placeholder="Agent name">
           </div>
           @if (decision === 'REJECT') {
             <div>
@@ -77,12 +101,21 @@
           }
         </div>
 
-        <button type="submit" class="u-btn u-btn-block" [class.u-btn-green]="decision === 'ACCEPT'" [class.u-btn-red]="decision === 'REJECT'" [disabled]="submitting()">
-          @if (submitting()) { <span class="u-spin"></span> Saving… }
-          @else if (decision === 'ACCEPT') { <ui-icon name="check"></ui-icon> Accept — notify the citizen }
-          @else { <ui-icon name="flag"></ui-icon> Reject — notify the citizen }
+        <button type="submit" class="u-btn u-btn-block"
+                [class.u-btn-green]="decision === 'ACCEPT'"
+                [class.u-btn-red]="decision === 'REJECT'"
+                [disabled]="submitting()">
+          @if (submitting()) {
+            <span class="u-spin"></span> Saving…
+          } @else if (decision === 'ACCEPT') {
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            Accept — notify citizen
+          } @else {
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Reject — notify citizen
+          }
         </button>
-        <p class="muted" style="margin-top:.6rem">Accepted incidents move automatically to the municipality responsible's “Organize” list.</p>
+        <p class="muted" style="margin-top:.6rem;font-size:.8rem">Accepted incidents move automatically to the responsible's "Organise" list.</p>
       </form>
     </div>
   }
