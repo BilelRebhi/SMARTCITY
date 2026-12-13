@@ -69,6 +69,16 @@
               </button>
             }
           </div>
+          @if (wo.status === 'ASSIGNED' || wo.status === 'PENDING' || wo.status === 'IN_PROGRESS') {
+            <div class="row delay-row">
+              <select [(ngModel)]="delayReason[wo.id]" [name]="'delay-reason-' + wo.id" style="flex:none;width:190px" aria-label="Delay reason">
+                <option value="" disabled selected>Delay reason…</option>
+                @for (r of delayReasons; track r) { <option [value]="r">{{ r }}</option> }
+              </select>
+              <input type="date" [(ngModel)]="delayDate[wo.id]" [name]="'delay-date-' + wo.id" style="width:160px;flex:none" aria-label="New planned date">
+              <button type="button" class="u-btn u-btn-red" (click)="delay(wo)">Notify delay to citizen</button>
+            </div>
+          }
         </div>
       }
     </div>

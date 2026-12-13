@@ -39,6 +39,9 @@
         <button type="button" class="logout-btn" (click)="logout()">
           <ui-icon name="arrow"></ui-icon> Sign out
         </button>
+        @if (push.isIOS && !push.isStandalone) {
+          <p class="ios-hint">iPhone: open in Safari → Share → “Add to Home Screen”, then enable notifications (iOS 16.4+, HTTPS link required).</p>
+        }
       }
     </div>
   </aside>
@@ -61,6 +64,13 @@
       </div>
 
       <div class="topbar-right">
+        @if (push.supported && push.permission() === 'default') {
+          <button type="button" class="push-btn" (click)="enablePush()"
+                  [title]="push.isIOS && !push.isStandalone ? 'On iPhone: Share → Add to Home Screen first, then allow notifications (iOS 16.4+)' : 'Allow notifications on this device'">
+            <ui-icon name="bell"></ui-icon> Enable notifications
+          </button>
+        }
+        @if (pushMsg()) { <span class="push-msg">{{ pushMsg() }}</span> }
         <div class="notif-wrap">
           <button type="button" class="notif-btn" (click)="toggleNotifications()" aria-label="Notifications">
             <ui-icon name="bell"></ui-icon>

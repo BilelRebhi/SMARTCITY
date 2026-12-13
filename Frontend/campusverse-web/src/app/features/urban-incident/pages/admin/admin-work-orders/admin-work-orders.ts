@@ -24,6 +24,9 @@ export class AdminWorkOrders implements OnInit {
 
   readonly assignChoice: Record<number, number> = {};
   readonly scheduleDate: Record<number, string> = {};
+  readonly delayReason: Record<number, string> = {};
+  readonly delayDate: Record<number, string> = {};
+  readonly delayReasons = ['Waiting for parts', 'Technician unavailable', 'Weather', 'Access blocked', 'Needs another team'];
 
   ngOnInit(): void {
     this.load();
@@ -49,6 +52,18 @@ export class AdminWorkOrders implements OnInit {
     this.error.set(null); this.success.set(null);
     this.service.assignTechnician(wo.id, techId).subscribe({
       next: () => { this.success.set(`“${wo.title}” assigned to ${this.techName(techId)}.`); this.load(); },
+      error: err => this.error.set(UrbanIncidentService.errorMessage(err))
+    });
+  }
+
+  /** Honest delay: reason + new date -> the citizen is notified automatically. */
+  delay(wo: WorkOrder): void {
+    const reason = this.delayReason[wo.id];
+    const date = this.delayDate[wo.id];
+    if (!reason || !date) { this.error.set('Pick a delay reason and a new date — the citizen will receive both.'); return; }
+    this.error.set(null); this.success.set(null);
+    this.service.delayWorkOrder(wo.id, reason, date).subscribe({
+      next: () => { this.success.set(`Citizen notified: delayed (${reason}) — new planned date ${date}.`); this.load(); },
       error: err => this.error.set(UrbanIncidentService.errorMessage(err))
     });
   }

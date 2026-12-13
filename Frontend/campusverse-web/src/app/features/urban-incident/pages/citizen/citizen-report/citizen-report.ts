@@ -1,8 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
+import QRCode from 'qrcode';
 
 import { DEMO_CITIZEN_NAME, INCIDENT_CATEGORIES, Incident } from '../../../models/urban-incident.model';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
@@ -22,7 +23,7 @@ import { UiIcon } from '../../../components/ui-icon/ui-icon';
   templateUrl: './citizen-report.html',
   styleUrls: ['./citizen-report.css', '../../../shared/urban-shared.css']
 })
-export class CitizenReport {
+export class CitizenReport implements OnDestroy {
   private readonly service = inject(CitizenApiService);
   private readonly router = inject(Router);
 
@@ -37,6 +38,79 @@ export class CitizenReport {
   address = '';
   draftLat: number | null = null;
   draftLng: number | null = null;
+
+  danger = false;
+
+  // QR phone-upload session
+  readonly phoneOpen = signal(false);
+  readonly qrDataUrl = signal<string | null>(null);
+  readonly phoneMsg = signal<string | null>(null);
+  phoneHost = typeof window !== 'undefined' ? window.location.hostname : 'localhost';
+  private phoneToken: string | null = null;
+  private phoneTimer: ReturnType<typeof setInterval> | null = null;
+
+  ngOnDestroy(): void {
+    this.stopPhonePolling();
+  }
+
+  phoneUrl(): string | null {
+    if (!this.phoneToken) return null;
+    const base = this.phoneHost.trim() || 'localhost';
+    return `http://${base}:8082/api/media/phone/${this.phoneToken}`;
+  }
+
+  openPhoneUpload(): void {
+    this.phoneMsg.set(null);
+    this.service.createPhoneSession().subscribe({
+      next: session => {
+        this.phoneToken = session.token;
+        this.phoneOpen.set(true);
+        this.refreshQr();
+        this.startPhonePolling();
+      },
+      error: err => this.error.set(UrbanIncidentService.errorMessage(err))
+    });
+  }
+
+  refreshQr(): void {
+    const url = this.phoneUrl();
+    if (!url) return;
+    QRCode.toDataURL(url, { width: 230, margin: 2 }).then(d => this.qrDataUrl.set(d)).catch(() => this.qrDataUrl.set(null));
+  }
+
+  closePhone(): void {
+    this.stopPhonePolling();
+    this.phoneOpen.set(false);
+    this.phoneToken = null;
+    this.qrDataUrl.set(null);
+  }
+
+  private startPhonePolling(): void {
+    this.stopPhonePolling();
+    this.phoneTimer = setInterval(() => {
+      if (!this.phoneToken) return;
+      this.service.phoneSessionStatus(this.phoneToken).subscribe({
+        next: st => {
+          if (st.status === 'DONE' && st.url) {
+            this.photoUrls.update(list => [...list, st.url]);
+            this.phoneMsg.set('Photo received from your phone ✓');
+            this.stopPhonePolling();
+          } else if (st.status === 'EXPIRED') {
+            this.phoneMsg.set('Link expired — close and scan a new QR code.');
+            this.stopPhonePolling();
+          }
+        },
+        error: () => { /* keep polling briefly */ }
+      });
+    }, 3000);
+  }
+
+  private stopPhonePolling(): void {
+    if (this.phoneTimer) {
+      clearInterval(this.phoneTimer);
+      this.phoneTimer = null;
+    }
+  }
 
   photoUrlInput = '';
   readonly photoUrls = signal<string[]>([]);
@@ -223,7 +297,8 @@ export class CitizenReport {
       address: this.address.trim(),
       citizenId: this.service.citizenId,
       citizenName: DEMO_CITIZEN_NAME,
-      photoUrls: this.photoUrls()
+      photoUrls: this.photoUrls(),
+      danger: this.danger
     }).pipe(
       switchMap(incident => {
         const files = this.selectedFiles();

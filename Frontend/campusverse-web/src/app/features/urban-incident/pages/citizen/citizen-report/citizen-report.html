@@ -52,6 +52,36 @@
           <small class="muted">{{ filePreviews().length + photoUrls().length }} photo(s) attached</small>
         }
 
+        <div class="photo-extra-row">
+          <button type="button" class="u-btn phone-btn" (click)="phoneOpen() ? closePhone() : openPhoneUpload()">
+            <ui-icon name="camera"></ui-icon> Add photo from phone
+          </button>
+          <button type="button" class="danger-btn" [class.on]="danger" (click)="danger = !danger" [attr.aria-pressed]="danger">
+            ⚠ Someone could get hurt
+          </button>
+        </div>
+        @if (danger) {
+          <p class="danger-note">Marked as dangerous: your report jumps to the top of the agent's queue with a safety warning.</p>
+        }
+
+        @if (phoneOpen()) {
+          <div class="qr-panel">
+            @if (qrDataUrl()) {
+              <img [src]="qrDataUrl()" alt="QR code for phone photo upload" class="qr-img">
+            }
+            <div class="qr-side">
+              <b>Scan with your phone camera</b>
+              <p>A small upload page opens on your phone (same Wi-Fi). Take or choose the photo and tap Send — it appears here in a few seconds. Link expires in 5 minutes.</p>
+              <label>Phone must reach this address (your PC IP on Wi-Fi works):
+                <input [(ngModel)]="phoneHost" name="phoneHost" (ngModelChange)="refreshQr()" placeholder="192.168.1.42">
+              </label>
+              <p class="qr-url">{{ phoneUrl() }}</p>
+              @if (phoneMsg()) { <p class="qr-msg">{{ phoneMsg() }}</p> }
+              <button type="button" class="u-btn u-btn-ghost" (click)="closePhone()">Close</button>
+            </div>
+          </div>
+        }
+
         <div class="wizard-nav">
           <span></span>
           <button type="button" class="u-btn u-btn-primary" (click)="next()">Continue to location <ui-icon name="arrow"></ui-icon></button>

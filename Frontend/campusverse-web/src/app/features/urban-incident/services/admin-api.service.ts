@@ -57,6 +57,11 @@ export class AdminApiService {
     });
   }
 
+  /** Honest delay: reason + new date -> citizen notified automatically */
+  delayWorkOrder(workOrderId: number, reason: string, newPlannedDate: string): Observable<WorkOrder> {
+    return this.http.patch<WorkOrder>(`/api/work-orders/${workOrderId}/delay`, { reason, newPlannedDate });
+  }
+
   // ── Technicians ────────────────────────────────────────────────────────────
 
   getTechnicians(): Observable<Technician[]> {

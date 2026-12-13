@@ -15,3 +15,4 @@
 .triage-box { display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; flex-wrap:wrap; background:linear-gradient(140deg,#eef9ff,#f3efff); border:2px solid #c9d8ff; border-radius:16px; padding:1rem 1.1rem; margin-bottom:1rem; }
 .triage-box p { margin:.3rem 0; color:#41678a; font-weight:700; }
 .triage-box ul { margin:.3rem 0 .3rem 1.1rem; padding:0; color:#41678a; font-size:.85rem; font-weight:700; }
+.danger-alert { margin-top:.7rem; font-weight:900; color:#b02a3f; background:#fff0f3; border:2px solid #ff5d73; border-radius:12px; padding:.65rem .85rem; font-size:.9rem; }

@@ -9,6 +9,7 @@ import { AgentApiService } from '../../services/agent-api.service';
 import { AuthService } from '../../services/auth.service';
 import { CitizenApiService } from '../../services/citizen-api.service';
 import { TechnicianApiService } from '../../services/technician-api.service';
+import { PushService } from '../../services/push.service';
 import { UiIcon } from '../ui-icon/ui-icon';
 
 export interface RoleNavItem {
@@ -47,6 +48,14 @@ export class RoleLayout implements OnInit {
   private readonly agentApi = inject(AgentApiService);
   private readonly adminApi = inject(AdminApiService);
   private readonly technicianApi = inject(TechnicianApiService);
+  readonly push = inject(PushService);
+  readonly pushMsg = signal<string | null>(null);
+
+  async enablePush(): Promise<void> {
+    const ok = await this.push.enable();
+    this.pushMsg.set(ok ? 'Push notifications enabled on this device ✓' : 'Notifications not enabled on this device.');
+    this.loadNotifications();
+  }
 
   readonly data = signal<RoleData>({ roleKey: '', roleLabel: '', roleTag: '', basePath: '', accent: '', nav: [] });
   readonly notifications = signal<AppNotification[]>([]);

@@ -31,6 +31,9 @@
         <p class="meta-line">Reported by <b>{{ inc.citizenName }}</b> · {{ inc.createdAt | date:'dd MMM yyyy, HH:mm' }}</p>
         <p class="meta-line">Address: <b>{{ inc.address || 'Not specified' }}</b> · Category: <b>{{ inc.category.replaceAll('_', ' ') }}</b></p>
         <p class="meta-line">Coordinates: <b>{{ inc.latitude }}, {{ inc.longitude }}</b></p>
+        @if (inc.danger) {
+          <p class="danger-alert">⚠ Safety risk reported by the citizen (“Someone could get hurt”) — this report was moved to the top of the queue. Validate it first.</p>
+        }
         @if (inc.recurringFailure) {
           <p class="recur-alert">⚠ {{ inc.recurrenceCount }}rd failure in 6 months at this spot — patching it again may not be enough; the responsible should consider a deeper fix.</p>
         }

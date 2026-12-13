@@ -36,6 +36,7 @@ export interface Incident {
   recurringFailure: boolean;
   distanceMeters: number | null;
   plannedDate: string | null;
+  danger: boolean;
 }
 
 export type DutyStatus = 'FREE' | 'BUSY' | 'ON_SITE' | 'OFF_DUTY';
@@ -50,6 +51,7 @@ export interface IncidentRequest {
   citizenId: number;
   citizenName: string;
   photoUrls: string[];
+  danger?: boolean;
 }
 
 export interface ReviewRequest {

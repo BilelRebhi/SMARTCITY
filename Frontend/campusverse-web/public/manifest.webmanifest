@@ -1,0 +1,10 @@
+{
+  "name": "UrbanPulse — Smart City Urban Incident",
+  "short_name": "UrbanPulse",
+  "start_url": "/urban-incident",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#eaf7ff",
+  "theme_color": "#073763",
+  "description": "Report urban incidents, track repairs and get notified when the city responds."
+}

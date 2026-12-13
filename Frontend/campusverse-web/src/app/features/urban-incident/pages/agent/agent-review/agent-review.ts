@@ -47,7 +47,7 @@ export class AgentReview implements OnInit {
         this.category = inc.category || String(INCIDENT_CATEGORIES[0]);
         if (inc.priority) this.priority = inc.priority;
         this.loading.set(false);
-        if (inc.photoUrls?.length) {
+        if (inc) {
           this.service.triageIncident(id).subscribe({
             next: t => this.triage.set(t),
             error: () => this.triage.set(null)

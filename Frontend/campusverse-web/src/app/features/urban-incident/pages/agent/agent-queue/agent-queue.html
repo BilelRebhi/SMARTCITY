@@ -40,6 +40,9 @@
             @if (inc.address) { · {{ inc.address }} }
           </div>
           <p class="desc">{{ inc.description }}</p>
+          @if (inc.danger) {
+            <p class="danger-banner">⚠ Safety risk — a citizen reported “Someone could get hurt”. Review this first.</p>
+          }
           @if (inc.photoUrls.length) {
             <div class="u-photos" style="margin-top:.6rem">
               @for (u of inc.photoUrls; track $index) { <img [src]="u" alt="Incident photo"> }

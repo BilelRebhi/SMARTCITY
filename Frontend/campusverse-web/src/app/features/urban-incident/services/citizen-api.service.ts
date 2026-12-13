@@ -86,6 +86,15 @@ export class CitizenApiService {
     return this.http.post<{ url: string }>('/api/media/upload', form);
   }
 
+  /** Create a 5-minute QR phone-upload session for the report wizard */
+  createPhoneSession(): Observable<{ token: string; path: string; expiresAt: string }> {
+    return this.http.post<{ token: string; path: string; expiresAt: string }>('/api/media/phone/session', {});
+  }
+
+  phoneSessionStatus(token: string): Observable<{ status: string; url: string }> {
+    return this.http.get<{ status: string; url: string }>(`/api/media/phone/${token}/status`);
+  }
+
   /** Notifications for this citizen */
   getNotifications(): Observable<AppNotification[]> {
     return this.http.get<AppNotification[]>(`/api/notifications/recipient/${DEMO_CITIZEN_ID}`);
