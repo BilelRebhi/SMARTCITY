@@ -42,7 +42,7 @@ export class UrbanHome implements OnInit {
   ];
 
   ngOnInit(): void {
-    this.router.navigateByUrl(this.auth.isAuthenticated ? this.auth.homePath : '/urban-incident/login');
+    this.router.navigateByUrl(this.auth.isAuthenticated ? this.auth.homePath : '/urban-incident/citizen/dashboard');
     this.service.getStats().subscribe({ next: s => this.stats.set(s), error: () => this.stats.set(null) });
   }
 }

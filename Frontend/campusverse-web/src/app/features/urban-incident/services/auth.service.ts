@@ -83,6 +83,16 @@ export class AuthService {
     localStorage.removeItem(STORAGE_KEY);
   }
 
+  /**
+   * Demo auto-login for a workspace when no session exists (Keycloak is not
+   * configured on the microservice yet, so opening a dashboard directly
+   * signs you in as that role's demo account instead of forcing the login page).
+   */
+  loginDemoForRole(roleKey: RoleKey): void {
+    const account = DEMO_ACCOUNTS.find(a => a.roleKey === roleKey);
+    if (account) this.login(account);
+  }
+
   private readStorage(): Session | null {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);

@@ -12,11 +12,14 @@ import { AuthService, RoleKey } from '../services/auth.service';
 export const roleGuard: CanActivateFn = (route, _state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
+  const allowed = (route.data['roles'] as RoleKey[] | undefined) ?? [];
 
   if (!auth.isAuthenticated) {
-    return router.createUrlTree(['/urban-incident/login']);
+    // No Keycloak configured yet: entering a workspace directly signs you in
+    // as that role's demo account (no login page imposed).
+    auth.loginDemoForRole(allowed[0] ?? 'citizen');
+    return true;
   }
-  const allowed = (route.data['roles'] as RoleKey[] | undefined) ?? [];
   if (allowed.length && !allowed.includes(auth.roleKey as RoleKey)) {
     return router.createUrlTree([auth.homePath]);
   }
