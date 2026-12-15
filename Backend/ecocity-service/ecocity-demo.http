@@ -76,27 +76,19 @@ Content-Type: application/json
   client.global.set("readingId", response.body.id);
 %}
 
-### 5. Explicitly create an alert for that reading
-POST {{baseUrl}}/api/pollution-alerts
-Content-Type: application/json
-
-{
-  "measurementId": {{readingId}},
-  "thresholdId": {{thresholdId}}
-}
-
-> {%
-  client.test("alert created", function () {
-    client.assert(response.status === 201, "Expected 201 Created");
-  });
-  client.global.set("alertId", response.body.id);
-%}
-
-### 6. List alerts for this zone
+### 5. List alerts for this zone (the reading above the limit raised one)
 GET {{baseUrl}}/api/pollution-alerts?zoneId={{zoneId}}
 Accept: application/json
 
-### 7. Acknowledge the alert
+> {%
+  client.test("alert was raised", function () {
+    client.assert(response.status === 200, "Expected 200 OK");
+    client.assert(response.body.length > 0, "Expected at least one pollution alert");
+  });
+  client.global.set("alertId", response.body[0].id);
+%}
+
+### 6. Acknowledge the alert
 PATCH {{baseUrl}}/api/pollution-alerts/{{alertId}}/status
 Content-Type: application/json
 
@@ -104,7 +96,7 @@ Content-Type: application/json
   "status": "ACKNOWLEDGED"
 }
 
-### 8. Resolve the alert (publishes the resolved RabbitMQ event)
+### 7. Resolve the alert (publishes the resolved RabbitMQ event)
 PATCH {{baseUrl}}/api/pollution-alerts/{{alertId}}/status
 Content-Type: application/json
 

@@ -10,9 +10,9 @@
 
 EcoCity provides CRUD APIs for zones, monitoring stations, readings, thresholds, pollution alerts, and environmental reports. It stores this data in its own database. It registers with Eureka and can be reached through the API Gateway. Swagger UI is configured by the service.
 
-The service supports manually submitted readings. A user creates an alert explicitly after submitting a reading and a matching threshold. The service validates that the reading exceeds the threshold, stores the alert, and publishes a RabbitMQ event. Alert status can then move from `OPEN` to `ACKNOWLEDGED` and `RESOLVED` (or directly from `OPEN` to `RESOLVED`).
+The service accepts manually submitted readings. When an active threshold exists and the reading exceeds it, EcoCity creates an alert automatically and publishes a RabbitMQ event. It keeps at most one open alert per station and indicator. Alert status can move from `OPEN` to `ACKNOWLEDGED` and `RESOLVED` (or directly from `OPEN` to `RESOLVED`).
 
-The current implementation does **not** schedule simulated readings, create alerts automatically when readings arrive, aggregate reports or compare zones, or enforce Keycloak authentication. Those are possible future extensions and are not claimed as completed features here.
+The current implementation does **not** schedule simulated readings, aggregate reports or compare zones, or enforce Keycloak authentication. Those are possible future extensions and are not claimed as completed features here.
 
 ## Actors and data model
 
@@ -57,11 +57,10 @@ MS4 owns `ecocity_db`; it accesses another service through its API rather than r
 1. Create a zone with `POST /api/zones`.
 2. Create a station in that zone with `POST /api/monitoring-stations`.
 3. Create an active threshold for an indicator with `POST /api/thresholds`.
-4. Submit a reading for the station with `POST /api/readings`.
-5. If its indicator matches and its value is greater than the threshold, explicitly create the alert with `POST /api/pollution-alerts` using the reading and threshold IDs.
-6. Change the alert status using `PATCH /api/pollution-alerts/{id}/status`. Resolving it publishes the resolved event.
+4. Submit a reading for the station with `POST /api/readings`. When its value exceeds the active threshold, EcoCity creates the alert and publishes the raised event in the same service workflow.
+5. List alerts with `GET /api/pollution-alerts`, then change an alert's status using `PATCH /api/pollution-alerts/{id}/status`. Resolving it publishes the resolved event.
 
-An alert request is rejected if the indicator does not match, the value does not exceed the threshold, that reading already has an alert, or the station already has an open alert for the same indicator.
+The service skips creating another alert while that station already has an open alert for the same indicator. The explicit alert endpoint also validates that the reading exceeds a matching threshold.
 
 ## Database and deployment notes
 

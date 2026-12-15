@@ -19,6 +19,6 @@
   <text x="850" y="466" fill="#52666a" font-family="Arial, sans-serif" font-size="23">Feign lookup to MS1</text>
   <text x="850" y="502" fill="#52666a" font-family="Arial, sans-serif" font-size="23">RabbitMQ alert events</text>
   <rect x="72" y="575" width="1136" height="72" rx="6" fill="#e0eeeb"/>
-  <text x="96" y="620" fill="#18333a" font-family="Arial, sans-serif" font-size="23">Current workflow: users submit readings and explicitly create qualifying alerts.</text>
+  <text x="96" y="620" fill="#18333a" font-family="Arial, sans-serif" font-size="23">Current workflow: EcoCity creates and publishes an alert when a reading exceeds its active threshold.</text>
   <text x="72" y="687" fill="#6b7e80" font-family="Arial, sans-serif" font-size="16">Isra Zguir · Individual service: MS4 EcoCity</text>
 </svg>

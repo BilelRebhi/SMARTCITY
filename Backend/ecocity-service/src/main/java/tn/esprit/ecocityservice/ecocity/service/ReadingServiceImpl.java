@@ -2,8 +2,11 @@ package tn.esprit.ecocityservice.ecocity.service;
 
 import tn.esprit.ecocityservice.ecocity.dto.ReadingRequest;
 import tn.esprit.ecocityservice.ecocity.dto.ReadingResponse;
+import tn.esprit.ecocityservice.ecocity.dto.AlertRequest;
 import tn.esprit.ecocityservice.ecocity.entity.Measurement;
 import tn.esprit.ecocityservice.ecocity.entity.MonitoringStation;
+import tn.esprit.ecocityservice.ecocity.entity.Threshold;
+import tn.esprit.ecocityservice.ecocity.enums.AlertStatus;
 import tn.esprit.ecocityservice.ecocity.enums.Indicator;
 import tn.esprit.ecocityservice.ecocity.enums.MeasurementQuality;
 import tn.esprit.ecocityservice.ecocity.exception.BusinessRuleException;
@@ -14,6 +17,7 @@ import tn.esprit.ecocityservice.ecocity.mapper.MapperHelper;
 import tn.esprit.ecocityservice.ecocity.repository.MeasurementRepository;
 import tn.esprit.ecocityservice.ecocity.repository.MonitoringStationRepository;
 import tn.esprit.ecocityservice.ecocity.repository.PollutionAlertRepository;
+import tn.esprit.ecocityservice.ecocity.repository.ThresholdRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -30,6 +34,8 @@ public class ReadingServiceImpl implements ReadingService {
     private final MeasurementRepository measurementRepository;
     private final MonitoringStationRepository stationRepository;
     private final PollutionAlertRepository alertRepository;
+    private final ThresholdRepository thresholdRepository;
+    private final PollutionAlertService alertService;
     private final ReadingMapper readingMapper;
 
     @Override
@@ -57,7 +63,15 @@ public class ReadingServiceImpl implements ReadingService {
     public ReadingResponse create(ReadingRequest request) {
         Measurement measurement = new Measurement();
         apply(measurement, request);
-        return readingMapper.toResponse(measurementRepository.save(measurement));
+        Measurement saved = measurementRepository.save(measurement);
+
+        thresholdRepository.findByIndicatorAndActiveTrue(saved.getIndicator())
+                .filter(threshold -> saved.getValue() > threshold.getMaxValue())
+                .filter(threshold -> !alertRepository.existsByMeasurementStationIdAndIndicatorAndStatus(
+                        saved.getStation().getId(), saved.getIndicator(), AlertStatus.OPEN))
+                .ifPresent(threshold -> alertService.create(new AlertRequest(saved.getId(), threshold.getId())));
+
+        return readingMapper.toResponse(saved);
     }
 
     @Override
