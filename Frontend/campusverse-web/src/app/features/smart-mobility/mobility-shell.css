@@ -15,7 +15,16 @@
 }
 
 .brand { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.05rem; }
-.brand-icon { width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; font-size: 1.5rem; background: linear-gradient(135deg,#0ea5e9,#38d9e0); box-shadow: 0 12px 22px -10px rgba(0,0,0,.55); animation: brandBob 3.4s ease-in-out infinite; }
+.brand-icon {
+  width: 48px; height: 48px; border-radius: 15px; flex: none;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #0ea5e9, #38d9e0);
+  box-shadow: 0 12px 22px -10px rgba(0,0,0,.55);
+  animation: brandBob 3.4s ease-in-out infinite;
+  overflow: hidden;
+  padding: 4px;
+}
+.brand-icon svg { width: 100%; height: 100%; display: block; }
 @keyframes brandBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
 .brand-name { display: block; font-size: 1.18rem; font-weight: 900; color: #fff; }
 .brand-name em { font-style: normal; color: #25d3da; }
