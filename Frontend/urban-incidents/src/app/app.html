@@ -1,0 +1,15 @@
+<header class="topbar">
+  <a routerLink="/" class="brand">Smart City ┬À Incidents</a>
+  <nav>
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Incidents</a>
+    <a routerLink="/new" routerLinkActive="active">Report</a>
+    <a routerLink="/work-orders" routerLinkActive="active">Work orders</a>
+    <a routerLink="/interventions" routerLinkActive="active">Interventions</a>
+    <a routerLink="/technicians" routerLinkActive="active">Technicians</a>
+    <a routerLink="/statistics" routerLinkActive="active">Statistics</a>
+  </nav>
+</header>
+
+<main class="container">
+  <router-outlet />
+</main>
