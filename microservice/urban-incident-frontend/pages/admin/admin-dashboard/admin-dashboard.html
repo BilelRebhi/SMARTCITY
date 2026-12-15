@@ -1,0 +1,104 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Municipality Responsible · Step 3</div>
+      <h1>Operations dashboard</h1>
+      <p>Create work orders for accepted incidents, assign technicians and schedule repairs.</p>
+    </div>
+    <a class="u-btn u-btn-primary" routerLink="/urban-incident/admin/organize">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Organise intervention
+    </a>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+  @if (stats(); as s) {
+    <div class="u-stats-grid">
+      <div class="u-stat" style="--accent:#0ea5e9">
+        <div class="s-num">{{ toOrganize() }}</div>
+        <div class="s-lbl">Accepted to organise</div>
+      </div>
+      <div class="u-stat" style="--accent:#6a3fe0">
+        <div class="s-num">{{ s.openWorkOrders }}</div>
+        <div class="s-lbl">Open work orders</div>
+      </div>
+      <div class="u-stat" style="--accent:#0a6dcc">
+        <div class="s-num">{{ s.inProgress }}</div>
+        <div class="s-lbl">In progress</div>
+      </div>
+      <div class="u-stat" style="--accent:#38d9e0">
+        <div class="s-num">{{ s.techniciansAvailable }}</div>
+        <div class="s-lbl">Technicians available</div>
+      </div>
+      <div class="u-stat" style="--accent:#10b981">
+        <div class="s-num">{{ s.resolved }}</div>
+        <div class="s-lbl">Resolved</div>
+      </div>
+    </div>
+  }
+
+  <div class="u-two" style="margin-bottom:1.1rem">
+    <div class="u-card">
+      <h3>Hotspot map</h3>
+      <p class="muted" style="margin:.2rem 0 .8rem">Where problems keep occurring — coloured by status.</p>
+      <ui-mini-map [incidents]="allIncidents()"></ui-mini-map>
+    </div>
+    <div class="u-card">
+      <h3>Delays &amp; alerts</h3>
+      @for (inc of delays(); track inc.id) {
+        <div class="sla-row">
+          <span class="sla-dot" [class]="slaClass(inc)"></span>
+          <span class="sla-main"><b>{{ inc.title }}</b><small>{{ inc.priority }} · deadline {{ inc.deadlineAt | date:'dd MMM, HH:mm' }}</small></span>
+          <span class="sla-chip" [class]="slaClass(inc)">{{ slaLabel(inc) }}</span>
+        </div>
+      } @empty {
+        <p class="muted">No incident close to its deadline.</p>
+      }
+      @for (inc of recurring(); track inc.id) {
+        <p class="recur-line">{{ inc.recurrenceCount }}rd failure in 6 months — “{{ inc.title }}”: plan a deeper fix, not another patch.</p>
+      }
+    </div>
+  </div>
+
+  <div class="u-card">
+    <h3>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38d9e0" stroke-width="2" stroke-linecap="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+      Latest work orders
+    </h3>
+    @if (loading()) {
+      <p class="muted">Loading work orders…</p>
+    } @else if (workOrders().length === 0) {
+      <div class="u-empty">
+        <span class="big">📋</span>
+        No work order yet — organise an accepted incident first.
+      </div>
+    } @else {
+      <div class="u-list">
+        @for (wo of workOrders(); track wo.id) {
+          <div class="u-item">
+            <div class="u-item-top">
+              <h4>{{ wo.title }}</h4>
+              <span class="u-tags">
+                @if (wo.priority) { <span class="u-prio" [class]="wo.priority">{{ wo.priority }}</span> }
+                <span class="u-chip" [class]="wo.status">{{ wo.status.replace('_', ' ') }}</span>
+              </span>
+            </div>
+            <div class="meta">
+              Incident: {{ wo.incidentTitle }}
+              @if (wo.plannedDate) { · Planned {{ wo.plannedDate | date:'dd MMM yyyy' }} }
+            </div>
+            @if (wo.progressPercent !== null) {
+              <div class="u-progress"><i [style.width.%]="wo.progressPercent"></i></div>
+              <div class="u-progress-lbl"><span>Intervention progress</span><span>{{ wo.progressPercent }}%</span></div>
+            }
+          </div>
+        }
+      </div>
+    }
+    <a class="u-btn u-btn-ghost" style="margin-top:1rem" routerLink="/urban-incident/admin/work-orders">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+      Open work orders board
+    </a>
+  </div>
+</div>

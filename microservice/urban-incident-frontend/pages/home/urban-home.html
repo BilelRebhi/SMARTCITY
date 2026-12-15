@@ -1,0 +1,82 @@
+<div class="u-page home">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-badge"><i></i> Urban Incident Microservice</div>
+    <h1>Smart City <span class="grad">Incident Management</span></h1>
+    <p>Four actors, one streamlined workflow. Each role has its own dashboard, its own API, and its own responsibilities — from reporting to verified resolution.</p>
+  </div>
+
+  <!-- Role cards -->
+  <div class="roles">
+    @for (r of roles; track r.path; let i = $index) {
+      <a class="role-card" [routerLink]="r.path" [style.animation-delay.ms]="i * 80">
+        @if (i < 3) { <span class="role-connector">›</span> }
+
+        <div class="role-icon" [style.background]="r.accent">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            @if (r.icon === 'pin') {
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/>
+            }
+            @if (r.icon === 'check') {
+              <path d="M20 6L9 17l-5-5"/>
+            }
+            @if (r.icon === 'calendar') {
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            }
+            @if (r.icon === 'wrench') {
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            }
+          </svg>
+        </div>
+
+        <h3>{{ r.label }}</h3>
+        <span class="role-tag">{{ r.tag }}</span>
+        <ul>
+          @for (p of r.points; track p) { <li>{{ p }}</li> }
+        </ul>
+        <span class="role-cta">
+          Open dashboard
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9,18 15,12 9,6"/></svg>
+        </span>
+      </a>
+    }
+  </div>
+
+  <!-- Business rules -->
+  <div class="rules-row">
+    <span class="rules-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38d9e0" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Business rules
+    </span>
+    <span class="rule-pill">◆ One work order per incident</span>
+    <span class="rule-pill">◆ Priority: Low → Critical</span>
+    <span class="rule-pill">◆ Full status tracking</span>
+    <span class="rule-pill">◆ Citizen verification</span>
+    <span class="rule-pill">◆ Timeline per event</span>
+  </div>
+
+  <!-- Live stats -->
+  @if (stats(); as s) {
+    <div class="u-stats-grid">
+      <div class="u-stat" style="--accent:#0ea5e9">
+        <div class="s-num">{{ s.totalIncidents }}</div><div class="s-lbl">Total incidents</div>
+      </div>
+      <div class="u-stat" style="--accent:#f26500">
+        <div class="s-num">{{ s.reported }}</div><div class="s-lbl">Awaiting review</div>
+      </div>
+      <div class="u-stat" style="--accent:#0a6dcc">
+        <div class="s-num">{{ s.inProgress }}</div><div class="s-lbl">In progress</div>
+      </div>
+      <div class="u-stat" style="--accent:#10b981">
+        <div class="s-num">{{ s.resolved }}</div><div class="s-lbl">Resolved</div>
+      </div>
+      <div class="u-stat" style="--accent:#6a3fe0">
+        <div class="s-num">{{ s.openWorkOrders }}</div><div class="s-lbl">Open work orders</div>
+      </div>
+      <div class="u-stat" style="--accent:#38d9e0">
+        <div class="s-num">{{ s.techniciansAvailable }}</div><div class="s-lbl">Technicians available</div>
+      </div>
+    </div>
+  }
+</div>

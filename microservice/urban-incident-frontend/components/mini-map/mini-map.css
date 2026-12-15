@@ -1,0 +1,32 @@
+:host { display: block; }
+
+.map-wrap { position: relative; }
+.leaflet-host { height: 340px; width: 100%; border-radius: 16px; border: 2px solid #dceefb; z-index: 1; }
+.leaflet-host.clickable { cursor: crosshair; }
+
+.locate-btn {
+  position: absolute; top: 10px; right: 10px; z-index: 600;
+  display: inline-flex; align-items: center; gap: .45rem;
+  background: #fff; color: #0b4f82; font-weight: 900; font-size: .82rem;
+  border: 2px solid #00a8e8; border-radius: 999px; padding: .5rem .9rem; cursor: pointer;
+  box-shadow: 0 10px 20px -10px rgba(7,55,99,.5); transition: .2s; font-family: inherit;
+}
+.locate-btn:hover { background: #00a8e8; color: #fff; transform: translateY(-1px); }
+
+/* Coloured teardrop pins (divIcon) */
+.ui-leaflet-pin-wrap { background: transparent; border: none; }
+.ui-pin {
+  position: relative; display: grid; place-items: center; width: 30px; height: 30px;
+  border-radius: 50% 50% 50% 5px; transform: rotate(-45deg);
+  color: #fff; font-weight: 900; font-size: .72rem; border: 2.5px solid #fff;
+  box-shadow: 0 8px 16px -6px rgba(7,55,99,.55);
+}
+.ui-pin::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px;
+  border-radius: 50%; background: rgba(255,255,255,.9);
+}
+.ui-pin.pulse::before {
+  content: ""; position: absolute; inset: -9px; border-radius: 50%;
+  border: 2.5px solid currentColor; opacity: .45; animation: uiPinPulse 2s ease-out infinite;
+}
+@keyframes uiPinPulse { 0% { transform: scale(.55); opacity: .8; } 100% { transform: scale(1.5); opacity: 0; } }
