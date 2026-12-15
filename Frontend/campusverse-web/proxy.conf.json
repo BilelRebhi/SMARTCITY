@@ -9,10 +9,29 @@
     "secure": false,
     "changeOrigin": true
   },
-  "/api/mobility": {
+  "/api/roads": {
     "target": "http://localhost:8083",
     "secure": false,
-    "changeOrigin": true,
-    "pathRewrite": {"^/api/mobility": "/api"}
+    "changeOrigin": true
+  },
+  "/api/traffic": {
+    "target": "http://localhost:8083",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/api/places": {
+    "target": "http://localhost:8083",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/api/routes": {
+    "target": "http://localhost:8083",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/api/feedbacks": {
+    "target": "http://localhost:8083",
+    "secure": false,
+    "changeOrigin": true
   }
 }

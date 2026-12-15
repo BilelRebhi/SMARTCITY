@@ -10,11 +10,11 @@ import {
   TrafficCondition, TrafficConditionRequest
 } from '../models/mobility.model';
 
-/** Calls MS3 Smart Mobility service. /api proxied to http://localhost:8083 (proxy.conf.json). */
+/** Calls MS3 Smart Mobility service. /api/* proxied to http://localhost:8083 (proxy.conf.json). */
 @Injectable({ providedIn: 'root' })
 export class MobilityService {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/mobility';
+  private readonly base = '/api';
 
   // ── Road Segments ───────────────────────────────────────────────
   getRoads(status?: RoadStatus): Observable<RoadSegment[]> {

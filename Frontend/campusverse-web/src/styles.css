@@ -105,3 +105,50 @@ th, td { text-align: left; padding: 0.55rem 0.5rem; border-bottom: 1px solid var
 th { font-size: 0.8rem; text-transform: uppercase; color: var(--muted); }
 
 .muted { color: var(--muted); }
+
+/* ── Extensions MS3 / Smart Mobility ─────────────────────────── */
+
+/* Button variants */
+.btn-primary  { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-ghost    { background: transparent; border-color: var(--border); color: var(--text); }
+.btn-ghost:hover { background: #f3f4f6; }
+.btn-danger   { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn-danger:hover { opacity: .88; }
+.btn-sm       { padding: .25rem .6rem; font-size: .82rem; }
+
+/* Alert variants */
+.alert-error   { background: #fdecea; color: var(--danger); border: 1px solid #f5c6c1; }
+.alert-success { background: #e7f6ee; color: var(--success); border: 1px solid #bfe6d0; }
+
+/* Page header */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+.page-header h1 { margin: 0; }
+
+/* Data table */
+.data-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+.data-table th, .data-table td { text-align: left; padding: .55rem .75rem; border-bottom: 1px solid var(--border); }
+.data-table th { font-size: .8rem; text-transform: uppercase; color: var(--muted); background: #f8f9fb; }
+.data-table td.actions { display: flex; gap: .4rem; }
+
+/* Form card */
+.form-card   { margin-bottom: 1.5rem; }
+.form-group  { margin-bottom: 1rem; }
+.form-group label { font-weight: 600; font-size: .9rem; display: flex; flex-direction: column; gap: .3rem; }
+.form-actions { display: flex; gap: .75rem; margin-top: 1.25rem; }
+
+/* Filters bar */
+.filters {
+  display: flex;
+  gap: .75rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+.filters label { display: flex; flex-direction: column; font-size: .85rem; font-weight: 600; gap: .2rem; }
+.filters select, .filters input { width: auto; min-width: 160px; }
