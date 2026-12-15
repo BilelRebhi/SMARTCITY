@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#f4f7f6"/><rect width="1280" height="16" fill="#147d72"/>
+  <text x="72" y="92" fill="#147d72" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="2">MS4 · SERVICE COMMUNICATION</text>
+  <text x="72" y="158" fill="#18333a" font-family="Arial, sans-serif" font-size="48" font-weight="700">Two interaction patterns</text>
+  <rect x="72" y="218" width="530" height="370" rx="8" fill="#ffffff" stroke="#9dbab4" stroke-width="2"/>
+  <text x="104" y="270" fill="#147d72" font-family="Arial, sans-serif" font-size="20" font-weight="700">SYNCHRONOUS · OPENFEIGN</text>
+  <text x="104" y="325" fill="#18333a" font-family="Arial, sans-serif" font-size="31" font-weight="700">MS4 calls MS1</text>
+  <text x="104" y="374" fill="#52666a" font-family="Arial, sans-serif" font-size="22">Citizen zone conditions endpoint</text>
+  <text x="104" y="418" fill="#52666a" font-family="Arial, sans-serif" font-size="22">Eureka resolves citizen-service</text>
+  <line x1="104" y1="458" x2="566" y2="458" stroke="#c8d5d2" stroke-width="2"/>
+  <text x="104" y="501" fill="#18333a" font-family="Arial, sans-serif" font-size="21" font-weight="700">Failure response</text>
+  <text x="104" y="541" fill="#52666a" font-family="Arial, sans-serif" font-size="21">MS1 404 stays 404; other failures map to 503.</text>
+  <rect x="644" y="218" width="564" height="370" rx="8" fill="#ffffff" stroke="#9dbab4" stroke-width="2"/>
+  <text x="676" y="270" fill="#147d72" font-family="Arial, sans-serif" font-size="20" font-weight="700">ASYNCHRONOUS · RABBITMQ</text>
+  <text x="676" y="325" fill="#18333a" font-family="Arial, sans-serif" font-size="31" font-weight="700">MS4 publishes events</text>
+  <text x="676" y="374" fill="#52666a" font-family="Arial, sans-serif" font-size="22">ecocity.events topic exchange</text>
+  <text x="676" y="418" fill="#52666a" font-family="Arial, sans-serif" font-size="22">Alert raised and alert resolved</text>
+  <line x1="676" y1="458" x2="1172" y2="458" stroke="#c8d5d2" stroke-width="2"/>
+  <text x="676" y="501" fill="#18333a" font-family="Arial, sans-serif" font-size="21" font-weight="700">Delivery behavior</text>
+  <text x="676" y="541" fill="#52666a" font-family="Arial, sans-serif" font-size="21">Publish errors are logged; no retry or outbox.</text>
+  <text x="72" y="646" fill="#52666a" font-family="Arial, sans-serif" font-size="20">Gateway routes requests to MS4 through Eureka. Event consumers depend on other services.</text>
+  <text x="72" y="682" fill="#6b7e80" font-family="Arial, sans-serif" font-size="17">Eureka discovers service instances; it does not process API requests or messages.</text>
+</svg>

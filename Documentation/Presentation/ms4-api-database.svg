@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#f4f7f6"/><rect width="1280" height="16" fill="#147d72"/>
+  <text x="72" y="92" fill="#147d72" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="2">MS4 · API AND DATA OWNERSHIP</text>
+  <text x="72" y="158" fill="#18333a" font-family="Arial, sans-serif" font-size="48" font-weight="700">One service, one database</text>
+  <text x="72" y="202" fill="#52666a" font-family="Arial, sans-serif" font-size="24">EcoCity stores its domain data in ecocity_db and exposes it through REST.</text>
+  <g font-family="Arial, sans-serif">
+    <rect x="72" y="260" width="300" height="298" rx="8" fill="#ffffff" stroke="#9dbab4" stroke-width="2"/>
+    <text x="100" y="307" fill="#147d72" font-size="20" font-weight="700">REST RESOURCES</text>
+    <text x="100" y="360" fill="#18333a" font-size="24" font-weight="700">Zones</text><text x="100" y="394" fill="#52666a" font-size="19">/api/zones</text>
+    <text x="100" y="434" fill="#18333a" font-size="24" font-weight="700">Stations + readings</text><text x="100" y="468" fill="#52666a" font-size="19">/api/monitoring-stations</text><text x="100" y="496" fill="#52666a" font-size="19">/api/readings</text>
+    <text x="100" y="536" fill="#52666a" font-size="19">Thresholds · alerts · reports</text>
+    <path d="M390 408 H450" stroke="#147d72" stroke-width="4"/><path d="M450 408 l-14 -10 v20 z" fill="#147d72"/>
+    <rect x="462" y="260" width="340" height="298" rx="8" fill="#e0eeeb" stroke="#147d72" stroke-width="2"/>
+    <text x="490" y="307" fill="#147d72" font-size="20" font-weight="700">ECOCITY SERVICE</text>
+    <text x="490" y="370" fill="#18333a" font-size="26" font-weight="700">Validation + business rules</text>
+    <text x="490" y="414" fill="#52666a" font-size="20">400 · invalid request</text><text x="490" y="449" fill="#52666a" font-size="20">404 · missing resource</text><text x="490" y="484" fill="#52666a" font-size="20">409 · business rule conflict</text><text x="490" y="519" fill="#52666a" font-size="20">503 · MS1 unavailable</text>
+    <path d="M820 408 H880" stroke="#147d72" stroke-width="4"/><path d="M880 408 l-14 -10 v20 z" fill="#147d72"/>
+    <rect x="892" y="260" width="316" height="298" rx="8" fill="#ffffff" stroke="#9dbab4" stroke-width="2"/>
+    <text x="920" y="307" fill="#147d72" font-size="20" font-weight="700">POSTGRESQL</text>
+    <text x="920" y="365" fill="#18333a" font-size="26" font-weight="700">ecocity_db</text>
+    <text x="920" y="410" fill="#52666a" font-size="20">Zone → station</text><text x="920" y="449" fill="#52666a" font-size="20">Station → reading</text><text x="920" y="488" fill="#52666a" font-size="20">Reading + threshold → alert</text>
+  </g>
+  <text x="72" y="626" fill="#52666a" font-family="Arial, sans-serif" font-size="20">Create: 201 · Read/update: 200 · Delete: 204</text>
+  <text x="72" y="675" fill="#6b7e80" font-family="Arial, sans-serif" font-size="17">The current service stores report records; it does not compute zone averages or comparisons.</text>
+</svg>

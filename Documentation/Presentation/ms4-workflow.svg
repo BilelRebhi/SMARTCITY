@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#f4f7f6"/><rect width="1280" height="16" fill="#147d72"/>
+  <text x="72" y="92" fill="#147d72" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="2">MS4 · CURRENT IMPLEMENTATION</text>
+  <text x="72" y="158" fill="#18333a" font-family="Arial, sans-serif" font-size="48" font-weight="700">Reading to alert</text>
+  <text x="72" y="202" fill="#52666a" font-family="Arial, sans-serif" font-size="24">The alert is a separate API action after a reading exceeds its threshold.</text>
+  <g font-family="Arial, sans-serif">
+    <rect x="72" y="292" width="240" height="150" rx="8" fill="#ffffff" stroke="#9dbab4" stroke-width="2"/>
+    <text x="96" y="333" fill="#147d72" font-size="19" font-weight="700">01 · SETUP</text><text x="96" y="378" fill="#18333a" font-size="25" font-weight="700">Zone + station</text><text x="96" y="414" fill="#52666a" font-size="19">POST API requests</text>
+    <path d="M324 367 H380" stroke="#147d72" stroke-width="4"/><path d="M380 367 l-14 -10 v20 z" fill="#147d72"/>
+    <rect x="392" y="292" width="240" height="150" rx="8" fill="#ffffff" stroke="#9dbab4" stroke-width="2"/>
+    <text x="416" y="333" fill="#147d72" font-size="19" font-weight="700">02 · CONFIGURE</text><text x="416" y="378" fill="#18333a" font-size="25" font-weight="700">Threshold</text><text x="416" y="414" fill="#52666a" font-size="19">Indicator + max value</text>
+    <path d="M644 367 H700" stroke="#147d72" stroke-width="4"/><path d="M700 367 l-14 -10 v20 z" fill="#147d72"/>
+    <rect x="712" y="292" width="240" height="150" rx="8" fill="#ffffff" stroke="#9dbab4" stroke-width="2"/>
+    <text x="736" y="333" fill="#147d72" font-size="19" font-weight="700">03 · RECORD</text><text x="736" y="378" fill="#18333a" font-size="25" font-weight="700">Reading</text><text x="736" y="414" fill="#52666a" font-size="19">User submits value</text>
+    <path d="M964 367 H1020" stroke="#147d72" stroke-width="4"/><path d="M1020 367 l-14 -10 v20 z" fill="#147d72"/>
+    <rect x="1032" y="292" width="176" height="150" rx="8" fill="#dcefeb" stroke="#147d72" stroke-width="2"/>
+    <text x="1052" y="333" fill="#147d72" font-size="19" font-weight="700">04 · ALERT</text><text x="1052" y="378" fill="#18333a" font-size="25" font-weight="700">Create</text><text x="1052" y="414" fill="#52666a" font-size="19">If value &gt; max</text>
+  </g>
+  <rect x="72" y="510" width="1136" height="104" rx="6" fill="#e0eeeb"/>
+  <text x="96" y="552" fill="#18333a" font-family="Arial, sans-serif" font-size="23" font-weight="700">Alert status</text>
+  <text x="96" y="589" fill="#52666a" font-family="Arial, sans-serif" font-size="22">OPEN → ACKNOWLEDGED → RESOLVED</text>
+  <text x="72" y="672" fill="#6b7e80" font-family="Arial, sans-serif" font-size="17">Each successful create returns 201. An invalid or non-exceeding alert request is rejected.</text>
+</svg>

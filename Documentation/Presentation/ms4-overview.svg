@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#f4f7f6"/>
+  <rect width="1280" height="16" fill="#147d72"/>
+  <text x="72" y="92" fill="#18333a" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="2">SMART CITY · MS4</text>
+  <text x="72" y="172" fill="#18333a" font-family="Arial, sans-serif" font-size="54" font-weight="700">EcoCity environmental monitoring</text>
+  <text x="72" y="220" fill="#52666a" font-family="Arial, sans-serif" font-size="25">A dedicated service for neighborhood conditions, readings, thresholds and alerts.</text>
+  <line x1="72" y1="274" x2="1208" y2="274" stroke="#c8d5d2" stroke-width="2"/>
+  <text x="72" y="335" fill="#147d72" font-family="Arial, sans-serif" font-size="24" font-weight="700">SERVICE SCOPE</text>
+  <text x="72" y="389" fill="#18333a" font-family="Arial, sans-serif" font-size="29" font-weight="700">EcoCity owns its data</text>
+  <text x="72" y="430" fill="#52666a" font-family="Arial, sans-serif" font-size="23">PostgreSQL · ecocity_db</text>
+  <text x="72" y="466" fill="#52666a" font-family="Arial, sans-serif" font-size="23">Zones · stations · readings</text>
+  <text x="72" y="502" fill="#52666a" font-family="Arial, sans-serif" font-size="23">Thresholds · alerts · reports</text>
+  <text x="468" y="389" fill="#18333a" font-family="Arial, sans-serif" font-size="29" font-weight="700">REST API</text>
+  <text x="468" y="430" fill="#52666a" font-family="Arial, sans-serif" font-size="23">Spring Boot service</text>
+  <text x="468" y="466" fill="#52666a" font-family="Arial, sans-serif" font-size="23">Port 8084</text>
+  <text x="468" y="502" fill="#52666a" font-family="Arial, sans-serif" font-size="23">Gateway entry on port 8087</text>
+  <text x="850" y="389" fill="#18333a" font-family="Arial, sans-serif" font-size="29" font-weight="700">Integrations</text>
+  <text x="850" y="430" fill="#52666a" font-family="Arial, sans-serif" font-size="23">Eureka service discovery</text>
+  <text x="850" y="466" fill="#52666a" font-family="Arial, sans-serif" font-size="23">Feign lookup to MS1</text>
+  <text x="850" y="502" fill="#52666a" font-family="Arial, sans-serif" font-size="23">RabbitMQ alert events</text>
+  <rect x="72" y="575" width="1136" height="72" rx="6" fill="#e0eeeb"/>
+  <text x="96" y="620" fill="#18333a" font-family="Arial, sans-serif" font-size="23">Current workflow: users submit readings and explicitly create qualifying alerts.</text>
+  <text x="72" y="687" fill="#6b7e80" font-family="Arial, sans-serif" font-size="16">Isra Zguir · Individual service: MS4 EcoCity</text>
+</svg>
