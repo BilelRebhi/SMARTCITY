@@ -1,9 +1,10 @@
 # microservice/ — Urban Incident frontend (main branch only)
 
-This folder, on the **`main` branch only**, contains Sarah’s **Urban Incident frontend files**:
+This folder — **`Frontend/campusverse-web/microservice/`**, on the **`main` branch only** —
+contains Sarah’s **Urban Incident frontend files**:
 
 ```
-microservice/
+Frontend/campusverse-web/microservice/
 └── urban-incident-frontend/     ← copy of the Angular feature
     ├── models/                  DTO-aligned interfaces & constants
     ├── services/                per-role API services (citizen / agent / admin / technician),
@@ -26,11 +27,12 @@ microservice/
 
 ## Important — how to run it
 
-The **runnable Angular application** is the team app **`Frontend/campusverse-web`** on this same
-`main` branch: the feature above is integrated there at
-`Frontend/campusverse-web/src/app/features/urban-incident/` (identical code), routed at
-`/urban-incident` with a sidebar dashboard per actor. This `microservice/` folder is the
-dedicated copy of Sarah’s frontend files for the Urban Incident microservice.
+The **runnable Angular application** is this same app — **`Frontend/campusverse-web`** on the
+`main` branch: the feature above is integrated at
+`src/app/features/urban-incident/` (identical code), routed at `/urban-incident` with a sidebar
+dashboard per actor. This `microservice/` folder (kept at the app root, outside `src/`, so it
+does not affect the build) is the dedicated copy of Sarah’s frontend files for the Urban
+Incident microservice.
 
 ```powershell
 # 1) Backend — branch urban_incident_sarah, folder Backend/urban-incident (port 8082, H2, Swagger)
