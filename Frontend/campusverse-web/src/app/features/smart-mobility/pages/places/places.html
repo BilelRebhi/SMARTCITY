@@ -1,0 +1,94 @@
+<div class="page-header">
+  <h1>Accessible Places</h1>
+  <button class="btn btn-primary" (click)="openCreate()">+ Add Place</button>
+</div>
+
+@if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+@if (success()) { <div class="alert alert-success">{{ success() }}</div> }
+
+<div class="filters">
+  <label>Filter by type
+    <select [(ngModel)]="filterType" (change)="load()">
+      <option value="">All types</option>
+      @for (t of TYPES; track t) { <option [value]="t">{{ t }}</option> }
+    </select>
+  </label>
+</div>
+
+@if (showPlaceForm) {
+  <div class="card form-card">
+    <h2>{{ editingId ? 'Edit' : 'New' }} Accessible Place</h2>
+    <div class="form-group">
+      <label>Name <input [(ngModel)]="placeForm.name" placeholder="e.g. Gare Centrale" /></label>
+    </div>
+    <div class="form-group">
+      <label>Accessibility Type
+        <select [(ngModel)]="placeForm.accessibilityType">
+          @for (t of TYPES; track t) { <option [value]="t">{{ t }}</option> }
+        </select>
+      </label>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" (click)="savePlace()">Save</button>
+      <button class="btn btn-ghost" (click)="showPlaceForm = false">Cancel</button>
+    </div>
+  </div>
+}
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (places().length === 0) {
+  <p class="muted">No accessible places found.</p>
+} @else {
+  <div class="places-grid">
+    @for (place of places(); track place.id) {
+      <div class="card place-card" [class.selected]="selectedPlaceId === place.id">
+        <div class="place-header">
+          <span class="place-name">{{ place.name }}</span>
+          <span class="badge badge-blue">{{ place.accessibilityType }}</span>
+        </div>
+        <div class="place-actions">
+          <button class="btn btn-sm" (click)="viewFeedbacks(place)">Feedbacks</button>
+          <button class="btn btn-sm" (click)="openFeedbackForm(place.id)">+ Review</button>
+          <button class="btn btn-sm" (click)="openEdit(place)">Edit</button>
+          <button class="btn btn-sm btn-danger" (click)="deletePlace(place.id)">Delete</button>
+        </div>
+      </div>
+    }
+  </div>
+}
+
+<!-- Feedback form -->
+@if (showFeedbackForm) {
+  <div class="card form-card">
+    <h2>Add Feedback</h2>
+    <div class="form-group">
+      <label>Comment <textarea [(ngModel)]="feedbackForm.comment" rows="3"></textarea></label>
+    </div>
+    <div class="form-group">
+      <label>Rating (1–5) <input type="number" [(ngModel)]="feedbackForm.rating" min="1" max="5" /></label>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" (click)="saveFeedback()">Submit</button>
+      <button class="btn btn-ghost" (click)="showFeedbackForm = false">Cancel</button>
+    </div>
+  </div>
+}
+
+<!-- Feedbacks panel -->
+@if (selectedPlaceId !== null) {
+  <div class="feedbacks-panel">
+    <h2>Feedbacks</h2>
+    @if (feedbacks().length === 0) {
+      <p class="muted">No feedbacks yet.</p>
+    } @else {
+      @for (fb of feedbacks(); track fb.id) {
+        <div class="feedback-item">
+          <div class="stars">{{ stars(fb.rating) }}</div>
+          <p>{{ fb.comment }}</p>
+          <button class="btn btn-sm btn-danger" (click)="deleteFeedback(fb.id)">Delete</button>
+        </div>
+      }
+    }
+  </div>
+}

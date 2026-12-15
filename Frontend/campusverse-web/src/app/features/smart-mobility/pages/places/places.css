@@ -1,0 +1,11 @@
+.places-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem; }
+.place-card { padding: 1rem; }
+.place-card.selected { border-color: var(--primary, #2563eb); }
+.place-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .75rem; }
+.place-name { font-weight: 600; }
+.place-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.badge { padding: 2px 10px; border-radius: 12px; font-size: .78rem; font-weight: 600; }
+.badge-blue { background: #dbeafe; color: #1e40af; }
+.feedbacks-panel { margin-top: 1.5rem; }
+.feedback-item { padding: .75rem; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: .5rem; }
+.stars { font-size: 1.1rem; color: #f59e0b; margin-bottom: .25rem; }
