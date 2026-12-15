@@ -1,0 +1,12 @@
+{
+  "/api/events": {
+    "target": "http://localhost:8084",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/api/municipal": {
+    "target": "http://localhost:8085",
+    "secure": false,
+    "changeOrigin": true
+  }
+}
