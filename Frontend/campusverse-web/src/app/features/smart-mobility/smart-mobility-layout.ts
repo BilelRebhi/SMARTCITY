@@ -5,10 +5,10 @@ import { filter } from 'rxjs';
 interface NavItem { path: string; label: string; icon: string; }
 
 const NAV: NavItem[] = [
-  { path: 'roads',   label: 'Road Segments', icon: '🛣️' },
-  { path: 'traffic', label: 'Traffic',        icon: '🚦' },
+  { path: 'roads',   label: 'Road Segments',    icon: '🛣️' },
+  { path: 'traffic', label: 'Traffic',           icon: '🚦' },
   { path: 'places',  label: 'Accessible Places', icon: '♿' },
-  { path: 'routes',  label: 'Routes',         icon: '🗺️' },
+  { path: 'routes',  label: 'Routes',            icon: '🗺️' },
 ];
 
 @Component({
@@ -24,12 +24,23 @@ export class SmartMobilityLayout implements OnInit {
   readonly menuOpen = signal(false);
   readonly currentLabel = signal('Smart Mobility');
 
+  /** Simulated session — replace with AuthService when Keycloak is wired */
+  readonly user = signal({
+    name: 'Mobility User',
+    email: 'mobility@smartcity.tn',
+    role: 'MS3 · Smart Mobility'
+  });
+
   ngOnInit(): void {
     this.updateTitle();
     this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => {
       this.updateTitle();
       this.menuOpen.set(false);
     });
+  }
+
+  initials(name: string): string {
+    return (name || '?').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
   }
 
   private updateTitle(): void {

@@ -54,11 +54,45 @@
 .nav-link.active .nav-arrow { opacity: 1; transform: none; }
 .nav-link.active::before { content:''; position:absolute; left:-1.05rem; top:18%; bottom:18%; width:4px; border-radius:0 4px 4px 0; background:#25d3da; }
 
-.side-foot { margin-top: auto; padding-top: 1.1rem; }
+.side-foot { margin-top: auto; padding-top: 1.1rem; display: flex; flex-direction: column; gap: .75rem; }
 .ms-info-card { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.13); border-radius: 14px; padding: .8rem .9rem; }
 .ms-label { display: block; font-size: .65rem; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: #7fa8c4; }
 .ms-value { display: block; font-size: .85rem; font-weight: 800; color: #fff; margin-bottom: .4rem; }
 .mt { margin-top: .2rem; }
+
+/* ── User card ──────────────────────────────────────────────── */
+.user-card {
+  display: flex; align-items: center; gap: .7rem;
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 14px;
+  padding: .7rem .8rem;
+}
+.user-avatar {
+  width: 40px; height: 40px; flex: none;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  color: #fff; font-weight: 900; font-size: .88rem;
+  box-shadow: 0 6px 16px -6px rgba(10,37,64,.45);
+  flex-shrink: 0;
+}
+.user-info {
+  min-width: 0;
+  display: flex; flex-direction: column; gap: .05rem;
+}
+.user-name {
+  font-weight: 900; color: #fff; font-size: .9rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.user-email {
+  font-size: .72rem; font-weight: 700; color: #9fc6dd;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.user-role {
+  font-size: .64rem; font-weight: 900; letter-spacing: .8px;
+  color: #25d3da; margin-top: .1rem;
+  text-transform: uppercase;
+}
 
 /* ── Main ────────────────────────────────────────────────────── */
 .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; }
