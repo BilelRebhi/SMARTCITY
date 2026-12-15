@@ -1,0 +1,145 @@
+<div class="u-page">
+  <a class="back-link" routerLink="/urban-incident/agent/queue">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15,18 9,12 15,6"/></svg>
+    Back to review queue
+  </a>
+
+  @if (loading()) {
+    <p class="muted" style="margin-top:1.5rem">Loading reportÔÇª</p>
+  } @else if (error() && !incident()) {
+    <div class="alert error" style="margin-top:1rem">{{ error() }}</div>
+  } @else if (incident(); as inc) {
+
+    <div class="u-head" style="margin-top:.8rem">
+      <div>
+        <div class="u-eyebrow">Municipality Agent ┬À Review &amp; validate</div>
+        <h1>{{ inc.title }}</h1>
+        <p>{{ inc.description }}</p>
+      </div>
+      <span class="u-chip" [class]="inc.status">{{ inc.status.replace('_', ' ') }}</span>
+    </div>
+
+    @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+    <div class="u-two">
+      <!-- Left: report details -->
+      <div class="u-card">
+        <h3>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38d9e0" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Report details
+        </h3>
+        <p class="meta-line">Reported by <b>{{ inc.citizenName }}</b> ┬À {{ inc.createdAt | date:'dd MMM yyyy, HH:mm' }}</p>
+        <p class="meta-line">Address: <b>{{ inc.address || 'Not specified' }}</b> ┬À Category: <b>{{ inc.category.replaceAll('_', ' ') }}</b></p>
+        <p class="meta-line">Coordinates: <b>{{ inc.latitude }}, {{ inc.longitude }}</b></p>
+        @if (inc.danger) {
+          <p class="danger-alert">ÔÜá Safety risk reported by the citizen (ÔÇ£Someone could get hurtÔÇØ) ÔÇö this report was moved to the top of the queue. Validate it first.</p>
+        }
+        @if (inc.recurringFailure) {
+          <p class="recur-alert">ÔÜá {{ inc.recurrenceCount }}rd failure in 6 months at this spot ÔÇö patching it again may not be enough; the responsible should consider a deeper fix.</p>
+        }
+
+        @if (inc.photoUrls.length) {
+          <div class="u-photos big" style="margin-top:.8rem">
+            @for (u of inc.photoUrls; track $index) { <img [src]="u" alt="Incident photo"> }
+          </div>
+        } @else {
+          <p class="muted" style="margin-top:.6rem">No photo attached.</p>
+        }
+
+        <div style="margin-top:1rem">
+          <ui-mini-map [incidents]="[inc]"></ui-mini-map>
+        </div>
+        <p class="muted" style="margin-top:.5rem;font-size:.8rem">The pin shows where the citizen reported the incident.</p>
+      </div>
+
+      <!-- Right: decision form -->
+      <form class="u-card" (ngSubmit)="submit()">
+        <h3>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38d9e0" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+          Your decision
+        </h3>
+
+        @if (triage(); as tr) {
+          <div class="triage-box">
+            <div>
+              <b>Photo triage suggestion</b>
+              <p>
+                Category <b>{{ tr.suggestedCategory.replaceAll('_', ' ') }}</b> ┬À Severity <b>{{ tr.suggestedSeverity }}</b>
+                ┬À confidence {{ tr.confidencePercent }}%
+              </p>
+              <ul>
+                @for (r of tr.reasons; track $index) { <li>{{ r }}</li> }
+              </ul>
+              <small class="muted">Heuristic suggestion ÔÇö you keep the final say.</small>
+            </div>
+            <button type="button" class="u-btn u-btn-ghost" (click)="applyTriage()">Apply suggestion</button>
+          </div>
+        }
+
+        <label>Decision *</label>
+        <div class="u-decision">
+          <button type="button" [class.on-accept]="decision === 'ACCEPT'" (click)="decision = 'ACCEPT'">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            Accept
+          </button>
+          <button type="button" [class.on-reject]="decision === 'REJECT'" (click)="decision = 'REJECT'">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Reject
+          </button>
+        </div>
+
+        <div class="form-grid" style="margin-top:1rem">
+          <div>
+            <label for="category">Category</label>
+            <select id="category" [(ngModel)]="category" name="category">
+              @for (c of categories; track c) { <option [value]="c">{{ c.replaceAll('_', ' ') }}</option> }
+            </select>
+          </div>
+          <div>
+            <label for="severity">Severity</label>
+            <select id="severity" [(ngModel)]="severity" name="severity">
+              @for (s of severities; track s) { <option [value]="s">{{ s }}</option> }
+            </select>
+          </div>
+          <div class="full">
+            <label>Priority</label>
+            <div class="u-seg">
+              @for (p of priorities; track p) {
+                <button type="button"
+                        [class]="priority === p ? 'on-' + p : ''"
+                        [style.opacity]="priority === p ? 1 : .5"
+                        (click)="priority = p">{{ p }}</button>
+              }
+            </div>
+          </div>
+          <div>
+            <label for="reviewedBy">Your name</label>
+            <input id="reviewedBy" [(ngModel)]="reviewedBy" name="reviewedBy" placeholder="Agent name">
+          </div>
+          @if (decision === 'REJECT') {
+            <div>
+              <label for="reason">Rejection reason *</label>
+              <input id="reason" [(ngModel)]="rejectionReason" name="rejectionReason" placeholder="Why is this report refused?">
+            </div>
+          }
+        </div>
+
+        <button type="submit" class="u-btn u-btn-block"
+                [class.u-btn-green]="decision === 'ACCEPT'"
+                [class.u-btn-red]="decision === 'REJECT'"
+                [disabled]="submitting()">
+          @if (submitting()) {
+            <span class="u-spin"></span> SavingÔÇª
+          } @else if (decision === 'ACCEPT') {
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            Accept ÔÇö notify citizen
+          } @else {
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Reject ÔÇö notify citizen
+          }
+        </button>
+        <p class="muted" style="margin-top:.6rem;font-size:.8rem">Accepted incidents move automatically to the responsible's "Organise" list.</p>
+      </form>
+    </div>
+  }
+</div>

@@ -1,11 +1,13 @@
-.routes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; margin-top: 1rem; }
-.route-card { padding: 1rem; }
-.route-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
-.route-path { font-weight: 600; font-size: 1rem; }
-.distance { background: #ede9fe; color: #5b21b6; padding: 2px 10px; border-radius: 12px; font-size: .8rem; }
-.segments { margin: .25rem 0; font-size: .85rem; }
-.filters { display: flex; gap: .75rem; align-items: flex-end; flex-wrap: wrap; margin-bottom: 1rem; }
-.filters label { display: flex; flex-direction: column; font-size: .85rem; gap: 2px; }
-.form-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
-.checkboxes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
-.checkbox-label { display: flex; align-items: center; gap: .4rem; font-size: .9rem; }
+/* routes-specific */
+
+.three-col { grid-template-columns: 1fr 1fr 1fr; }
+
+.seg-checks { display:flex; flex-direction:column; gap:.4rem; margin-top:.3rem; max-height:160px; overflow-y:auto; padding-right:.3rem; }
+.seg-check { display:flex; align-items:center; gap:.5rem; font-size:.88rem; font-weight:600; cursor:pointer; }
+.seg-check input { width:auto; }
+
+.u-chip.mini { font-size:.6rem; padding:.15rem .45rem; }
+.u-chip.OPEN              { background:#10b981; }
+.u-chip.CLOSED            { background:#e02950; }
+.u-chip.UNDER_MAINTENANCE { background:#f26500; }
+.u-chip.RESTRICTED        { background:#c48a00; }

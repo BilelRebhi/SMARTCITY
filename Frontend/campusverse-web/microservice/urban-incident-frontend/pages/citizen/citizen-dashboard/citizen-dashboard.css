@@ -1,0 +1,57 @@
+/* citizen-dashboard specific styles */
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem .9rem;
+  margin-top: .8rem;
+}
+.map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .74rem;
+  font-weight: 700;
+  color: #6b92aa;
+}
+.map-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+}
+
+.welcome-banner {
+  background: linear-gradient(135deg, #0ea5e9 0%, #38d9e0 50%, #10b981 100%);
+  border-radius: 20px;
+  padding: 1.4rem 1.6rem;
+  color: #fff;
+  margin-bottom: 1.4rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 30px -10px rgba(14,165,233,.5);
+}
+.welcome-banner::before {
+  content: '';
+  position: absolute;
+  right: -30px;
+  top: -30px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.08);
+}
+.welcome-banner::after {
+  content: '';
+  position: absolute;
+  right: 60px;
+  bottom: -40px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.06);
+}
+.welcome-banner h2 { margin: 0 0 .4rem; font-size: 1.3rem; font-weight: 800; }
+.welcome-banner p  { margin: 0; opacity: .88; font-size: .9rem; }
+.welcome-banner .wb-action { position: relative; z-index: 1; }
+.pulse-line { font-weight:800; color:#0d7a55; background:#e6f9f1; border-radius:999px; display:inline-block; padding:.35rem .8rem; font-size:.85rem; margin:0 0 .8rem; }

@@ -1,0 +1,209 @@
+.home { padding-top: .3rem; }
+
+/* ÔöÇÔöÇ Hero section ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ */
+.hero {
+  text-align: center;
+  padding: 2.5rem 1rem 2rem;
+  background: linear-gradient(170deg, #f0f8ff 0%, #e8f5fd 60%, #f0fbf3 100%);
+  border-radius: 24px;
+  margin-bottom: 2rem;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(14,165,233,.12);
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56,217,224,.12), transparent 65%);
+  pointer-events: none;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -40px; left: -40px;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(16,185,129,.1), transparent 65%);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #0a7d8c;
+  background: rgba(56,217,224,.12);
+  border: 1px solid rgba(56,217,224,.3);
+  padding: .35rem .9rem;
+  border-radius: 999px;
+  margin-bottom: 1.1rem;
+}
+.hero-badge i { width: 20px; height: 3px; background: #38d9e0; border-radius: 2px; display: inline-block; }
+.hero h1 {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 900;
+  color: #0a2540;
+  margin: 0 0 .4rem;
+  line-height: 1.15;
+  position: relative;
+}
+.hero h1 .grad {
+  background: linear-gradient(90deg, #0ea5e9, #38d9e0, #10b981);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero p {
+  color: #3a6080;
+  font-weight: 600;
+  max-width: 620px;
+  margin: 0 auto 1.5rem;
+  line-height: 1.6;
+  font-size: .97rem;
+  position: relative;
+}
+
+/* ÔöÇÔöÇ Role cards ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ */
+.roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+}
+
+.role-card {
+  position: relative;
+  display: block;
+  text-decoration: none;
+  background: #fff;
+  border-radius: 22px;
+  padding: 1.4rem 1.2rem 1.2rem;
+  border: 1.5px solid #ddeef9;
+  box-shadow: 0 8px 24px -12px rgba(10,37,64,.2);
+  transition: transform .28s cubic-bezier(.2,.8,.3,1), box-shadow .28s, border-color .28s;
+  animation: cardIn .55s cubic-bezier(.2,.8,.3,1) backwards;
+  overflow: hidden;
+}
+@keyframes cardIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+.role-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent-gradient);
+  opacity: 0;
+  transition: opacity .3s;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.role-card:hover {
+  transform: translateY(-8px);
+  border-color: #38d9e0;
+  box-shadow: 0 20px 40px -15px rgba(10,37,64,.3);
+}
+
+.role-icon {
+  width: 56px; height: 56px;
+  border-radius: 16px;
+  display: grid; place-items: center;
+  color: #fff;
+  margin-bottom: .9rem;
+  box-shadow: 0 10px 22px -8px rgba(10,37,64,.45);
+  animation: iconBob 4s ease-in-out infinite;
+  flex: none;
+}
+@keyframes iconBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+.role-card h3 { margin: 0 0 .2rem; color: #0a2540; font-size: .97rem; font-weight: 800; line-height: 1.3; }
+
+.role-tag {
+  display: inline-block;
+  font-size: .72rem;
+  font-weight: 700;
+  color: #0a7d8c;
+  background: rgba(56,217,224,.12);
+  border: 1px solid rgba(56,217,224,.25);
+  padding: .18rem .6rem;
+  border-radius: 999px;
+  margin-bottom: .75rem;
+}
+
+.role-card ul { list-style: none; margin: 0 0 .9rem; padding: 0; }
+.role-card li {
+  font-size: .84rem;
+  font-weight: 600;
+  color: #3a6080;
+  padding: .2rem 0 .2rem 1.1rem;
+  position: relative;
+}
+.role-card li::before {
+  content: '';
+  position: absolute; left: 0; top: .6em;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #38d9e0;
+}
+
+.role-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-weight: 800;
+  font-size: .84rem;
+  color: #0ea5e9;
+}
+.role-cta svg { transition: transform .22s; }
+.role-card:hover .role-cta svg { transform: translateX(4px); }
+
+/* connector arrow between cards */
+.role-connector {
+  position: absolute;
+  right: -18px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0ea5e9, #38d9e0);
+  color: #fff;
+  display: grid; place-items: center;
+  font-size: 1rem;
+  font-weight: 900;
+  box-shadow: 0 6px 16px -6px rgba(14,165,233,.7);
+  animation: connPulse 2s ease-in-out infinite;
+}
+@keyframes connPulse { 0%,100% { transform: translateY(-50%) scale(1); } 50% { transform: translateY(-50%) scale(1.08); } }
+@media (max-width: 700px) { .role-connector { display: none; } }
+
+/* ÔöÇÔöÇ Business rules ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ */
+.rules-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+.rules-title {
+  font-weight: 800;
+  color: #0a2540;
+  font-size: .85rem;
+  display: flex; align-items: center; gap: .5rem;
+}
+.rule-pill {
+  font-size: .8rem;
+  font-weight: 700;
+  color: #1a5a7a;
+  background: #fff;
+  border: 1.5px solid #cde3f4;
+  padding: .4rem .8rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px -6px rgba(10,37,64,.2);
+  transition: .22s;
+}
+.rule-pill:hover { transform: translateY(-2px); border-color: #38d9e0; }

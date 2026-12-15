@@ -1,0 +1,14 @@
+.city-page { max-width: 1100px; margin: 0 auto; }
+.pulse-strip {
+  display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap;
+  background: linear-gradient(90deg, #073763, #0a6e7d); color: #fff; border-radius: 16px;
+  padding: .9rem 1.2rem; margin-bottom: 1rem; font-weight: 800; box-shadow: 0 16px 32px -16px rgba(7,55,99,.5);
+}
+.pulse-big b { font-size: 1.5rem; color: #25d3da; }
+.legend-inline { display: inline-flex; gap: .85rem; flex-wrap: wrap; font-size: .78rem; color: #bfe3f7; }
+.legend-inline i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: .3rem; }
+::ng-deep .city-map-ui .leaflet-host { height: 520px; border-radius: 20px; }
+.activity-row { display: flex; align-items: center; gap: .8rem; padding: .6rem .2rem; border-bottom: 1px solid #e6f2fb; }
+.activity-main { display: flex; flex-direction: column; }
+.activity-main b { color: #073763; }
+.activity-main small { color: #5f7f9c; font-weight: 700; }

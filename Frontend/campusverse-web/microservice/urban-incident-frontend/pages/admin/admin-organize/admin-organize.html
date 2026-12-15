@@ -1,0 +1,126 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Municipality Responsible ┬À Step 3</div>
+      <h1>Organise intervention</h1>
+      <p>Select an accepted incident, create its work order, assign a technician and schedule the repair.</p>
+    </div>
+    <span class="u-chip ACCEPTED">{{ incidents().length }} accepted</span>
+  </div>
+
+  @if (error())   { <div class="alert error">{{ error() }}</div> }
+  @if (success()) { <div class="alert success">{{ success() }}</div> }
+
+  <div class="u-two">
+    <div>
+      <h3 style="font-size:1rem;font-weight:800;color:#0a2540;margin-bottom:.8rem">Accepted incidents</h3>
+      @if (loading()) {
+        <p class="muted">LoadingÔÇª</p>
+      } @else if (incidents().length === 0) {
+        <div class="u-empty">
+          <span class="big">­ƒôï</span>
+          No accepted incident waiting.<br>Ask the agent to validate a report first.
+        </div>
+      } @else {
+        <div class="u-list">
+          @for (inc of incidents(); track inc.id) {
+            <div class="u-item clickable" [class.selected]="selected()?.id === inc.id" (click)="select(inc)">
+              <div class="u-item-top">
+                <h4>{{ inc.title }}</h4>
+                <span class="u-tags">
+                  @if (inc.priority) { <span class="u-prio" [class]="inc.priority">{{ inc.priority }}</span> }
+                  <span class="u-chip" [class]="inc.status">{{ inc.status }}</span>
+                </span>
+              </div>
+              <div class="meta">{{ inc.category.replaceAll('_', ' ') }} ┬À {{ inc.address || 'No address' }} ┬À {{ inc.createdAt | date:'dd MMM yyyy' }}</div>
+              <p class="desc">{{ inc.description }}</p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div>
+      <h3 style="font-size:1rem;font-weight:800;color:#0a2540;margin-bottom:.8rem">New work order</h3>
+      @if (selected(); as inc) {
+        <form class="u-card" (ngSubmit)="submit()">
+          <p class="muted" style="margin-top:0;font-size:.86rem">
+            For incident <strong>#{{ inc.id }} ÔÇö {{ inc.title }}</strong>
+            ┬À Priority: <strong>{{ inc.priority || 'MEDIUM' }}</strong>
+          </p>
+          <div class="form-grid">
+            <div class="full">
+              <label for="woTitle">Work order title *</label>
+              <input id="woTitle" [(ngModel)]="title" name="title" required>
+            </div>
+            <div class="full">
+              <label for="woDesc">Description</label>
+              <textarea id="woDesc" [(ngModel)]="description" name="description" rows="3" placeholder="What must be done on site?"></textarea>
+            </div>
+            <div>
+              <label for="woDate">Planned date</label>
+              <input id="woDate" type="date" [(ngModel)]="plannedDate" name="plannedDate">
+            </div>
+            <div>
+              <label for="woDuration">Duration (min)</label>
+              <input id="woDuration" type="number" min="15" step="15" [(ngModel)]="estimatedDuration" name="estimatedDuration">
+            </div>
+            <div class="full">
+              <label for="woTime">Start time</label>
+              <input id="woTime" type="time" [(ngModel)]="startTime" name="startTime">
+            </div>
+          </div>
+
+          <label style="margin-top:1rem;display:block">Assign a technician <span class="muted">(best match first ÔÇö optional, or later from the board)</span></label>
+          <div class="u-tech-grid">
+            @for (t of sortedTechnicians(); track t.id) {
+              <div class="u-tech-card" [class.selected]="technicianId === t.id" (click)="technicianId = t.id">
+                <div class="u-avatar" [style.background]="t.avatarColor || '#0ea5e9'">
+                  {{ initials(t.name) }}
+                  <span class="dot" [class.on]="t.dutyStatus !== 'OFF_DUTY'"></span>
+                </div>
+                <h5>{{ t.name }}</h5>
+                <p>{{ t.specialty }}</p>
+                <p style="font-weight:700" [style.color]="t.dutyStatus === 'FREE' ? '#0d7a55' : t.dutyStatus === 'OFF_DUTY' ? '#9e1a30' : '#9a6a00'">
+                  {{ t.dutyStatus.replace('_', ' ') }} ┬À {{ openCount(t.id) }} open order(s)
+                </p>
+                @if (t.id === bestTechnicianId()) {
+                  <p class="best-badge">Ôÿà Best match ÔÇö {{ t.specialty }}, {{ openCount(t.id) }} open order(s)</p>
+                }
+                @for (b of todayBookings(t.id); track $index) {
+                  <p class="today-booking">Today: {{ b }}</p>
+                }
+              </div>
+            } @empty {
+              <p class="muted">No technician loaded.</p>
+            }
+          </div>
+
+          @if (groupCandidates().length) {
+            <label style="margin-top:1rem;display:block">Group nearby incidents into this same visit</label>
+            @for (g of groupCandidates(); track g.incident.id) {
+              <label class="group-check">
+                <input type="checkbox" [checked]="linkedIds().includes(g.incident.id)" (change)="toggleLinked(g.incident.id)">
+                <span><b>{{ g.incident.title }}</b> ┬À {{ g.distance }} m away ┬À {{ g.incident.status }}</span>
+              </label>
+            }
+          }
+
+          <button type="submit" class="u-btn u-btn-primary u-btn-block" [disabled]="submitting()">
+            @if (submitting()) {
+              <span class="u-spin"></span> CreatingÔÇª
+            } @else {
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Create work order
+            }
+          </button>
+        </form>
+      } @else {
+        <div class="u-empty">
+          <span class="big">­ƒôî</span>
+          Select an accepted incident on the left to create its work order.
+        </div>
+      }
+    </div>
+  </div>
+</div>

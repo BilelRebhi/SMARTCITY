@@ -19,9 +19,10 @@ export class Roads implements OnInit {
   readonly success = signal<string | null>(null);
 
   filterStatus: RoadStatus | '' = '';
+  // cast needed because the template iterates strings
+  setFilter(s: string): void { this.filterStatus = s as RoadStatus | ''; this.load(); }
   showForm = false;
   editingId: number | null = null;
-
   form: RoadSegmentRequest = { name: '', status: 'OPEN' };
 
   ngOnInit(): void { this.load(); }
@@ -35,30 +36,16 @@ export class Roads implements OnInit {
     });
   }
 
-  openCreate(): void {
-    this.editingId = null;
-    this.form = { name: '', status: 'OPEN' };
-    this.showForm = true;
-  }
+  count(status: RoadStatus): number { return this.roads().filter(r => r.status === status).length; }
 
-  openEdit(road: RoadSegment): void {
-    this.editingId = road.id;
-    this.form = { name: road.name, status: road.status };
-    this.showForm = true;
-  }
+  openCreate(): void { this.editingId = null; this.form = { name: '', status: 'OPEN' }; this.showForm = true; }
+
+  openEdit(road: RoadSegment): void { this.editingId = road.id; this.form = { name: road.name, status: road.status }; this.showForm = true; }
 
   save(): void {
-    const obs = this.editingId
-      ? this.svc.updateRoad(this.editingId, this.form)
-      : this.svc.createRoad(this.form);
-
+    const obs = this.editingId ? this.svc.updateRoad(this.editingId, this.form) : this.svc.createRoad(this.form);
     obs.subscribe({
-      next: () => {
-        this.showForm = false;
-        this.success.set(this.editingId ? 'Road segment updated.' : 'Road segment created.');
-        setTimeout(() => this.success.set(null), 3000);
-        this.load();
-      },
+      next: () => { this.showForm = false; this.flash(this.editingId ? 'Updated.' : 'Created.'); this.load(); },
       error: err => this.error.set(MobilityService.errorMessage(err))
     });
   }
@@ -66,12 +53,10 @@ export class Roads implements OnInit {
   delete(id: number): void {
     if (!confirm('Delete this road segment?')) return;
     this.svc.deleteRoad(id).subscribe({
-      next: () => { this.success.set('Deleted.'); setTimeout(() => this.success.set(null), 3000); this.load(); },
+      next: () => { this.flash('Deleted.'); this.load(); },
       error: err => this.error.set(MobilityService.errorMessage(err))
     });
   }
 
-  statusClass(status: RoadStatus): string {
-    return { OPEN: 'badge-green', CLOSED: 'badge-red', UNDER_MAINTENANCE: 'badge-orange', RESTRICTED: 'badge-yellow' }[status] ?? '';
-  }
+  private flash(msg: string): void { this.success.set(msg); setTimeout(() => this.success.set(null), 3000); }
 }

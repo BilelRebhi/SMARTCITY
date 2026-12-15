@@ -25,7 +25,9 @@
               }
             ],
             "styles": [
-              "src/styles.css"
+              "src/styles.css",
+              "src/app/features/urban-incident/shared/urban-shared.css",
+              "src/app/features/smart-mobility/shared/mobility-shared.css"
             ]
           },
           "configurations": {

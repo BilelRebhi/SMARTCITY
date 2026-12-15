@@ -17,5 +17,8 @@ export const routes: Routes = [
   // MS3 - Smart Mobility & Inclusive Navigation
   { path: 'mobility', loadChildren: () => import('./features/smart-mobility/smart-mobility.routes').then(m => m.SMART_MOBILITY_ROUTES) },
 
+  // MS2 - Urban Incident (Sarah)
+  { path: 'urban-incident', loadChildren: () => import('./features/urban-incident/urban-incident.routes').then(m => m.URBAN_INCIDENT_ROUTES) },
+
   { path: '**', redirectTo: '' }
 ];

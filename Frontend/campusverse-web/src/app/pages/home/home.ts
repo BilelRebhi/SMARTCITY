@@ -22,6 +22,10 @@ import { RouterLink } from '@angular/router';
         <h2>Smart Mobility</h2>
         <p class="muted">Real-time traffic, accessible places, inclusive navigation and route planning.</p>
       </a>
+      <a class="card tile" routerLink="/urban-incident">
+        <h2>Urban Incidents</h2>
+        <p class="muted">Report road issues, track interventions and get real-time city alerts.</p>
+      </a>
     </div>
   `,
   styles: `

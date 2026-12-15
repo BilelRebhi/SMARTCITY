@@ -13,6 +13,7 @@ import { TrafficCondition, TrafficConditionRequest, RoadSegment } from '../../mo
 export class Traffic implements OnInit {
   private readonly svc = inject(MobilityService);
 
+  readonly LEVELS = ['LOW', 'MODERATE', 'HIGH', 'SEVERE'];
   readonly conditions = signal<TrafficCondition[]>([]);
   readonly roads = signal<RoadSegment[]>([]);
   readonly loading = signal(false);
@@ -22,22 +23,28 @@ export class Traffic implements OnInit {
   filterRoadId: number | null = null;
   showForm = false;
   editingId: number | null = null;
-
-  readonly LEVELS = ['LOW', 'MODERATE', 'HIGH', 'SEVERE'];
   form: TrafficConditionRequest = { congestionLevel: 'LOW', roadSegmentId: 0 };
 
   ngOnInit(): void {
-    this.svc.getRoads().subscribe({ next: r => this.roads.set(r) });
+    this.svc.getRoads().subscribe({ next: r => { this.roads.set(r); if (r.length) this.form.roadSegmentId = r[0].id; } });
     this.load();
   }
 
   load(): void {
     this.loading.set(true);
-    this.error.set(null);
     this.svc.getTraffic(this.filterRoadId ?? undefined).subscribe({
-      next: data => { this.conditions.set(data); this.loading.set(false); },
+      next: d => { this.conditions.set(d); this.loading.set(false); },
       error: err => { this.error.set(MobilityService.errorMessage(err)); this.loading.set(false); }
     });
+  }
+
+  countLevel(l: string): number { return this.conditions().filter(c => c.congestionLevel === l).length; }
+
+  levelColor(l: string): string {
+    return ({ LOW:'#10b981', MODERATE:'#c48a00', HIGH:'#f26500', SEVERE:'#e02950' } as any)[l] ?? '#888';
+  }
+  levelIcon(l: string): string {
+    return ({ LOW:'🟢', MODERATE:'🟡', HIGH:'🟠', SEVERE:'🔴' } as any)[l] ?? '⚫';
   }
 
   openCreate(): void {
@@ -53,29 +60,17 @@ export class Traffic implements OnInit {
   }
 
   save(): void {
-    const obs = this.editingId
-      ? this.svc.updateTraffic(this.editingId, this.form)
-      : this.svc.createTraffic(this.form);
+    const obs = this.editingId ? this.svc.updateTraffic(this.editingId, this.form) : this.svc.createTraffic(this.form);
     obs.subscribe({
-      next: () => {
-        this.showForm = false;
-        this.success.set('Saved.');
-        setTimeout(() => this.success.set(null), 3000);
-        this.load();
-      },
+      next: () => { this.showForm = false; this.flash('Saved.'); this.load(); },
       error: err => this.error.set(MobilityService.errorMessage(err))
     });
   }
 
   delete(id: number): void {
-    if (!confirm('Delete this traffic condition?')) return;
-    this.svc.deleteTraffic(id).subscribe({
-      next: () => { this.success.set('Deleted.'); setTimeout(() => this.success.set(null), 3000); this.load(); },
-      error: err => this.error.set(MobilityService.errorMessage(err))
-    });
+    if (!confirm('Delete?')) return;
+    this.svc.deleteTraffic(id).subscribe({ next: () => { this.flash('Deleted.'); this.load(); }, error: err => this.error.set(MobilityService.errorMessage(err)) });
   }
 
-  levelClass(level: string): string {
-    return { LOW: 'badge-green', MODERATE: 'badge-yellow', HIGH: 'badge-orange', SEVERE: 'badge-red' }[level] ?? 'badge-grey';
-  }
+  private flash(msg: string): void { this.success.set(msg); setTimeout(() => this.success.set(null), 3000); }
 }

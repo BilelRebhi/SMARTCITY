@@ -1,72 +1,100 @@
-<div class="page-header">
-  <h1>Road Segments</h1>
-  <button class="btn btn-primary" (click)="openCreate()">+ Add Road</button>
-</div>
-
-@if (error()) {
-  <div class="alert alert-error">{{ error() }}</div>
-}
-@if (success()) {
-  <div class="alert alert-success">{{ success() }}</div>
-}
-
-<!-- Filter -->
-<div class="filters">
-  <label>Status
-    <select [(ngModel)]="filterStatus" (change)="load()">
-      <option value="">All</option>
-      @for (s of statuses; track s) {
-        <option [value]="s">{{ s }}</option>
-      }
-    </select>
-  </label>
-</div>
-
-<!-- Form -->
-@if (showForm) {
-  <div class="card form-card">
-    <h2>{{ editingId ? 'Edit' : 'New' }} Road Segment</h2>
-    <div class="form-group">
-      <label>Name <input [(ngModel)]="form.name" placeholder="e.g. Avenue Principale" /></label>
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Smart Mobility · MS3</div>
+      <h1>Road Segments</h1>
+      <p>Manage city road segments and their current status.</p>
     </div>
-    <div class="form-group">
-      <label>Status
-        <select [(ngModel)]="form.status">
-          @for (s of statuses; track s) {
-            <option [value]="s">{{ s }}</option>
-          }
-        </select>
-      </label>
+    <button class="u-btn u-btn-primary" (click)="openCreate()">+ Add Road</button>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+  @if (success()) { <div class="alert success">{{ success() }}</div> }
+
+  <!-- Stats -->
+  <div class="u-stats-grid">
+    <div class="u-stat" style="--accent:#10b981">
+      <span class="s-icon">🛣️</span>
+      <div class="s-num">{{ roads().length }}</div>
+      <div class="s-lbl">Total Roads</div>
     </div>
-    <div class="form-actions">
-      <button class="btn btn-primary" (click)="save()">Save</button>
-      <button class="btn btn-ghost" (click)="showForm = false">Cancel</button>
+    <div class="u-stat" style="--accent:#10b981">
+      <span class="s-icon">✅</span>
+      <div class="s-num">{{ count('OPEN') }}</div>
+      <div class="s-lbl">Open</div>
+    </div>
+    <div class="u-stat" style="--accent:#f26500">
+      <span class="s-icon">🔧</span>
+      <div class="s-num">{{ count('UNDER_MAINTENANCE') }}</div>
+      <div class="s-lbl">Maintenance</div>
+    </div>
+    <div class="u-stat" style="--accent:#e02950">
+      <span class="s-icon">🚫</span>
+      <div class="s-num">{{ count('CLOSED') }}</div>
+      <div class="s-lbl">Closed</div>
+    </div>
+    <div class="u-stat" style="--accent:#c48a00">
+      <span class="s-icon">⚠️</span>
+      <div class="s-num">{{ count('RESTRICTED') }}</div>
+      <div class="s-lbl">Restricted</div>
     </div>
   </div>
-}
 
-<!-- Table -->
-@if (loading()) {
-  <p class="muted">Loading…</p>
-} @else if (roads().length === 0) {
-  <p class="muted">No road segments found.</p>
-} @else {
-  <table class="data-table">
-    <thead>
-      <tr><th>ID</th><th>Name</th><th>Status</th><th>Actions</th></tr>
-    </thead>
-    <tbody>
+  <!-- Filter -->
+  <div class="filter-bar">
+    <span class="filter-label">Filter:</span>
+    @for (s of ['', 'OPEN', 'CLOSED', 'UNDER_MAINTENANCE', 'RESTRICTED']; track s) {
+      <button class="filter-chip" [class.active]="filterStatus === s" (click)="setFilter(s)">
+        {{ s || 'All' }}
+      </button>
+    }
+  </div>
+
+  <!-- Form -->
+  @if (showForm) {
+    <div class="u-card form-card">
+      <h3>{{ editingId ? '✏️ Edit' : '➕ New' }} Road Segment</h3>
+      <div class="form-grid">
+        <div>
+          <label>Name</label>
+          <input [(ngModel)]="form.name" placeholder="e.g. Avenue Principale" />
+        </div>
+        <div>
+          <label>Status</label>
+          <select [(ngModel)]="form.status">
+            @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:1rem;gap:.6rem">
+        <button class="u-btn u-btn-primary" (click)="save()">Save</button>
+        <button class="u-btn u-btn-ghost" (click)="showForm = false">Cancel</button>
+      </div>
+    </div>
+  }
+
+  <!-- List -->
+  @if (loading()) {
+    <div class="u-empty"><span class="big">⏳</span>Loading…</div>
+  } @else if (roads().length === 0) {
+    <div class="u-empty"><span class="big">🛣️</span>No road segments found.</div>
+  } @else {
+    <div class="u-list">
       @for (road of roads(); track road.id) {
-        <tr>
-          <td>{{ road.id }}</td>
-          <td>{{ road.name }}</td>
-          <td><span class="badge {{ statusClass(road.status) }}">{{ road.status }}</span></td>
-          <td class="actions">
-            <button class="btn btn-sm" (click)="openEdit(road)">Edit</button>
-            <button class="btn btn-sm btn-danger" (click)="delete(road.id)">Delete</button>
-          </td>
-        </tr>
+        <div class="u-item">
+          <div class="u-item-top">
+            <div>
+              <h4>{{ road.name }}</h4>
+              <div class="meta">#{{ road.id }}</div>
+            </div>
+            <div class="u-tags">
+              <span class="u-chip {{ road.status }}">{{ road.status }}</span>
+              <button class="u-btn u-btn-ghost" style="padding:.3rem .7rem;font-size:.8rem" (click)="openEdit(road)">Edit</button>
+              <button class="u-btn u-btn-red" style="padding:.3rem .7rem;font-size:.8rem" (click)="delete(road.id)">Delete</button>
+            </div>
+          </div>
+        </div>
       }
-    </tbody>
-  </table>
-}
+    </div>
+  }
+</div>

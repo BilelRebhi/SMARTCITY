@@ -1,0 +1,72 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Technician ┬À Assignments</div>
+      <h1>My work orders</h1>
+      <p>Work orders assigned to you. Open one to start the repair, update your progress and record the final result.</p>
+    </div>
+    <button type="button" class="u-btn u-btn-ghost" (click)="loadMine()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23,4 23,10 17,10"/><polyline points="1,20 1,14 7,14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      Refresh
+    </button>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+  <div class="u-card" style="margin-bottom:1.1rem">
+    <h3>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38d9e0" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Who are you?
+    </h3>
+    <div class="u-tech-grid">
+      @for (t of technicians(); track t.id) {
+        <div class="u-tech-card" [class.selected]="selectedTechnicianId === t.id" (click)="pick(t.id)">
+          <div class="u-avatar" [style.background]="t.avatarColor || '#0ea5e9'">
+            {{ initials(t.name) }}
+            <span class="dot" [class.on]="t.available"></span>
+          </div>
+          <h5>{{ t.name }}</h5>
+          <p>{{ t.specialty }}</p>
+        </div>
+      }
+    </div>
+  </div>
+
+  <h3 style="font-size:1rem;font-weight:800;color:#0a2540;margin-bottom:.75rem">Assigned to you</h3>
+  @if (loading()) {
+    <p class="muted">Loading your work ordersÔÇª</p>
+  } @else if (mine().length === 0) {
+    <div class="u-empty">
+      <span class="big">ÔÜÖ´©Å</span>
+      No work order assigned to this technician yet.
+    </div>
+  } @else {
+    <div class="u-list">
+      @for (wo of mine(); track wo.id) {
+        <div class="u-item clickable" (click)="openIntervention(wo.id)">
+          <div class="u-item-top">
+            <h4>{{ wo.title }}</h4>
+            <span class="u-tags">
+              @if (wo.priority) { <span class="u-prio" [class]="wo.priority">{{ wo.priority }}</span> }
+              <span class="u-chip" [class]="wo.status">{{ wo.status.replace('_', ' ') }}</span>
+            </span>
+          </div>
+          <div class="meta">
+            {{ wo.incidentTitle }}
+            @if (wo.address) { ┬À {{ wo.address }} }
+            @if (wo.plannedDate) { ┬À Planned {{ wo.plannedDate | date:'dd MMM yyyy' }} }
+          </div>
+          @if (wo.description) { <p class="desc">{{ wo.description }}</p> }
+          @if (wo.progressPercent !== null) {
+            <div class="u-progress"><i [style.width.%]="wo.progressPercent"></i></div>
+            <div class="u-progress-lbl"><span>Progress</span><span>{{ wo.progressPercent }}%</span></div>
+          }
+          <span class="u-btn u-btn-primary" style="margin-top:.6rem;pointer-events:none;font-size:.82rem;padding:.38rem .8rem">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polygon points="5,3 19,12 5,21"/></svg>
+            {{ wo.status === 'COMPLETED' ? 'View result' : wo.interventionId ? 'Continue intervention' : 'Start intervention' }}
+          </span>
+        </div>
+      }
+    </div>
+  }
+</div>

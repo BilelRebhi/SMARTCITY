@@ -1,0 +1,9 @@
+<div class="map-wrap">
+  <div #mapEl class="leaflet-host" [class.clickable]="clickable"></div>
+  @if (clickable) {
+    <button type="button" class="locate-btn" (click)="useMyLocation($event)" title="Use my current location">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg>
+      Use my location
+    </button>
+  }
+</div>

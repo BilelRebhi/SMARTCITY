@@ -1,0 +1,95 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Technician ┬À Step 4</div>
+      <h1>Field operations</h1>
+      <p>Select your identity, see the work orders assigned to you, then start an intervention and log your progress in real time.</p>
+    </div>
+    <a class="u-btn u-btn-primary" routerLink="/urban-incident/technician/work-orders">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      My work orders
+    </a>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+  <div class="u-card" style="margin-bottom:1.1rem">
+    <h3>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38d9e0" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Who are you?
+    </h3>
+    <div class="u-tech-grid">
+      @for (t of technicians(); track t.id) {
+        <div class="u-tech-card" [class.selected]="selectedTechnicianId === t.id" (click)="pick(t.id)">
+          <div class="u-avatar" [style.background]="t.avatarColor || '#0ea5e9'">
+            {{ initials(t.name) }}
+            <span class="dot" [class.on]="t.available"></span>
+          </div>
+          <h5>{{ t.name }}</h5>
+          <p>{{ t.specialty }}</p>
+          <p [style.color]="t.available ? '#10b981' : '#9e1a30'" style="font-weight:700">
+            {{ t.available ? 'ÔùÅ Available' : 'Ôùï Unavailable' }}
+          </p>
+        </div>
+      } @empty {
+        <p class="muted">No technician loaded.</p>
+      }
+    </div>
+  </div>
+
+  <div class="u-stats-grid">
+    <div class="u-stat" style="--accent:#6a3fe0">
+      <div class="s-num">{{ mine().length }}</div>
+      <div class="s-lbl">My work orders</div>
+    </div>
+    <div class="u-stat" style="--accent:#0a6dcc">
+      <div class="s-num">{{ mine().filter(w => w.status === 'IN_PROGRESS').length }}</div>
+      <div class="s-lbl">In progress</div>
+    </div>
+    <div class="u-stat" style="--accent:#f59e0b">
+      <div class="s-num">{{ mine().filter(w => w.status === 'ASSIGNED').length }}</div>
+      <div class="s-lbl">To start</div>
+    </div>
+    <div class="u-stat" style="--accent:#10b981">
+      <div class="s-num">{{ mine().filter(w => w.status === 'COMPLETED').length }}</div>
+      <div class="s-lbl">Completed</div>
+    </div>
+  </div>
+
+  <div class="u-card" style="margin-bottom:1.1rem">
+    <h3>Today's route</h3>
+    @if (selectedTechnician(); as me) {
+      <p class="muted" style="margin:.2rem 0 .7rem">
+        Your status: <b>{{ me.dutyStatus.replace('_', ' ') }}</b>
+      </p>
+      <div class="row" style="margin-bottom:.9rem">
+        @for (d of dutyOptions; track d) {
+          <button type="button" class="u-btn" [class.u-btn-primary]="me.dutyStatus === d" (click)="setDuty(d)">{{ d.replace('_', ' ') }}</button>
+        }
+      </div>
+    }
+    @if (todayRoute().length === 0) {
+      <p class="muted">No visit planned for today ÔÇö your assigned orders appear here in route order.</p>
+    } @else {
+      <div class="route-list">
+        @for (wo of todayRoute(); track wo.id; let i = $index) {
+          <button type="button" class="route-stop" (click)="openIntervention(wo.id)">
+            <span class="route-num">{{ i + 1 }}</span>
+            <span class="route-main">
+              <b>{{ wo.startTime || '--:--' }} ┬À {{ wo.title }}</b>
+              <small>{{ wo.incidentTitle }} ┬À {{ wo.address || '' }}</small>
+            </span>
+            <span class="u-chip" [class]="wo.status">{{ wo.status.replace('_', ' ') }}</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  @if (!loading() && mine().length === 0) {
+    <div class="u-empty">
+      <span class="big">ÔÜÖ´©Å</span>
+      No work order assigned yet ÔÇö the admin assigns them from "Organise Intervention".
+    </div>
+  }
+</div>

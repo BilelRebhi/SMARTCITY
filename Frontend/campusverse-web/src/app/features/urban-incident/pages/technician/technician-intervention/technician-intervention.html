@@ -1,0 +1,172 @@
+<div class="u-page tech-mobile">
+  <a class="back-link" routerLink="/urban-incident/technician/work-orders">ÔåÉ Back to my work orders</a>
+
+  @if (loading()) {
+    <p class="muted" style="margin-top:1rem">Loading interventionÔÇª</p>
+  } @else if (error() && !workOrder()) {
+    <div class="alert error" style="margin-top:1rem">{{ error() }}</div>
+  } @else if (workOrder(); as wo) {
+    <div class="u-head" style="margin-top:.6rem">
+      <div>
+        <div class="u-eyebrow">Technician ┬À Intervention</div>
+        <h1>{{ wo.title }}</h1>
+        <p>{{ wo.description || wo.incidentTitle }}</p>
+      </div>
+      <span class="u-tags">
+        @if (wo.priority) { <span class="u-prio" [class]="wo.priority">{{ wo.priority }}</span> }
+        <span class="u-chip" [class]="wo.status">{{ wo.status === 'ASSIGNED' ? 'ASSIGNED' : wo.status.replace('_', ' ') }}</span>
+      </span>
+    </div>
+
+    @if (error()) { <div class="alert error">{{ error() }}</div> }
+    @if (success()) { <div class="alert success">{{ success() }}</div> }
+
+    <p class="meta-line">
+      Incident #{{ wo.incidentId }} ÔÇö {{ wo.incidentTitle }}
+      @if (wo.plannedDate) { ┬À Visit planned {{ wo.plannedDate | date:'dd MMM yyyy' }} {{ wo.startTime || '' }} }
+      @if (wo.address) { ┬À {{ wo.address }} }
+    </p>
+
+    <!-- Quick actions -->
+    <div class="quick-actions">
+      <a class="u-btn u-btn-primary" [href]="navigateUrl(wo)" target="_blank" rel="noopener">Navigate</a>
+      <a class="u-btn u-btn-ghost" href="tel:+21671300000">Call responsible</a>
+      @if (intervention() && !intervention()!.completedAt) {
+        <button type="button" class="u-btn u-btn-red" (click)="blockedOpen.set(!blockedOpen())">I'm blocked</button>
+      }
+    </div>
+
+    @if (blockedOpen()) {
+      <div class="u-card blocked-box">
+        <h3>Problem on site</h3>
+        <label for="blockedReason">Reason</label>
+        <select id="blockedReason" [(ngModel)]="blockedReason" name="blockedReason">
+          <option>Missing part</option>
+          <option>Weather</option>
+          <option>Needs another team</option>
+          <option>Access impossible</option>
+        </select>
+        <label for="blockedDesc" style="margin-top:.7rem">Details for the responsible</label>
+        <textarea id="blockedDesc" [(ngModel)]="workDescription" name="blockedDesc" rows="2" placeholder="e.g. Need a replacement lamp post, current one is corroded"></textarea>
+        <button type="button" class="u-btn u-btn-red u-btn-block" [disabled]="busy()" (click)="reportBlocked()">
+          @if (busy()) { <span class="u-spin"></span> SendingÔÇª } @else { Report blocked ÔÇö alert the responsible }
+        </button>
+      </div>
+    }
+
+    <!-- ÔòÉÔòÉÔòÉ Mobile step flow ÔòÉÔòÉÔòÉ -->
+    @if (!intervention()) {
+      <div class="u-card step-card">
+        @if (wo.technicianId) {
+          <div class="steps-flow">
+            <div class="flow-step current">
+              <span class="flow-dot">1</span>
+              <div class="flow-body">
+                <h4>On my way</h4>
+                <p>Start now ÔÇö your status becomes <b>Busy</b> and the citizen is notified you are coming.</p>
+                <button type="button" class="u-btn u-btn-primary flow-btn" [disabled]="busy()" (click)="start()">
+                  @if (busy()) { <span class="u-spin"></span> StartingÔÇª } @else { I'm on my way ÔåÆ }
+                </button>
+              </div>
+            </div>
+            <div class="flow-step locked"><span class="flow-dot">2</span><div class="flow-body"><h4>Arrived</h4></div></div>
+            <div class="flow-step locked"><span class="flow-dot">3</span><div class="flow-body"><h4>Repairing</h4></div></div>
+            <div class="flow-step locked"><span class="flow-dot">4</span><div class="flow-body"><h4>Done</h4></div></div>
+          </div>
+        } @else {
+          <div class="alert error" style="margin:0">No technician assigned yet ÔÇö ask the municipality responsible to assign you first.</div>
+        }
+      </div>
+    } @else if (intervention(); as iv) {
+      <div class="u-card step-card">
+        <div class="steps-flow">
+          <div class="flow-step done">
+            <span class="flow-dot">Ô£ô</span>
+            <div class="flow-body"><h4>On my way</h4><p>Started {{ iv.startDateTime | date:'HH:mm' }}</p></div>
+          </div>
+
+          <div class="flow-step" [class.done]="progress() >= 50" [class.current]="progress() < 50">
+            <span class="flow-dot">{{ progress() >= 50 ? 'Ô£ô' : '2' }}</span>
+            <div class="flow-body">
+              <h4>Arrived on site</h4>
+              @if (progress() < 50 && !iv.completedAt) {
+                <button type="button" class="u-btn u-btn-primary flow-btn" [disabled]="busy()" (click)="advanceTo(50, 'Arrived on site')">I arrived ÔåÆ</button>
+              }
+            </div>
+          </div>
+
+          <div class="flow-step" [class.done]="progress() >= 75" [class.current]="progress() >= 50 && progress() < 75" [class.locked]="progress() < 50">
+            <span class="flow-dot">{{ progress() >= 75 ? 'Ô£ô' : '3' }}</span>
+            <div class="flow-body">
+              <h4>Repairing</h4>
+              @if (progress() >= 50 && progress() < 75 && !iv.completedAt) {
+                <button type="button" class="u-btn u-btn-primary flow-btn" [disabled]="busy()" (click)="advanceTo(75, 'Repairing')">Start repairing ÔåÆ</button>
+              }
+            </div>
+          </div>
+
+          <div class="flow-step" [class.done]="!!iv.completedAt" [class.current]="progress() >= 75 && !iv.completedAt" [class.locked]="progress() < 75 && !iv.completedAt">
+            <span class="flow-dot">{{ iv.completedAt ? 'Ô£ô' : '4' }}</span>
+            <div class="flow-body"><h4>Done</h4></div>
+          </div>
+        </div>
+
+        <label for="techDesc" style="margin-top:1rem">Work notes</label>
+        <textarea id="techDesc" [(ngModel)]="workDescription" name="workDescription" rows="2"
+                  [disabled]="!!iv.completedAt" placeholder="What are you doing right now?"></textarea>
+
+        @if (iv.completedAt) {
+          <div class="done-box">
+            <h3>Result recorded ÔÇö waiting citizen verification</h3>
+            <p>{{ iv.result }}</p>
+            <p class="muted">Completed {{ iv.completedAt | date:'dd MMM yyyy, HH:mm' }}. The citizen compares before/after and answers ÔÇ£Yes, fixedÔÇØ or ÔÇ£No, reopenÔÇØ.</p>
+            <div class="ba-row">
+              @if (beforePhoto()) { <figure><img [src]="beforePhoto()" alt="Before"><figcaption>Before</figcaption></figure> }
+              @if (iv.resultPhotoUrls.length) { <figure><img [src]="iv.resultPhotoUrls[0]" alt="After"><figcaption>After</figcaption></figure> }
+            </div>
+          </div>
+        } @else {
+          <div style="margin-top:1.2rem">
+            <h3>Finish the repair</h3>
+            <div class="ba-row">
+              @if (beforePhoto()) {
+                <figure><img [src]="beforePhoto()" alt="Before"><figcaption>Before (citizen photo)</figcaption></figure>
+              }
+              <figure>
+                @if (photoPreviews().length) {
+                  <img [src]="photoPreviews()[0]" alt="After preview">
+                } @else if (iv.resultPhotoUrls.length) {
+                  <img [src]="iv.resultPhotoUrls[0]" alt="After">
+                } @else {
+                  <div class="ba-empty">No ÔÇ£afterÔÇØ photo yet</div>
+                }
+                <figcaption>After (yours)</figcaption>
+              </figure>
+            </div>
+
+            <label class="u-drop" for="techFiles" style="margin-top:.9rem">
+              Take / upload the ÔÇ£afterÔÇØ photo *required*
+            </label>
+            <input id="techFiles" type="file" accept="image/*" multiple hidden (change)="onPhotosSelected($event)">
+            @if (photoPreviews().length) {
+              <div class="u-photos">
+                @for (p of photoPreviews(); track $index) { <img [src]="p" alt="After preview"> }
+              </div>
+            }
+
+            <label for="techResult" style="margin-top:.9rem">Final result *</label>
+            <textarea id="techResult" [(ngModel)]="result" name="result" rows="3"
+                      placeholder="e.g. Lamp replaced and tested ÔÇö the street is lit again."></textarea>
+
+            <button type="button" class="u-btn u-btn-green u-btn-block big-done" [disabled]="busy() || (progress() < 75)" (click)="complete()">
+              @if (busy()) { <span class="u-spin"></span> RecordingÔÇª }
+              @else if (!hasAfterPhoto()) { Add an ÔÇ£afterÔÇØ photo to finish }
+              @else { Ô£ô Done ÔÇö record result }
+            </button>
+            @if (progress() < 75) { <small class="muted">Tap ÔÇ£I arrivedÔÇØ then ÔÇ£Start repairingÔÇØ before finishing.</small> }
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

@@ -1,0 +1,106 @@
+<div class="shell" [attr.data-role]="data().roleKey" [class.menu-open]="menuOpen()">
+  @if (menuOpen()) { <div class="scrim" (click)="menuOpen.set(false)"></div> }
+
+  <!-- ÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉ SIDEBAR (one per actor, fed by the route data) ÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon" [style.background]="data().accent"><ui-icon name="pin"></ui-icon></div>
+      <div class="brand-text">
+        <span class="brand-name">Urban<em>Pulse</em></span>
+        <span class="brand-sub">Smart City ┬À Incident MS</span>
+      </div>
+    </div>
+
+    <div class="role-tag-strip" [style.background]="data().accent">
+      {{ data().roleLabel }} ┬À {{ data().roleTag }}
+    </div>
+
+    <nav class="side-nav">
+      <span class="nav-section-title">Navigation</span>
+      @for (item of data().nav; track item.path) {
+        <a [routerLink]="[data().basePath, item.path]" routerLinkActive="active" class="nav-link" (click)="menuOpen.set(false)">
+          <span class="nav-icon"><ui-icon [name]="item.icon"></ui-icon></span>
+          <span class="nav-text">{{ item.label }}</span>
+          <span class="nav-arrow">ÔÇ║</span>
+        </a>
+      }
+    </nav>
+
+    <div class="side-foot">
+      @if (session(); as s) {
+        <div class="user-card">
+          <div class="user-avatar" [style.background]="data().accent">{{ initials(s.name) }}</div>
+          <div class="user-info">
+            <span class="user-name">{{ s.name }}</span>
+            <span class="user-email">{{ s.email }}</span>
+            <span class="user-role">{{ s.keycloakRole }}</span>
+          </div>
+        </div>
+        <button type="button" class="logout-btn" (click)="logout()">
+          <ui-icon name="arrow"></ui-icon> Sign out
+        </button>
+        @if (push.isIOS && !push.isStandalone) {
+          <p class="ios-hint">iPhone: open in Safari ÔåÆ Share ÔåÆ ÔÇ£Add to Home ScreenÔÇØ, then enable notifications (iOS 16.4+, HTTPS link required).</p>
+        }
+      }
+    </div>
+  </aside>
+
+  <!-- ÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉ MAIN ÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉ -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="burger" (click)="toggleMenu()" aria-label="Toggle menu">Ôÿ░</button>
+        <div class="breadcrumb">
+          <span class="bc-root">Urban Incident</span>
+          <span class="bc-sep">ÔÇ║</span>
+          <span class="bc-role">{{ data().roleLabel }}</span>
+          @if (currentLabel() && currentLabel() !== data().roleLabel) {
+            <span class="bc-sep">ÔÇ║</span>
+            <span class="bc-page">{{ currentLabel() }}</span>
+          }
+        </div>
+        <h1 class="topbar-title">{{ currentLabel() || data().roleLabel }}</h1>
+      </div>
+
+      <div class="topbar-right">
+        @if (push.supported && push.permission() === 'default') {
+          <button type="button" class="push-btn" (click)="enablePush()"
+                  [title]="push.isIOS && !push.isStandalone ? 'On iPhone: Share ÔåÆ Add to Home Screen first, then allow notifications (iOS 16.4+)' : 'Allow notifications on this device'">
+            <ui-icon name="bell"></ui-icon> Enable notifications
+          </button>
+        }
+        @if (pushMsg()) { <span class="push-msg">{{ pushMsg() }}</span> }
+        <div class="notif-wrap">
+          <button type="button" class="notif-btn" (click)="toggleNotifications()" aria-label="Notifications">
+            <ui-icon name="bell"></ui-icon>
+            @if (unreadCount) { <span class="notif-badge">{{ unreadCount > 9 ? '9+' : unreadCount }}</span> }
+          </button>
+          @if (notifOpen()) {
+            <div class="notif-dropdown">
+              <div class="notif-header">
+                <span>Notifications</span>
+                @if (unreadCount) { <span class="notif-unread-count">{{ unreadCount }} unread</span> }
+              </div>
+              @for (n of notifications(); track n.id) {
+                <button type="button" class="notif-row" [class.read]="n.isRead" (click)="openNotification(n)">
+                  <span class="notif-dot" [class.read]="n.isRead"></span>
+                  <span class="notif-content">
+                    <span class="notif-msg">{{ n.message }}</span>
+                    <span class="notif-time">{{ n.createdAt | date:'dd MMM, HH:mm' }}</span>
+                  </span>
+                </button>
+              } @empty {
+                <div class="notif-empty">No notifications yet.</div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main class="page-body">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

@@ -1,6 +1,17 @@
-.badge { padding: 2px 10px; border-radius: 12px; font-size: .78rem; font-weight: 600; }
-.badge-green  { background: #d1fae5; color: #065f46; }
-.badge-yellow { background: #fef9c3; color: #854d0e; }
-.badge-orange { background: #ffedd5; color: #9a3412; }
-.badge-red    { background: #fee2e2; color: #991b1b; }
-.badge-grey   { background: #f3f4f6; color: #374151; }
+/* traffic-specific */
+
+.u-chip.LOW      { background:#10b981; }
+.u-chip.MODERATE { background:#c48a00; }
+.u-chip.HIGH     { background:#f26500; }
+.u-chip.SEVERE   { background:#e02950; }
+
+.u-seg { display:flex; gap:.5rem; flex-wrap:wrap; }
+.u-seg button {
+  flex:1; min-width:70px; border:2px solid #d0e4f2; background:#f7fafd; border-radius:11px;
+  padding:.6rem .3rem; font-weight:800; font-size:.8rem; cursor:pointer; color:#6b92aa; transition:.2s; font-family:inherit;
+}
+.u-seg button:hover, .u-seg button.active-seg { transform:translateY(-2px); }
+.u-seg button.on-LOW.active-seg      { background:#e0f2ff; border-color:#10b981; color:#065f46; }
+.u-seg button.on-MODERATE.active-seg { background:#fff4d6; border-color:#c48a00; color:#8a5c00; }
+.u-seg button.on-HIGH.active-seg     { background:#ffe6d8; border-color:#f26500; color:#a03b10; }
+.u-seg button.on-SEVERE.active-seg   { background:#ffd8df; border-color:#e02950; color:#9e1a30; }
