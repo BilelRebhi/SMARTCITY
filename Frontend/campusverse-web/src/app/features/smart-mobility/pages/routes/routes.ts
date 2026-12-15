@@ -7,7 +7,7 @@ import { MobilityRoute, MobilityRouteRequest, RoadSegment, AccessiblePlace } fro
   selector: 'app-routes',
   imports: [FormsModule],
   templateUrl: './routes.html',
-  styleUrl: './routes.css'
+  styleUrls: ['./routes.css', '../../shared/mobility-shared.css']
 })
 export class MobilityRoutes implements OnInit {
   private readonly svc = inject(MobilityService);

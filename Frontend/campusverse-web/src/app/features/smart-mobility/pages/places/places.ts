@@ -7,7 +7,7 @@ import { AccessiblePlace, AccessiblePlaceRequest, AccessibilityFeedback, Accessi
   selector: 'app-places',
   imports: [FormsModule],
   templateUrl: './places.html',
-  styleUrl: './places.css'
+  styleUrls: ['./places.css', '../../shared/mobility-shared.css']
 })
 export class Places implements OnInit {
   private readonly svc = inject(MobilityService);

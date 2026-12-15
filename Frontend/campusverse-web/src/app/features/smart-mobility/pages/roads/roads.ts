@@ -7,7 +7,7 @@ import { RoadSegment, RoadSegmentRequest, RoadStatus, ROAD_STATUSES } from '../.
   selector: 'app-roads',
   imports: [FormsModule],
   templateUrl: './roads.html',
-  styleUrl: './roads.css'
+  styleUrls: ['./roads.css', '../../shared/mobility-shared.css']
 })
 export class Roads implements OnInit {
   private readonly svc = inject(MobilityService);

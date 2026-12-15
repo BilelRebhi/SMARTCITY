@@ -15,7 +15,7 @@ const NAV: NavItem[] = [
   selector: 'app-smart-mobility-layout',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './mobility-shell.html',
-  styleUrl: './mobility-shell.css'
+  styleUrls: ['./mobility-shell.css']
 })
 export class SmartMobilityLayout implements OnInit {
   private readonly router = inject(Router);

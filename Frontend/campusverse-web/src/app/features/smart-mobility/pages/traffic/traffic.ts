@@ -8,7 +8,7 @@ import { TrafficCondition, TrafficConditionRequest, RoadSegment } from '../../mo
   selector: 'app-traffic',
   imports: [FormsModule, DatePipe],
   templateUrl: './traffic.html',
-  styleUrl: './traffic.css'
+  styleUrls: ['./traffic.css', '../../shared/mobility-shared.css']
 })
 export class Traffic implements OnInit {
   private readonly svc = inject(MobilityService);
