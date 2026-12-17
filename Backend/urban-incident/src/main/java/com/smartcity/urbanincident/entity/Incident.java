@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
+@EntityListeners(com.smartcity.urbanincident.producer.MobilityEvents.class)
 @Table(name = "incidents")
 @Data
 @EqualsAndHashCode(exclude = {"workOrders", "resolutionConfirmation"})

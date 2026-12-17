@@ -3,12 +3,18 @@
     <div>
       <div class="u-eyebrow">Citizen &#8250; Traffic</div>
       <h1>Live Traffic Conditions</h1>
-      <p>Real-time congestion levels across the city. Updated automatically by field technicians.</p>
+      <p>Real-time congestion levels across the city. Refreshed every 30 seconds.</p>
     </div>
   </div>
 
   @if (error()) { <div class="alert error">{{ error() }}</div> }
 
+  <section class="u-card">
+    <h3>Road status</h3>
+    @for (road of roads(); track road.id) {
+      <p>{{ road.name }} · <strong>{{ road.status }}</strong></p>
+    } @empty { @if (!loading()) { <p>No road data available.</p> } }
+  </section>
   <div class="u-stats-grid">
     <div class="u-stat" style="--accent:#0ea5e9">
       <span class="s-icon">&#128680;</span>
@@ -35,7 +41,7 @@
   @if (loading()) {
     <div class="u-empty"><span class="big">&#9203;</span>Loading traffic data...</div>
   } @else if (conditions().length === 0) {
-    <div class="u-empty"><span class="big">&#128994;</span>No traffic issues reported. Roads are clear!</div>
+    <div class="u-empty"><span class="big">&#128994;</span>No congestion readings available. Check road status above.</div>
   } @else {
     <div class="u-list">
       @for (c of conditions(); track c.id) {

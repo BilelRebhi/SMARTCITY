@@ -103,6 +103,8 @@ public class MobilityRouteService {
                 .distanceKm(route.getDistanceKm())
                 .roadSegments(route.getRoadSegments().stream().map(this::toSegmentResponse).toList())
                 .destinationPlaceId(route.getDestinationPlace() != null ? route.getDestinationPlace().getId() : null)
+                .destinationAccessibilityType(route.getDestinationPlace() == null ? null :
+                        route.getDestinationPlace().getAccessibilityType())
                 .destinationPlaceName(route.getDestinationPlace() != null ? route.getDestinationPlace().getName() : null)
                 .build();
     }

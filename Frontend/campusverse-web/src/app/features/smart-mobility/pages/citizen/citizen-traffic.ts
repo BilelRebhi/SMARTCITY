@@ -1,3 +1,7 @@
+import { latest } from './traffic-data';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EMPTY, catchError, exhaustMap, forkJoin, timer } from 'rxjs';
+import { RoadSegment } from '../../models/mobility.model';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { MobilityService } from '../../services/mobility.service';
@@ -16,9 +20,16 @@ export class CitizenTraffic implements OnInit {
   readonly loading    = signal(true);
   readonly error      = signal<string | null>(null);
 
+  roads = signal<RoadSegment[]>([]);
+  private untilDestroyed = takeUntilDestroyed<{traffic: TrafficCondition[], roads: RoadSegment[]}>();
   ngOnInit(): void {
-    this.svc.getTraffic().subscribe({
-      next: d => { this.conditions.set(d); this.loading.set(false); },
+    timer(0,30000).pipe(exhaustMap(() => forkJoin({
+      traffic:this.svc.getTraffic(), roads:this.svc.getRoads()
+    }).pipe(catchError(e => {
+      this.loading.set(false); this.error.set(MobilityService.errorMessage(e));
+      return EMPTY;
+    }))), this.untilDestroyed).subscribe({
+      next: d => { this.error.set(null); this.roads.set(d.roads); this.conditions.set(latest(d.traffic)); this.loading.set(false); },
       error: err => { this.error.set(MobilityService.errorMessage(err)); this.loading.set(false); }
     });
   }

@@ -60,6 +60,7 @@ export interface MobilityRoute {
   distanceKm: number;
   roadSegments: RoadSegment[];
   destinationPlaceId: number | null;
+  destinationAccessibilityType?: string | null;
   destinationPlaceName: string | null;
 }
 

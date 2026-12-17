@@ -14,6 +14,7 @@ public class MobilityRouteResponse {
     private String destination;
     private Double distanceKm;
     private List<RoadSegmentResponse> roadSegments;
+    private String destinationAccessibilityType;
     private Long destinationPlaceId;
     private String destinationPlaceName;
 }

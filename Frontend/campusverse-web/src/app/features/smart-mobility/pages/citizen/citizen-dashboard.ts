@@ -1,4 +1,7 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { latest, disruptions } from './traffic-data';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { timer, forkJoin, exhaustMap, catchError, EMPTY } from 'rxjs';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SlicePipe } from '@angular/common';
 import { MobilityService } from '../../services/mobility.service';
@@ -10,7 +13,7 @@ import { TrafficCondition, AccessiblePlace } from '../../models/mobility.model';
   templateUrl: './citizen-dashboard.html',
   styleUrls: ['./citizen-dashboard.css', '../../shared/mobility-shared.css']
 })
-export class CitizenDashboard implements OnInit {
+export class CitizenDashboard {
   private readonly svc = inject(MobilityService);
 
   readonly traffic = signal<TrafficCondition[]>([]);
@@ -18,16 +21,25 @@ export class CitizenDashboard implements OnInit {
   readonly loading = signal(true);
   readonly error   = signal<string | null>(null);
 
-  ngOnInit(): void {
-    this.svc.getTraffic().subscribe({
-      next: d => { this.traffic.set(d); this.loading.set(false); },
-      error: err => { this.error.set(MobilityService.errorMessage(err)); this.loading.set(false); }
-    });
-    this.svc.getPlaces().subscribe({ next: d => this.places.set(d) });
-  }
+  readonly alertCount = signal(0);
 
-  severeCount(): number {
-    return this.traffic().filter(t => t.congestionLevel === 'SEVERE' || t.congestionLevel === 'HIGH').length;
+  constructor() {
+    timer(0, 30000).pipe(
+      exhaustMap(() => forkJoin({
+        traffic: this.svc.getTraffic(), roads: this.svc.getRoads(), places: this.svc.getPlaces()
+      }).pipe(catchError(err => {
+        this.error.set(MobilityService.errorMessage(err));
+        this.loading.set(false);
+        return EMPTY;
+      }))),
+      takeUntilDestroyed()
+    ).subscribe(({traffic, roads, places}) => {
+      this.error.set(null);
+      this.traffic.set(latest(traffic));
+      this.alertCount.set(disruptions(roads, traffic).length);
+      this.places.set(places);
+      this.loading.set(false);
+    });
   }
 
   levelColor(l: string): string {

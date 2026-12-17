@@ -1,3 +1,4 @@
+import { CitizenJourney } from './pages/citizen/journey';
 import { Routes } from '@angular/router';
 import { SmartMobilityLayout } from './smart-mobility-layout';
 import { MobilityLogin }       from './pages/login/mobility-login';
@@ -33,10 +34,12 @@ export const SMART_MOBILITY_ROUTES: Routes = [
       accent: 'linear-gradient(135deg,#0ea5e9,#38d9e0)',
       nav: [
         { path: 'dashboard', label: 'Dashboard',         icon: '🏠' },
-        { path: 'report',    label: 'Report Issue',      icon: '📢' },
-        { path: 'traffic',   label: 'Live Traffic',      icon: '🚦' },
-        { path: 'places',    label: 'Accessible Places', icon: '♿' },
         { path: 'routes',    label: 'Plan Route',        icon: '🗺️' },
+        { path: 'inclusive', label: 'Inclusive Mode', icon: '♿' },
+        { path: 'traffic',   label: 'Traffic Info',      icon: '🚦' },
+        { path: 'places',    label: 'Accessible Places', icon: '♿' },
+        { path: 'feedbacks', label: 'My Feedbacks', icon: '⭐' },
+        { path: 'notifications', label: 'Notifications', icon: '🔔' },
       ]
     },
     children: [
@@ -45,7 +48,10 @@ export const SMART_MOBILITY_ROUTES: Routes = [
       { path: 'report',    component: CitizenReport,    title: 'Report | Citizen' },
       { path: 'traffic',   component: CitizenTraffic,   title: 'Traffic | Citizen' },
       { path: 'places',    component: CitizenPlaces,    title: 'Places | Citizen' },
-      { path: 'routes',    component: MobilityRoutes,   title: 'Routes | Citizen' },
+      { path: 'routes',    component: CitizenJourney, title: 'Plan Route | Citizen' },
+      { path: 'inclusive', component: CitizenJourney, title: 'Inclusive Mode | Citizen' },
+      { path: 'feedbacks', component: CitizenJourney, title: 'My Feedbacks | Citizen' },
+      { path: 'notifications', component: CitizenJourney, title: 'Notifications | Citizen' },
     ]
   },
 

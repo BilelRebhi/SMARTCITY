@@ -10,7 +10,9 @@
   @if (error()) { <div class="alert error">{{ error() }}</div> }
   @if (success()) { <div class="alert success">{{ success() }}</div> }
 
-  <!-- Type filter -->
+  <label>Search accessible places
+    <input class="u-input" type="search" [(ngModel)]="query" placeholder="Place name">
+  </label>
   <div class="filter-bar">
     <span class="filter-label">Type:</span>
     <button class="filter-chip" [class.active]="filterType === ''" (click)="filterType=''">All</button>
@@ -29,7 +31,7 @@
       } @else {
         <div class="u-list">
           @for (place of filtered(); track place.id) {
-            <div class="u-item clickable" [class.selected]="selectedPlaceId === place.id" (click)="selectPlace(place)">
+            <button type="button" style="text-align:left;width:100%" class="u-item clickable" [class.selected]="selectedPlaceId === place.id" (click)="selectPlace(place)">
               <div class="u-item-top">
                 <div>
                   <h4>{{ typeIcon(place.accessibilityType) }} {{ place.name }}</h4>
@@ -37,7 +39,7 @@
                 </div>
                 <span class="u-chip" style="background:#6a3fe0">{{ place.accessibilityType }}</span>
               </div>
-            </div>
+            </button>
           }
         </div>
       }
@@ -58,23 +60,24 @@
 
           @if (showFeedbackForm) {
             <div class="feedback-form">
-              <label>Your experience</label>
-              <textarea [(ngModel)]="feedbackForm.comment" rows="3" placeholder="Was it accessible? Any difficulties?"></textarea>
+              <label for="experience">Your experience (required)</label>
+              <textarea id="experience" [disabled]="saving()" required [(ngModel)]="feedbackForm.comment" rows="3" placeholder="Was it accessible? Any difficulties?"></textarea>
               <label style="margin-top:.6rem">Rating</label>
               <div class="star-row">
                 @for (n of [1,2,3,4,5]; track n) {
-                  <button type="button" class="star-btn" [class.on]="feedbackForm.rating >= n" (click)="feedbackForm.rating = n">&#9733;</button>
+                  <button type="button" class="star-btn" aria-label="{{ n }} out of 5" [attr.aria-pressed]="feedbackForm.rating === n" [disabled]="saving()" [class.on]="feedbackForm.rating >= n" (click)="feedbackForm.rating = n">&#9733;</button>
                 }
                 <span class="star-val">{{ feedbackForm.rating }}/5</span>
               </div>
               <div class="row" style="margin-top:.8rem;gap:.6rem">
-                <button class="u-btn u-btn-primary" (click)="submitFeedback()">Submit</button>
+                <button class="u-btn u-btn-primary" [disabled]="saving() || !feedbackForm.comment.trim()" (click)="submitFeedback()">Submit</button>
                 <button class="u-btn u-btn-ghost" (click)="showFeedbackForm = false">Cancel</button>
               </div>
             </div>
           }
 
-          @if (feedbacks().length === 0) {
+          @if (reading()) { <p role="status">Loading reviews?</p> }
+          @else if (!error() && feedbacks().length === 0) {
             <div class="u-empty" style="margin:0"><span class="big">&#128172;</span>No reviews yet. Be the first!</div>
           } @else {
             <div class="u-list" style="margin-top:.5rem">
