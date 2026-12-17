@@ -1,0 +1,79 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Citizen &#8250; Report</div>
+      <h1>Report a Mobility Issue</h1>
+      <p>Signal a traffic problem, bus delay or road block. The municipality will be notified and other citizens alerted.</p>
+    </div>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+  @if (submitted) {
+    <!-- Success state -->
+    <div class="success-panel">
+      <div class="success-icon">&#10003;</div>
+      <h2>Report Submitted!</h2>
+      <p>{{ success() }}</p>
+      <div class="success-steps">
+        <div class="step done"><span class="step-icon">&#128100;</span><span>You reported</span></div>
+        <div class="step-arrow">&#8594;</div>
+        <div class="step done"><span class="step-icon">&#128202;</span><span>System analyzed</span></div>
+        <div class="step-arrow">&#8594;</div>
+        <div class="step done"><span class="step-icon">&#128276;</span><span>Citizens notified</span></div>
+        <div class="step-arrow">&#8594;</div>
+        <div class="step"><span class="step-icon">&#9989;</span><span>Action taken</span></div>
+      </div>
+      <button class="u-btn u-btn-primary" style="margin-top:1.5rem" (click)="newReport()">&#43; Report another issue</button>
+    </div>
+  } @else {
+    <!-- Report form -->
+    <div class="u-card form-card">
+
+      <!-- Step 1: Issue type -->
+      <div class="form-section">
+        <div class="section-label"><span class="step-num">1</span> What is the issue?</div>
+        <div class="issue-grid">
+          @for (t of ISSUE_TYPES; track t.key) {
+            <button type="button" class="issue-btn" [class.selected]="form.issueType === t.key" (click)="selectType(t.key)">
+              <span class="issue-icon">{{ t.icon }}</span>
+              <span class="issue-label">{{ t.label }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Step 2: Location -->
+      <div class="form-section">
+        <div class="section-label"><span class="step-num">2</span> Where is it?</div>
+        <div class="form-grid">
+          <div>
+            <label>Road Segment (optional)</label>
+            <select [(ngModel)]="form.roadSegmentId">
+              <option [ngValue]="null">Unknown / Not on the list</option>
+              @for (r of roads(); track r.id) { <option [ngValue]="r.id">{{ r.name }}</option> }
+            </select>
+          </div>
+          <div>
+            <label>Location description</label>
+            <input [(ngModel)]="form.location" placeholder="e.g. Near the central station, intersection..." />
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Description -->
+      <div class="form-section">
+        <div class="section-label"><span class="step-num">3</span> Describe the problem</div>
+        <textarea [(ngModel)]="form.description" rows="4"
+          placeholder="Describe what you see: number of vehicles, severity, any danger..."></textarea>
+      </div>
+
+      <div class="row" style="margin-top:1.2rem;gap:.8rem">
+        <button class="u-btn u-btn-primary" [disabled]="loading()" (click)="submit()">
+          @if (loading()) { <span class="u-spin"></span> Submitting... }
+          @else { &#128276; Submit & Notify Citizens }
+        </button>
+      </div>
+    </div>
+  }
+</div>

@@ -1,15 +1,18 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { MobilityAuthService } from './services/mobility-auth.service';
 
 interface NavItem { path: string; label: string; icon: string; }
 
-const NAV: NavItem[] = [
-  { path: 'roads',   label: 'Road Segments',    icon: '🛣️' },
-  { path: 'traffic', label: 'Traffic',           icon: '🚦' },
-  { path: 'places',  label: 'Accessible Places', icon: '♿' },
-  { path: 'routes',  label: 'Routes',            icon: '🗺️' },
-];
+interface RoleData {
+  roleKey: string;
+  roleLabel: string;
+  roleTag: string;
+  basePath: string;
+  accent: string;
+  nav: NavItem[];
+}
 
 @Component({
   selector: 'app-smart-mobility-layout',
@@ -19,19 +22,15 @@ const NAV: NavItem[] = [
 })
 export class SmartMobilityLayout implements OnInit {
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  readonly auth = inject(MobilityAuthService);
 
-  readonly nav = NAV;
+  readonly data = signal<RoleData>({ roleKey: '', roleLabel: '', roleTag: '', basePath: '', accent: '', nav: [] });
   readonly menuOpen = signal(false);
   readonly currentLabel = signal('Smart Mobility');
 
-  /** Simulated session — replace with AuthService when Keycloak is wired */
-  readonly user = signal({
-    name: 'Mobility User',
-    email: 'mobility@smartcity.tn',
-    role: 'MS3 · Smart Mobility'
-  });
-
   ngOnInit(): void {
+    this.route.data.subscribe(d => this.data.set(d as unknown as RoleData));
     this.updateTitle();
     this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => {
       this.updateTitle();
@@ -39,13 +38,14 @@ export class SmartMobilityLayout implements OnInit {
     });
   }
 
-  initials(name: string): string {
-    return (name || '?').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  logout(): void {
+    this.auth.logout();
+    this.router.navigateByUrl('/mobility/login');
   }
 
   private updateTitle(): void {
     const url = this.router.url;
-    const item = NAV.find(n => url.includes('/' + n.path));
-    this.currentLabel.set(item ? item.label : 'Smart Mobility');
+    const item = this.data().nav.find(n => url.includes('/' + n.path));
+    this.currentLabel.set(item ? item.label : this.data().roleLabel);
   }
 }

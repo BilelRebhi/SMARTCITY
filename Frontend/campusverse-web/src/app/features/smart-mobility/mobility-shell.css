@@ -94,6 +94,14 @@
   text-transform: uppercase;
 }
 
+.logout-btn {
+  margin-top: .65rem; width: 100%; display: flex; align-items: center; justify-content: center; gap: .5rem;
+  background: transparent; border: 1.5px solid rgba(255,255,255,.22); color: #bfe3f7;
+  font-weight: 900; font-size: .88rem; padding: .62rem; border-radius: 12px;
+  cursor: pointer; transition: .22s; font-family: inherit;
+}
+.logout-btn:hover { background: rgba(255,93,115,.18); border-color: rgba(255,93,115,.55); color: #fff; }
+
 /* ── Main ────────────────────────────────────────────────────── */
 .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; }
 

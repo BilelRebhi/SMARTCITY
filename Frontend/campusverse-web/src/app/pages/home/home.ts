@@ -18,7 +18,7 @@ import { RouterLink } from '@angular/router';
         <h2>Municipal Services</h2>
         <p class="muted">Browse service catalogue, submit online applications, and track processing status.</p>
       </a>
-      <a class="card tile" routerLink="/mobility">
+      <a class="card tile" routerLink="/mobility/login">
         <h2>Smart Mobility</h2>
         <p class="muted">Real-time traffic, accessible places, inclusive navigation and route planning.</p>
       </a>

@@ -1,0 +1,31 @@
+.login-shell {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #06263f 0%, #0a3a63 60%, #0a5a74 100%);
+  padding: 2rem 1rem;
+}
+.login-card {
+  background: #fff; border-radius: 24px; padding: 2.5rem 2rem;
+  width: 100%; max-width: 480px;
+  box-shadow: 0 32px 64px -24px rgba(7,38,63,.65);
+}
+.login-logo { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+.login-logo h1 { margin: 0; font-size: 1.8rem; font-weight: 900; color: #0a2540; }
+.login-logo h1 span { color: #0ea5e9; }
+.login-logo p { margin: .2rem 0 0; font-size: .82rem; font-weight: 700; color: #6b92aa; }
+.login-card h2 { font-size: 1.1rem; font-weight: 800; color: #0a2540; margin: 0 0 .4rem; }
+.login-sub { font-size: .88rem; color: #6b92aa; margin: 0 0 1.5rem; }
+
+.role-grid { display: flex; flex-direction: column; gap: .75rem; }
+.role-card {
+  display: flex; align-items: center; gap: 1rem;
+  padding: .9rem 1rem; border-radius: 16px;
+  border: 1.5px solid #e2eef8; background: #f7fafd;
+  cursor: pointer; text-align: left; transition: .22s; font-family: inherit;
+  width: 100%;
+}
+.role-card:hover { border-color: #38d9e0; background: #fff; transform: translateX(4px); box-shadow: 0 8px 24px -8px rgba(10,37,64,.2); }
+.role-avatar { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 1.4rem; flex-shrink: 0; }
+.role-info { flex: 1; display: flex; flex-direction: column; }
+.role-name { font-size: .95rem; font-weight: 800; color: #0a2540; }
+.role-email { font-size: .76rem; font-weight: 600; color: #6b92aa; margin-top: .1rem; }
+.role-arrow { font-size: 1.3rem; color: #38d9e0; font-weight: 900; }

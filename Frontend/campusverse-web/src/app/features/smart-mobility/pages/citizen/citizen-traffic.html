@@ -1,0 +1,58 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Citizen &#8250; Traffic</div>
+      <h1>Live Traffic Conditions</h1>
+      <p>Real-time congestion levels across the city. Updated automatically by field technicians.</p>
+    </div>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+  <div class="u-stats-grid">
+    <div class="u-stat" style="--accent:#0ea5e9">
+      <span class="s-icon">&#128680;</span>
+      <div class="s-num">{{ conditions().length }}</div>
+      <div class="s-lbl">Active Reports</div>
+    </div>
+    <div class="u-stat" style="--accent:#10b981">
+      <span class="s-icon">&#128994;</span>
+      <div class="s-num">{{ count('LOW') }}</div>
+      <div class="s-lbl">Low</div>
+    </div>
+    <div class="u-stat" style="--accent:#c48a00">
+      <span class="s-icon">&#128993;</span>
+      <div class="s-num">{{ count('MODERATE') }}</div>
+      <div class="s-lbl">Moderate</div>
+    </div>
+    <div class="u-stat" style="--accent:#e02950">
+      <span class="s-icon">&#128308;</span>
+      <div class="s-num">{{ count('SEVERE') + count('HIGH') }}</div>
+      <div class="s-lbl">High / Severe</div>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="u-empty"><span class="big">&#9203;</span>Loading traffic data...</div>
+  } @else if (conditions().length === 0) {
+    <div class="u-empty"><span class="big">&#128994;</span>No traffic issues reported. Roads are clear!</div>
+  } @else {
+    <div class="u-list">
+      @for (c of conditions(); track c.id) {
+        <div class="u-item traffic-item">
+          <div class="level-bar" [style.background]="levelColor(c.congestionLevel)"></div>
+          <div class="traffic-content">
+            <div class="u-item-top">
+              <div>
+                <h4>{{ c.roadSegmentName }}</h4>
+                <div class="meta">Last updated: {{ c.updatedAt | date:'dd MMM, HH:mm' }}</div>
+                <div class="advice">{{ levelAdvice(c.congestionLevel) }}</div>
+              </div>
+              <span class="u-chip" [style.background]="levelColor(c.congestionLevel)">{{ c.congestionLevel }}</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

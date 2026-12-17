@@ -1,4 +1,4 @@
-<div class="shell" [class.menu-open]="menuOpen()">
+<div class="shell" [attr.data-role]="data().roleKey" [class.menu-open]="menuOpen()">
   @if (menuOpen()) { <div class="scrim" (click)="menuOpen.set(false)"></div> }
 
   <!-- SIDEBAR -->
@@ -30,12 +30,14 @@
       </div>
     </div>
 
-    <div class="role-tag-strip">Inclusive Navigation &middot; MS3</div>
+    <div class="role-tag-strip" [style.background]="data().accent">
+      {{ data().roleLabel }} &middot; {{ data().roleTag }}
+    </div>
 
     <nav class="side-nav">
       <span class="nav-section-title">Navigation</span>
-      @for (item of nav; track item.path) {
-        <a [routerLink]="['/mobility', item.path]" routerLinkActive="active" class="nav-link">
+      @for (item of data().nav; track item.path) {
+        <a [routerLink]="[data().basePath, item.path]" routerLinkActive="active" class="nav-link">
           <span class="nav-icon">{{ item.icon }}</span>
           <span class="nav-text">{{ item.label }}</span>
           <span class="nav-arrow">&#8250;</span>
@@ -44,19 +46,20 @@
     </nav>
 
     <div class="side-foot">
-
-      <!-- User card -->
-      @if (user(); as u) {
+      @if (auth.session(); as s) {
         <div class="user-card">
-          <div class="user-avatar" [style.background]="'linear-gradient(135deg,#0ea5e9,#38d9e0)'">
-            {{ initials(u.name) }}
+          <div class="user-avatar" [style.background]="data().accent">
+            {{ auth.initials(s.name) }}
           </div>
           <div class="user-info">
-            <span class="user-name">{{ u.name }}</span>
-            <span class="user-email">{{ u.email }}</span>
-            <span class="user-role">{{ u.role }}</span>
+            <span class="user-name">{{ s.name }}</span>
+            <span class="user-email">{{ s.email }}</span>
+            <span class="user-role">{{ s.roleLabel }}</span>
           </div>
         </div>
+        <button type="button" class="logout-btn" (click)="logout()">
+          &#8594; Sign out
+        </button>
       }
     </div>
   </aside>
@@ -69,7 +72,11 @@
         <div class="breadcrumb">
           <span class="bc-root">Smart Mobility</span>
           <span class="bc-sep">&#8250;</span>
-          <span class="bc-page">{{ currentLabel() }}</span>
+          <span class="bc-role">{{ data().roleLabel }}</span>
+          @if (currentLabel() && currentLabel() !== data().roleLabel) {
+            <span class="bc-sep">&#8250;</span>
+            <span class="bc-page">{{ currentLabel() }}</span>
+          }
         </div>
         <h1 class="topbar-title">{{ currentLabel() }}</h1>
       </div>

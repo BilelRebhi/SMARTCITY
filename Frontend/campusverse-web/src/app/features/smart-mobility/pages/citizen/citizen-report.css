@@ -1,0 +1,26 @@
+.form-section { margin-bottom: 1.4rem; }
+.section-label { display:flex; align-items:center; gap:.6rem; font-size:.88rem; font-weight:800; color:#0a2540; margin-bottom:.8rem; }
+.step-num { width:24px; height:24px; border-radius:50%; background:linear-gradient(135deg,#0ea5e9,#38d9e0); color:#fff; display:grid; place-items:center; font-size:.75rem; font-weight:900; flex-shrink:0; }
+
+.issue-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:.6rem; }
+.issue-btn { display:flex; flex-direction:column; align-items:center; gap:.4rem; padding:.85rem .6rem; border-radius:14px; border:1.5px solid #d0e4f2; background:#f7fafd; cursor:pointer; transition:.2s; font-family:inherit; }
+.issue-btn:hover { border-color:#38d9e0; background:#fff; transform:translateY(-2px); }
+.issue-btn.selected { border-color:#0ea5e9; background:linear-gradient(135deg,rgba(14,165,233,.08),rgba(56,217,224,.08)); box-shadow:0 0 0 3px rgba(56,217,224,.2); }
+.issue-icon { font-size:1.6rem; }
+.issue-label { font-size:.78rem; font-weight:800; color:#0a2540; text-align:center; }
+
+/* Success panel */
+.success-panel { text-align:center; padding:2.5rem 1.5rem; background:#fff; border-radius:20px; border:1px solid rgba(0,0,0,.06); box-shadow:0 4px 18px -8px rgba(10,37,64,.12); }
+.success-icon { width:72px; height:72px; border-radius:50%; background:linear-gradient(135deg,#10b981,#2ecc8f); color:#fff; font-size:2rem; display:grid; place-items:center; margin:0 auto 1rem; box-shadow:0 12px 28px -10px rgba(16,185,129,.5); }
+.success-panel h2 { font-size:1.5rem; font-weight:900; color:#0a2540; margin:0 0 .5rem; }
+.success-panel p { color:#5a7f99; margin:0 0 1.5rem; }
+
+.success-steps { display:flex; align-items:center; justify-content:center; gap:.5rem; flex-wrap:wrap; }
+.step { display:flex; flex-direction:column; align-items:center; gap:.3rem; }
+.step .step-icon { width:44px; height:44px; border-radius:12px; background:#e8faf3; display:grid; place-items:center; font-size:1.1rem; border:1.5px solid #a8eecc; }
+.step span:last-child { font-size:.7rem; font-weight:800; color:#6b92aa; }
+.step.done .step-icon { background:linear-gradient(135deg,#10b981,#2ecc8f); border-color:transparent; }
+.step-arrow { font-size:1.2rem; color:#38d9e0; font-weight:900; }
+
+.u-spin { width:14px; height:14px; border:2px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:spin .6s linear infinite; display:inline-block; }
+@keyframes spin { to { transform:rotate(360deg); } }

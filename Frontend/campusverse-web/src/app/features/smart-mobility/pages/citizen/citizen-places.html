@@ -1,0 +1,99 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Citizen &#8250; Places</div>
+      <h1>Accessible Places</h1>
+      <p>Find accessible locations and share your experience to help other citizens.</p>
+    </div>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+  @if (success()) { <div class="alert success">{{ success() }}</div> }
+
+  <!-- Type filter -->
+  <div class="filter-bar">
+    <span class="filter-label">Type:</span>
+    <button class="filter-chip" [class.active]="filterType === ''" (click)="filterType=''">All</button>
+    @for (t of TYPES; track t) {
+      <button class="filter-chip" [class.active]="filterType === t" (click)="filterType=t">{{ typeIcon(t) }} {{ t }}</button>
+    }
+  </div>
+
+  <div class="u-two">
+    <!-- Places list -->
+    <div>
+      @if (loading()) {
+        <div class="u-empty"><span class="big">&#9203;</span>Loading...</div>
+      } @else if (filtered().length === 0) {
+        <div class="u-empty"><span class="big">&#9855;</span>No accessible places found.</div>
+      } @else {
+        <div class="u-list">
+          @for (place of filtered(); track place.id) {
+            <div class="u-item clickable" [class.selected]="selectedPlaceId === place.id" (click)="selectPlace(place)">
+              <div class="u-item-top">
+                <div>
+                  <h4>{{ typeIcon(place.accessibilityType) }} {{ place.name }}</h4>
+                  <div class="meta">{{ place.accessibilityType }} &middot; Tap to see reviews</div>
+                </div>
+                <span class="u-chip" style="background:#6a3fe0">{{ place.accessibilityType }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Feedbacks panel -->
+    <div>
+      @if (selectedPlaceId !== null) {
+        <div class="u-card">
+          <h3>&#11088; {{ selectedPlaceName }}
+            @if (feedbacks().length > 0) {
+              <span class="avg-badge">{{ avgRating() }} / 5</span>
+            }
+            <button class="u-btn u-btn-primary" style="margin-left:auto;padding:.4rem .8rem;font-size:.82rem" (click)="showFeedbackForm = !showFeedbackForm">
+              &#43; Review
+            </button>
+          </h3>
+
+          @if (showFeedbackForm) {
+            <div class="feedback-form">
+              <label>Your experience</label>
+              <textarea [(ngModel)]="feedbackForm.comment" rows="3" placeholder="Was it accessible? Any difficulties?"></textarea>
+              <label style="margin-top:.6rem">Rating</label>
+              <div class="star-row">
+                @for (n of [1,2,3,4,5]; track n) {
+                  <button type="button" class="star-btn" [class.on]="feedbackForm.rating >= n" (click)="feedbackForm.rating = n">&#9733;</button>
+                }
+                <span class="star-val">{{ feedbackForm.rating }}/5</span>
+              </div>
+              <div class="row" style="margin-top:.8rem;gap:.6rem">
+                <button class="u-btn u-btn-primary" (click)="submitFeedback()">Submit</button>
+                <button class="u-btn u-btn-ghost" (click)="showFeedbackForm = false">Cancel</button>
+              </div>
+            </div>
+          }
+
+          @if (feedbacks().length === 0) {
+            <div class="u-empty" style="margin:0"><span class="big">&#128172;</span>No reviews yet. Be the first!</div>
+          } @else {
+            <div class="u-list" style="margin-top:.5rem">
+              @for (fb of feedbacks(); track fb.id) {
+                <div class="u-item">
+                  <div class="stars-row">{{ stars(fb.rating) }}</div>
+                  <div class="desc">{{ fb.comment }}</div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="u-card">
+          <div class="u-empty" style="margin:0">
+            <span class="big">&#128072;</span>Select a place to see reviews and leave your feedback.
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>
