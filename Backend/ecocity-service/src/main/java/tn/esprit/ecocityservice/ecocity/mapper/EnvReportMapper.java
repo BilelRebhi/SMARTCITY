@@ -17,9 +17,10 @@ public interface EnvReportMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "zone", source = "zone")
+    @Mapping(target = "indicator", source = "request.indicator")
     @Mapping(target = "periodStart", source = "request.periodStart")
     @Mapping(target = "periodEnd", source = "request.periodEnd")
-    @Mapping(target = "avgValue", source = "request.avgValue")
-    @Mapping(target = "maxValue", source = "request.maxValue")
+    @Mapping(target = "avgValue", ignore = true)
+    @Mapping(target = "maxValue", ignore = true)
     void updateEntity(EnvReportRequest request, Zone zone, @MappingTarget EnvReport report);
 }

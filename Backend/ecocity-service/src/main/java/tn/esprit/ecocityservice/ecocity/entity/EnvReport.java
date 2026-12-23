@@ -1,5 +1,6 @@
 package tn.esprit.ecocityservice.ecocity.entity;
 
+import tn.esprit.ecocityservice.ecocity.enums.Indicator;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -22,6 +23,10 @@ public class EnvReport {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "zone_id", nullable = false)
     private Zone zone;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private Indicator indicator;
 
     @Column(nullable = false)
     private LocalDate periodStart;

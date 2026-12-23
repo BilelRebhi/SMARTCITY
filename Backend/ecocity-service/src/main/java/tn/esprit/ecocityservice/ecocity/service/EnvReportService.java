@@ -2,13 +2,14 @@ package tn.esprit.ecocityservice.ecocity.service;
 
 import tn.esprit.ecocityservice.ecocity.dto.EnvReportRequest;
 import tn.esprit.ecocityservice.ecocity.dto.EnvReportResponse;
+import tn.esprit.ecocityservice.ecocity.enums.Indicator;
 
 import java.time.LocalDate;
 import java.util.List;
 
 public interface EnvReportService {
 
-    List<EnvReportResponse> findAll(Long zoneId, LocalDate from, LocalDate to);
+    List<EnvReportResponse> findAll(Long zoneId, Indicator indicator, LocalDate from, LocalDate to);
 
     EnvReportResponse findById(Long id);
 

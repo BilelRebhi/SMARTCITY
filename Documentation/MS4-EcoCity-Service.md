@@ -12,7 +12,7 @@ EcoCity provides CRUD APIs for zones, monitoring stations, readings, thresholds,
 
 The service accepts manually submitted readings. When an active threshold exists and the reading exceeds it, EcoCity creates an alert automatically and publishes a RabbitMQ event. It keeps at most one open alert per station and indicator. Alert status can move from `OPEN` to `ACKNOWLEDGED` and `RESOLVED` (or directly from `OPEN` to `RESOLVED`).
 
-The current implementation does **not** schedule simulated readings, aggregate reports or compare zones, or enforce Keycloak authentication. Those are possible future extensions and are not claimed as completed features here.
+Environmental reports calculate the average and maximum of valid readings for one zone, one indicator, and an inclusive date period. The current implementation does **not** schedule simulated readings, compare zones, or enforce Keycloak authentication. Those are possible future extensions and are not claimed as completed features here.
 
 ## Actors and data model
 
@@ -22,7 +22,7 @@ The current implementation does **not** schedule simulated readings, aggregate r
 | Environmental operator | Reviews readings and alerts, changes alert status, and manages report records |
 | Citizen application | Can request conditions for a citizen's zone through the MS1 lookup endpoint |
 
-The main data relationships are `Zone` to `MonitoringStation`, `MonitoringStation` to `Measurement` (the API calls it a reading), and `Measurement` plus `Threshold` to `PollutionAlert`. `EnvReport` stores report records submitted through its API; the service does not calculate report aggregates automatically. Supported indicators are `PM2_5`, `PM10`, `NO2`, `CO2`, and `NOISE_DB`.
+The main data relationships are `Zone` to `MonitoringStation`, `MonitoringStation` to `Measurement` (the API calls it a reading), and `Measurement` plus `Threshold` to `PollutionAlert`. `EnvReport` stores calculated average and maximum values for a zone, indicator, and period. Supported indicators are `PM2_5`, `PM10`, `NO2`, `CO2`, and `NOISE_DB`.
 
 ## REST API
 
@@ -36,7 +36,7 @@ Call the Gateway at `http://localhost:8087` when it is running, or the service d
 | Readings | `GET/POST /api/readings`, `GET/PUT/DELETE /api/readings/{id}` | Record and query readings; list can filter by station, indicator, and time |
 | Thresholds | `GET/POST /api/thresholds`, `GET/PUT/DELETE /api/thresholds/{id}` | Configure allowed values |
 | Alerts | `GET/POST /api/pollution-alerts`, `GET/DELETE /api/pollution-alerts/{id}`, `PATCH /api/pollution-alerts/{id}/status` | Create a qualifying alert and manage its status |
-| Reports | `GET/POST /api/environmental-reports`, `GET/PUT/DELETE /api/environmental-reports/{id}` | Store and query report records; list can filter by zone and period |
+| Reports | `GET/POST /api/environmental-reports`, `GET/PUT/DELETE /api/environmental-reports/{id}` | Calculate and query reports by zone, indicator, and period; list can filter by zone, indicator, and period |
 
 The controllers return `201 Created` for successful creates, `200 OK` for reads and updates, and `204 No Content` for successful deletes. Validation errors return `400`; missing records return `404`; business rule conflicts or invalid state changes return `409`; an unavailable MS1 lookup returns `503`. The zone conditions endpoint requires the caller to provide `X-Citizen-Id`. Authentication and role checks are not currently configured in this project.
 

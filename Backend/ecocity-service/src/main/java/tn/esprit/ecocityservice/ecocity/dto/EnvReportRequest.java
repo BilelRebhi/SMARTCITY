@@ -1,26 +1,23 @@
 package tn.esprit.ecocityservice.ecocity.dto;
 
+import tn.esprit.ecocityservice.ecocity.enums.Indicator;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PositiveOrZero;
 
 import java.time.LocalDate;
 
-/** Data sent to create or update an environmental report. */
+/** Selects the zone, indicator, and period used to calculate an environmental report. */
 public record EnvReportRequest(
 
         @NotNull(message = "zoneId is required")
         Long zoneId,
 
+        @NotNull(message = "indicator is required")
+        Indicator indicator,
+
         @NotNull(message = "periodStart is required")
         LocalDate periodStart,
 
         @NotNull(message = "periodEnd is required")
-        LocalDate periodEnd,
-
-        @PositiveOrZero(message = "avgValue cannot be negative")
-        Double avgValue,
-
-        @PositiveOrZero(message = "maxValue cannot be negative")
-        Double maxValue
+        LocalDate periodEnd
 ) {
 }

@@ -2,6 +2,7 @@ package tn.esprit.ecocityservice.ecocity.controller;
 
 import tn.esprit.ecocityservice.ecocity.dto.EnvReportRequest;
 import tn.esprit.ecocityservice.ecocity.dto.EnvReportResponse;
+import tn.esprit.ecocityservice.ecocity.enums.Indicator;
 import tn.esprit.ecocityservice.ecocity.service.EnvReportService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -16,7 +17,7 @@ import java.net.URI;
 import java.time.LocalDate;
 import java.util.List;
 
-@Tag(name = "Environmental reports", description = "Average and maximum values per zone and period")
+@Tag(name = "Environmental reports", description = "Calculated average and maximum values per zone, indicator, and period")
 @RestController
 @RequestMapping("/api/environmental-reports")
 @RequiredArgsConstructor
@@ -24,13 +25,14 @@ public class EnvReportController {
 
     private final EnvReportService reportService;
 
-    @Operation(summary = "GET /api/environmental-reports?zoneId=&from=&to=", description = "Responses: 200, 400")
+    @Operation(summary = "GET /api/environmental-reports?zoneId=&indicator=&from=&to=", description = "Responses: 200, 400")
     @GetMapping
     public List<EnvReportResponse> findAll(
             @RequestParam(required = false) Long zoneId,
+            @RequestParam(required = false) Indicator indicator,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
-        return reportService.findAll(zoneId, from, to);
+        return reportService.findAll(zoneId, indicator, from, to);
     }
 
     @Operation(summary = "GET /api/environmental-reports/{id}", description = "Responses: 200, 404")
@@ -39,7 +41,7 @@ public class EnvReportController {
         return reportService.findById(id);
     }
 
-    @Operation(summary = "POST /api/environmental-reports", description = "Responses: 201, 400, 404 zone")
+    @Operation(summary = "POST /api/environmental-reports", description = "Calculates and stores averages from valid readings; responses: 201, 400, 404 zone")
     @PostMapping
     public ResponseEntity<EnvReportResponse> create(@Valid @RequestBody EnvReportRequest request) {
         EnvReportResponse created = reportService.create(request);
