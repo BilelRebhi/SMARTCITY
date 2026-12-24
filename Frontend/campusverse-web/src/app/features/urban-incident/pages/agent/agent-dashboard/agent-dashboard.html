@@ -1,0 +1,101 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Municipality Agent · Step 2</div>
+      <h1>Review dashboard</h1>
+      <p>Validate citizen reports: assign the right category and priority, so the responsible can organise the intervention, or reject with a reason.</p>
+    </div>
+    <a class="u-btn u-btn-primary" routerLink="/urban-incident/agent/queue">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+      Open review queue
+    </a>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+  @if (stats(); as s) {
+    <div class="u-stats-grid">
+      <div class="u-stat" style="--accent:#f26500">
+        <div class="s-num">{{ waiting().length }}</div>
+        <div class="s-lbl">Awaiting review</div>
+      </div>
+      <div class="u-stat" style="--accent:#0ea5e9">
+        <div class="s-num">{{ s.accepted }}</div>
+        <div class="s-lbl">Accepted</div>
+      </div>
+      <div class="u-stat" style="--accent:#e02950">
+        <div class="s-num">{{ s.rejected }}</div>
+        <div class="s-lbl">Rejected</div>
+      </div>
+      <div class="u-stat" style="--accent:#38d9e0">
+        <div class="s-num">{{ s.totalIncidents }}</div>
+        <div class="s-lbl">Total incidents</div>
+      </div>
+    </div>
+  }
+
+  <div class="u-card sla-panel">
+    <h3>SLA watch — fix-by deadlines</h3>
+    <p class="muted" style="margin:.2rem 0 .8rem">Your priority choice starts the countdown (High = 2 days). Green on track · orange &lt;10h left · red overdue — the responsible is alerted automatically.</p>
+    @for (inc of deadlines(); track inc.id) {
+      <div class="sla-row">
+        <span class="sla-dot" [class]="slaClass(inc)"></span>
+        <span class="sla-main"><b>{{ inc.title }}</b><small>{{ inc.priority }} · fix before {{ inc.deadlineAt | date:'dd MMM, HH:mm' }}</small></span>
+        <span class="sla-chip" [class]="slaClass(inc)">{{ slaLabel(inc) }}</span>
+      </div>
+    } @empty {
+      <p class="muted">No accepted incident with a running deadline.</p>
+    }
+  </div>
+
+  <div class="u-two">
+    <div class="u-card">
+      <h3>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f26500" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Awaiting review
+      </h3>
+      @if (loading()) {
+        <p class="muted">Loading queue…</p>
+      } @else if (waiting().length === 0) {
+        <div class="u-empty">
+          <span class="big">✅</span>
+          Queue is empty — every report has been reviewed.
+        </div>
+      } @else {
+        <div class="u-list">
+          @for (inc of waiting(); track inc.id) {
+            <a class="u-item clickable" [routerLink]="['/urban-incident/agent/review', inc.id]">
+              <div class="u-item-top">
+                <h4>{{ inc.title }}</h4>
+                <span class="u-chip" [class]="inc.status">{{ inc.status.replace('_', ' ') }}</span>
+              </div>
+              <div class="meta">{{ inc.category.replaceAll('_', ' ') }} · by {{ inc.citizenName }} · {{ inc.createdAt | date:'dd MMM yyyy' }}</div>
+              <p class="desc">{{ inc.description }}</p>
+            </a>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="u-card">
+      <h3>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+        Recently reviewed
+      </h3>
+      @for (inc of reviewed(); track inc.id) {
+        <div class="reviewed-row">
+          <div>
+            <b>{{ inc.title }}</b>
+            <small>By {{ inc.reviewedBy }} · {{ inc.reviewedAt | date:'dd MMM yyyy' }}</small>
+          </div>
+          <span class="u-tags">
+            @if (inc.priority) { <span class="u-prio" [class]="inc.priority">{{ inc.priority }}</span> }
+            <span class="u-chip" [class]="inc.status">{{ inc.status.replace('_', ' ') }}</span>
+          </span>
+        </div>
+      } @empty {
+        <p class="muted">Nothing reviewed yet in this session.</p>
+      }
+    </div>
+  </div>
+</div>

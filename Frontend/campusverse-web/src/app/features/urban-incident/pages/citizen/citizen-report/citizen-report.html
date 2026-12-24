@@ -1,0 +1,208 @@
+<div class="u-page wizard">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Citizen · Report</div>
+      <h1>Report an incident</h1>
+      <p>Three short steps: a photo, the location, the details. The agent reviews every report.</p>
+    </div>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+  <!-- Stepper -->
+  <div class="steps-head">
+    @for (s of [1,2,3]; track s) {
+      <button type="button" class="step-pill" [class.active]="step() === s" [class.done]="step() > s" (click)="goTo(s)">
+        <span class="step-num">{{ step() > s ? '✓' : s }}</span>
+        <span>{{ s === 1 ? 'Photo' : s === 2 ? 'Location' : 'Details' }}</span>
+      </button>
+      @if (s < 3) { <span class="step-line"></span> }
+    }
+  </div>
+
+  <form (ngSubmit)="submit()">
+    <!-- ══════════ STEP 1 · PHOTO (URL + upload, one area) ══════════ -->
+    @if (step() === 1) {
+      <section class="u-card">
+        <h3><ui-icon name="camera"></ui-icon> Add photos of the problem</h3>
+        <p class="muted">Upload photos from your phone, or paste a photo URL — both end up in the same gallery.</p>
+
+        <label class="u-drop big-drop" for="files">
+          <ui-icon name="camera"></ui-icon>
+          <div>Tap to take or upload photos</div>
+          <small class="muted">JPG / PNG — your photos help the agent validate faster</small>
+        </label>
+        <input id="files" type="file" accept="image/*" multiple hidden (change)="onFilesSelected($event)">
+
+        <div class="row" style="margin-top:.9rem">
+          <input [(ngModel)]="photoUrlInput" name="photoUrl" placeholder="…or paste a photo URL (https://…)" style="flex:1">
+          <button type="button" class="u-btn u-btn-ghost" (click)="addPhotoUrl()">Add URL</button>
+        </div>
+
+        <div class="u-photos">
+          @for (p of filePreviews(); track $index) { <img [src]="p" alt="Your photo"> }
+          @for (url of photoUrls(); track $index) {
+            <span class="thumb-wrap">
+              <img [src]="url" alt="Photo URL">
+              <button type="button" (click)="removePhotoUrl($index)" title="Remove">×</button>
+            </span>
+          }
+        </div>
+        @if (filePreviews().length || photoUrls().length) {
+          <small class="muted">{{ filePreviews().length + photoUrls().length }} photo(s) attached</small>
+        }
+
+        <div class="photo-extra-row">
+          <button type="button" class="u-btn phone-btn" (click)="phoneOpen() ? closePhone() : openPhoneUpload()">
+            <ui-icon name="camera"></ui-icon> Add photo from phone
+          </button>
+          <button type="button" class="danger-btn" [class.on]="danger" (click)="danger = !danger" [attr.aria-pressed]="danger">
+            ⚠ Someone could get hurt
+          </button>
+        </div>
+        @if (danger) {
+          <p class="danger-note">Marked as dangerous: your report jumps to the top of the agent's queue with a safety warning.</p>
+        }
+
+        @if (phoneOpen()) {
+          <div class="qr-panel">
+            @if (qrDataUrl()) {
+              <img [src]="qrDataUrl()" alt="QR code for phone photo upload" class="qr-img">
+            }
+            <div class="qr-side">
+              <b>Scan with your phone camera</b>
+              <p>A small upload page opens on your phone (same Wi-Fi). Take or choose the photo and tap Send — it appears here in a few seconds. Link expires in 5 minutes.</p>
+              <label>Your PC address on the Wi-Fi (your phone must be on the same Wi-Fi):
+                @if (phoneHosts().length > 1) {
+                  <select [(ngModel)]="phoneHost" name="phoneHost" (ngModelChange)="refreshQr()">
+                    @for (h of phoneHosts(); track h) { <option [value]="h">{{ h }}</option> }
+                  </select>
+                } @else {
+                  <input [(ngModel)]="phoneHost" name="phoneHost" (ngModelChange)="refreshQr()" placeholder="192.168.1.42">
+                }
+              </label>
+              <small class="muted" style="display:block;margin-top:.35rem">
+                Safari says “cannot connect”? Check: 1) same Wi-Fi, 2) the IP above is your PC's Wi-Fi IP (ipconfig), 3) allow Java through Windows Firewall if prompted, 4) backend running on port 8082. You can also type the link below manually in Safari.
+              </small>
+              <p class="qr-url">{{ phoneUrl() }}</p>
+              @if (phoneMsg()) { <p class="qr-msg">{{ phoneMsg() }}</p> }
+              <button type="button" class="u-btn u-btn-ghost" (click)="closePhone()">Close</button>
+            </div>
+          </div>
+        }
+
+        <div class="wizard-nav">
+          <span></span>
+          <button type="button" class="u-btn u-btn-primary" (click)="next()">Continue to location <ui-icon name="arrow"></ui-icon></button>
+        </div>
+      </section>
+    }
+
+    <!-- ══════════ STEP 2 · LOCATION ══════════ -->
+    @if (step() === 2) {
+      <section class="u-card">
+        <h3><ui-icon name="pin"></ui-icon> Where is the problem?</h3>
+        <p class="muted">Click the map to drop the pin, or use your current location. The address fills in automatically — edit it if needed.</p>
+
+        <ui-mini-map [clickable]="true" [draftLat]="draftLat" [draftLng]="draftLng"
+                     (pinPicked)="onPinPicked($event)" (addressResolved)="onAddressResolved($event)"></ui-mini-map>
+
+        <div class="pin-readout">
+          <ui-icon name="pin"></ui-icon>
+          @if (draftLat !== null) {
+            <span>Latitude <b>{{ draftLat.toFixed(4) }}</b> · Longitude <b>{{ draftLng?.toFixed(4) }}</b></span>
+          } @else {
+            <span>No pin yet — click the map or “Use my location”.</span>
+          }
+        </div>
+
+        <div class="field" style="margin-top:.9rem">
+          <label for="address">Address (auto-filled from the map)</label>
+          <input id="address" [(ngModel)]="address" name="address" placeholder="Street, district, landmark…">
+        </div>
+
+        @if (nearby().length && !nearbyDismissed()) {
+          <div class="dup-banner">
+            <div>
+              <b>Already reported nearby?</b>
+              <p>
+                “{{ nearby()[0].title }}” was reported {{ distanceLabel(nearby()[0]) }} from here@if (nearby()[0].supportCount) {
+                  ({{ nearby()[0].supportCount }} citizen(s) already support it)}.
+                Do you see it too?
+              </p>
+            </div>
+            <div class="dup-actions">
+              <button type="button" class="u-btn u-btn-green" (click)="supportNearby(nearby()[0])">Yes, I see it too</button>
+              <button type="button" class="u-btn u-btn-ghost" (click)="nearbyDismissed.set(true)">Different problem</button>
+            </div>
+          </div>
+        }
+
+        <div class="wizard-nav">
+          <button type="button" class="u-btn u-btn-ghost" (click)="back()">← Back</button>
+          <button type="button" class="u-btn u-btn-primary" (click)="next()">Continue to details <ui-icon name="arrow"></ui-icon></button>
+        </div>
+      </section>
+    }
+
+    <!-- ══════════ STEP 3 · DETAILS (voice draft + category tiles) ══════════ -->
+    @if (step() === 3) {
+      <section class="u-card">
+        <h3><ui-icon name="check"></ui-icon> Describe the problem</h3>
+
+        <div class="voice-box">
+          <div>
+            <b>Speak your report</b>
+            <p class="muted" style="margin:.25rem 0 0">English · Français · العربية (Tunisian dialect works too). We draft the title, description and category for you to check.</p>
+          </div>
+          <div class="row">
+            <select [(ngModel)]="voiceLang" name="voiceLang" aria-label="Voice language">
+              <option value="en-US">English</option>
+              <option value="fr-FR">Français</option>
+              <option value="ar-TN">العربية / التونسية</option>
+            </select>
+            <button type="button" class="u-btn u-btn-primary" [disabled]="!voiceSupported || listening()" (click)="startVoice()">
+              <ui-icon name="play"></ui-icon> {{ listening() ? 'Listening…' : 'Speak' }}
+            </button>
+          </div>
+          @if (!voiceSupported) { <small class="muted">Voice recognition is not available in this browser — type below instead.</small> }
+          @if (aiNote()) { <small class="ai-note">{{ aiNote() }}</small> }
+        </div>
+
+        <label style="margin-top:1rem">Category</label>
+        <div class="cat-tiles">
+          @for (c of categories; track c) {
+            <button type="button" class="cat-tile" [class.on]="category === c" (click)="onCategoryPicked(c)"
+                    [style.--tile]="categoryMeta[c].color" [attr.aria-pressed]="category === c">
+              <span class="cat-mono" [style.background]="categoryMeta[c].color">{{ categoryMeta[c].monogram }}</span>
+              <span>{{ categoryMeta[c].label }}</span>
+            </button>
+          }
+        </div>
+
+        <div class="form-grid" style="margin-top:1rem">
+          <div class="full">
+            <label for="title">Title *</label>
+            <input id="title" [(ngModel)]="title" name="title" required placeholder="e.g. Deep pothole near the tram crossing">
+          </div>
+          <div class="full">
+            <label for="description">Description *</label>
+            <textarea id="description" [(ngModel)]="description" name="description" rows="4" required
+                      placeholder="What did you see? Since when? Is it dangerous?"></textarea>
+          </div>
+        </div>
+        <p class="muted" style="margin-top:.6rem">
+          Location: <b>{{ draftLat?.toFixed(4) }}, {{ draftLng?.toFixed(4) }}</b> — {{ address || 'no address' }}
+        </p>
+
+        <div class="wizard-nav">
+          <button type="button" class="u-btn u-btn-ghost" (click)="back()">← Back</button>
+          <button type="submit" class="u-btn u-btn-primary" [disabled]="submitting()">
+            @if (submitting()) { <span class="u-spin"></span> Sending to the municipality… }
+            @else { <ui-icon name="send"></ui-icon> Send report }
+          </button>
+        </div>
+      </section>
+    }
+  </form>
+</div>

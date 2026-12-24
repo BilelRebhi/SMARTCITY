@@ -1,0 +1,48 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Municipality Responsible · Team</div>
+      <h1>Field technicians</h1>
+      <p>Toggle availability when someone is off-duty — unavailable technicians should not receive new assignments.</p>
+    </div>
+    <button type="button" class="u-btn u-btn-ghost" (click)="load()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23,4 23,10 17,10"/><polyline points="1,20 1,14 7,14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      Refresh
+    </button>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+  @if (loading()) {
+    <p class="muted">Loading technicians…</p>
+  } @else {
+    <div class="u-tech-grid">
+      @for (t of technicians(); track t.id) {
+        <div class="u-tech-card static-card">
+          <div class="u-avatar" [style.background]="t.avatarColor || '#0ea5e9'">
+            {{ initials(t.name) }}
+            <span class="dot" [class.on]="t.available"></span>
+          </div>
+          <h5>{{ t.name }}</h5>
+          <p>{{ t.specialty }}</p>
+          <p style="font-size:.72rem;color:#9ab5c8">{{ t.phone }}</p>
+          <p style="font-weight:700;font-size:.8rem;margin:.3rem 0">
+            <strong>{{ openCount(t.id) }}</strong> open order(s)
+          </p>
+          <span class="avail-badge duty-{{ t.dutyStatus.toLowerCase() }}">
+            {{ t.dutyStatus === 'FREE' ? '● Free' : t.dutyStatus === 'BUSY' ? '◐ Busy — on the way' : t.dutyStatus === 'ON_SITE' ? '⚠ On site' : '○ Off duty' }}
+          </span>
+          <select [ngModel]="t.dutyStatus" (ngModelChange)="setDuty(t, $event)" name="duty" aria-label="Duty status"
+                  style="width:100%;font-size:.8rem;font-weight:700;margin-top:.2rem">
+            <option value="FREE">Free</option>
+            <option value="BUSY">Busy (on the way)</option>
+            <option value="ON_SITE">On site</option>
+            <option value="OFF_DUTY">Off duty</option>
+          </select>
+        </div>
+      } @empty {
+        <div class="u-empty"><span class="big">⚙️</span>No technician registered yet.</div>
+      }
+    </div>
+  }
+</div>

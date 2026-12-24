@@ -1,0 +1,43 @@
+<div class="u-page city-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Smart City · Public</div>
+      <h1>City Pulse map</h1>
+      <p>Every reported incident in the city, coloured by status — so you can see the city responding. Reporters stay anonymous here.</p>
+    </div>
+    <a class="u-btn u-btn-ghost" routerLink="/urban-incident/login">Sign in</a>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+  <div class="pulse-strip">
+    <span class="pulse-big"><b>{{ fixedThisWeek() }}</b> fixed this week</span>
+    <span>{{ incidents().length }} incidents on the map</span>
+    <span class="legend-inline">
+      <i style="background:#ff7a45"></i>Reported
+      <i style="background:#00a8e8"></i>Accepted
+      <i style="background:#7c5cff"></i>Assigned
+      <i style="background:#0a7dcc"></i>In progress
+      <i style="background:#1fbf8f"></i>To verify
+      <i style="background:#7d94a8"></i>Closed
+    </span>
+  </div>
+
+  @if (loading()) {
+    <p class="muted">Loading the city map…</p>
+  } @else {
+    <ui-mini-map class="city-map-ui" [incidents]="incidents()" (incidentSelected)="openIncident($event)"></ui-mini-map>
+  }
+
+  <div class="u-card" style="margin-top:1.1rem">
+    <h3>Latest activity</h3>
+    @for (inc of incidents().slice(0, 6); track inc.id) {
+      <div class="activity-row">
+        <span class="u-chip" [class]="inc.status">{{ inc.status === 'RESOLVED' ? 'TO VERIFY' : inc.status.replace('_', ' ') }}</span>
+        <span class="activity-main"><b>{{ inc.title }}</b><small>{{ inc.address || '' }} · {{ inc.updatedAt | date:'dd MMM yyyy' }}</small></span>
+      </div>
+    } @empty {
+      <p class="muted">No incident yet.</p>
+    }
+  </div>
+</div>
