@@ -1,0 +1,13 @@
+/* routes-specific */
+
+.three-col { grid-template-columns: 1fr 1fr 1fr; }
+
+.seg-checks { display:flex; flex-direction:column; gap:.4rem; margin-top:.3rem; max-height:160px; overflow-y:auto; padding-right:.3rem; }
+.seg-check { display:flex; align-items:center; gap:.5rem; font-size:.88rem; font-weight:600; cursor:pointer; }
+.seg-check input { width:auto; }
+
+.u-chip.mini { font-size:.6rem; padding:.15rem .45rem; }
+.u-chip.OPEN              { background:#10b981; }
+.u-chip.CLOSED            { background:#e02950; }
+.u-chip.UNDER_MAINTENANCE { background:#f26500; }
+.u-chip.RESTRICTED        { background:#c48a00; }

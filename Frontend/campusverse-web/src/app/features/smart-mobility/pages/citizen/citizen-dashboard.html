@@ -1,0 +1,77 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Citizen Dashboard</div>
+      <h1>Mobility overview</h1>
+      <p>Check real-time traffic and find accessible places across the city.</p>
+    </div>
+    <a class="u-btn u-btn-primary" routerLink="/mobility/citizen/routes">&#128506; Plan my route</a>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+  @if (!error() && !loading()) {
+  <div class="u-stats-grid">
+    <a routerLink="../traffic" class="u-stat" style="text-decoration:none;color:inherit;--accent:#0ea5e9">
+      <span class="s-icon">&#128680;</span>
+      <div class="s-num">{{ traffic().length }}</div>
+      <div class="s-lbl">Traffic Updates</div>
+    </a>
+    <a routerLink="../notifications" class="u-stat" style="text-decoration:none;color:inherit;--accent:#e02950">
+      <span class="s-icon">&#9888;</span>
+      <div class="s-num">{{ alertCount() }}</div>
+      <div class="s-lbl">Road disruptions</div>
+    </a>
+    <a routerLink="../places" class="u-stat" style="text-decoration:none;color:inherit;--accent:#6a3fe0">
+      <span class="s-icon">&#9855;</span>
+      <div class="s-num">{{ places().length }}</div>
+      <div class="s-lbl">Accessible Places</div>
+    </a>
+  </div>
+
+  <div class="u-two">
+    <div class="u-card">
+      <h3>&#128680; Live Traffic</h3>
+      @if (traffic().length === 0) {
+        <div class="u-empty" style="margin:0"><span class="big">&#128994;</span>No congestion readings available.</div>
+      } @else {
+        <div class="u-list">
+          @for (t of traffic(); track t.id) {
+            <div class="u-item">
+              <div class="u-item-top">
+                <div>
+                  <h4>{{ t.roadSegmentName }}</h4>
+                  <div class="meta">Updated {{ t.updatedAt | slice:11:16 }}</div>
+                </div>
+                <span class="u-chip" [style.background]="levelColor(t.congestionLevel)">{{ t.congestionLevel }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="u-card">
+      <h3>&#9855; Accessible Places</h3>
+      @if (places().length === 0) {
+        <div class="u-empty" style="margin:0"><span class="big">&#9855;</span>No places listed.</div>
+      } @else {
+        <div class="u-list">
+          @for (p of places().slice(0,5); track p.id) {
+            <div class="u-item">
+              <div class="u-item-top">
+                <div>
+                  <h4>{{ p.name }}</h4>
+                  <div class="meta">{{ p.accessibilityType }}</div>
+                </div>
+                <span class="u-chip" style="background:#6a3fe0">{{ p.accessibilityType }}</span>
+              </div>
+            </div>
+          }
+        </div>
+        <a class="u-btn u-btn-ghost" style="margin-top:.8rem;width:100%;justify-content:center" routerLink="/mobility/citizen/places">View all places</a>
+      }
+    </div>
+  </div>
+  } @else if (loading()) { <p role="status">Loading mobility overview?</p> }
+</div>

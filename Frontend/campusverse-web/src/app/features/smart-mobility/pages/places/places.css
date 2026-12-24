@@ -1,0 +1,7 @@
+/* places-specific */
+
+.stars-display { font-size:1.1rem; color:#f59e0b; margin-bottom:.2rem; }
+.rating-row { display:flex; align-items:center; gap:.3rem; margin-top:.4rem; }
+.star-btn { background:none; border:none; font-size:1.6rem; cursor:pointer; color:#d1d5db; transition:.15s; padding:0; }
+.star-btn.on { color:#f59e0b; }
+.rating-val { font-size:.85rem; font-weight:800; color:#6b92aa; margin-left:.4rem; }
