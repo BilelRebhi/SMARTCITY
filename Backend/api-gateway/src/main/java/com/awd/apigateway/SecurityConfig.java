@@ -48,6 +48,7 @@ public class SecurityConfig {
                         .pathMatchers("/api/work-orders/**", "/api/technicians/**").hasAnyRole(STAFF)
                         .pathMatchers(POST, "/api/mobility/navigation", "/api/mobility/feedbacks").hasAnyRole(MEMBERS)
                         .pathMatchers(GET, "/api/**").hasAnyRole(MEMBERS)
+                        .pathMatchers(DELETE, "/api/ecocity/**").hasRole("ADMIN")
                         .pathMatchers("/api/incidents/**", "/api/ecocity/**", "/api/smartPlaces/**", "/api/mobility/**").hasAnyRole(STAFF)
                         .pathMatchers("/api/**").hasAnyRole(MEMBERS)
                         .anyExchange().authenticated())

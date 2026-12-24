@@ -36,8 +36,8 @@ services:
       RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
       RABBITMQ_USER: ${RABBITMQ_USER:-ecocity_user}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-change-me-local}
-      KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI:-http://localhost:8089/realms/SmartCityRealm}
-      KEYCLOAK_JWK_SET_URI: ${KEYCLOAK_JWK_SET_URI:-http://host.docker.internal:8089/realms/SmartCityRealm/protocol/openid-connect/certs}
+      KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI:-http://localhost:8089/realms/smart-city}
+      KEYCLOAK_JWK_SET_URI: ${KEYCLOAK_JWK_SET_URI:-http://host.docker.internal:8089/realms/smart-city/protocol/openid-connect/certs}
     depends_on:
       postgres:
         condition: service_healthy

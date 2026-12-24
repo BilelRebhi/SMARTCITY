@@ -28,14 +28,14 @@ public class InterventionController {
     private final MediaStorageService mediaStorageService;
 
     @PostMapping("/start")
-    @PreAuthorize("hasAnyRole('TECHNICAL_TEAM', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('TECHNICIAN', 'ADMIN')")
     @Operation(summary = "Technician: start the intervention of an assigned work order")
     public ResponseEntity<InterventionResponse> startIntervention(@RequestParam Long workOrderId) {
         return new ResponseEntity<>(interventionService.startIntervention(workOrderId), HttpStatus.CREATED);
     }
 
     @PatchMapping("/{id}/progress")
-    @PreAuthorize("hasAnyRole('TECHNICAL_TEAM', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('TECHNICIAN', 'ADMIN')")
     @Operation(summary = "Technician: update progress (0-100%). At 100% with a result the repair is completed")
     public ResponseEntity<InterventionResponse> updateProgress(
             @PathVariable Long id, @Valid @RequestBody ProgressRequest request) {
@@ -43,7 +43,7 @@ public class InterventionController {
     }
 
     @PatchMapping("/{id}/complete")
-    @PreAuthorize("hasAnyRole('TECHNICAL_TEAM', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('TECHNICIAN', 'ADMIN')")
     @Operation(summary = "Technician: record the final result (work order COMPLETED, incident RESOLVED)")
     public ResponseEntity<InterventionResponse> completeIntervention(
             @PathVariable Long id, @Valid @RequestBody ProgressRequest request) {
@@ -51,7 +51,7 @@ public class InterventionController {
     }
 
     @PostMapping(value = "/{id}/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('TECHNICAL_TEAM', 'ADMIN', 'CITIZEN')")
+    @PreAuthorize("hasAnyRole('TECHNICIAN', 'ADMIN', 'CITIZEN')")
     @Operation(summary = "Technician: upload result photos")
     public ResponseEntity<InterventionResponse> uploadResultPhotos(
             @PathVariable Long id,

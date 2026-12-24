@@ -159,7 +159,7 @@ public class IncidentController {
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MUNICIPAL_AGENT', 'TECHNICAL_TEAM')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MUNICIPAL_AGENT', 'TECHNICIAN')")
     public ResponseEntity<Incident> updateIncidentStatus(@PathVariable Long id, @RequestParam IncidentStatus status) {
         return ResponseEntity.ok(incidentService.updateIncidentStatus(id, status));
     }

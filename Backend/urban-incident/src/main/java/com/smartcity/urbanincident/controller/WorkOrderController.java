@@ -57,7 +57,7 @@ public class WorkOrderController {
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MUNICIPAL_AGENT', 'TECHNICAL_TEAM')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MUNICIPAL_AGENT', 'TECHNICIAN')")
     @Operation(summary = "Update work order status")
     public ResponseEntity<WorkOrderResponse> updateWorkOrderStatus(
             @PathVariable Long id, @RequestParam WorkOrderStatus status) {

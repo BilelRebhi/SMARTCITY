@@ -1,0 +1,38 @@
+<div class="city-toolbar"><nav class="city-tabs">
+@for(item of data().nav;track item.path){
+<a [routerLink]="[data().basePath,item.path]" routerLinkActive="active">{{item.label}}</a>
+}</nav><div class="topbar-right">
+        @if (push.supported && push.permission() === 'default') {
+          <button type="button" class="push-btn" (click)="enablePush()"
+                  [title]="push.isIOS && !push.isStandalone ? 'On iPhone: Share → Add to Home Screen first, then allow notifications (iOS 16.4+)' : 'Allow notifications on this device'">
+            <ui-icon name="bell"></ui-icon> Enable notifications
+          </button>
+        }
+        @if (pushMsg()) { <span class="push-msg">{{ pushMsg() }}</span> }
+        <div class="notif-wrap">
+          <button type="button" class="notif-btn" (click)="toggleNotifications()" aria-label="Notifications">
+            <ui-icon name="bell"></ui-icon>
+            @if (unreadCount) { <span class="notif-badge">{{ unreadCount > 9 ? '9+' : unreadCount }}</span> }
+          </button>
+          @if (notifOpen()) {
+            <div class="notif-dropdown">
+              <div class="notif-header">
+                <span>Notifications</span>
+                @if (unreadCount) { <span class="notif-unread-count">{{ unreadCount }} unread</span> }
+              </div>
+              @for (n of notifications(); track n.id) {
+                <button type="button" class="notif-row" [class.read]="n.isRead" (click)="openNotification(n)">
+                  <span class="notif-dot" [class.read]="n.isRead"></span>
+                  <span class="notif-content">
+                    <span class="notif-msg">{{ n.message }}</span>
+                    <span class="notif-time">{{ n.createdAt | date:'dd MMM, HH:mm' }}</span>
+                  </span>
+                </button>
+              } @empty {
+                <div class="notif-empty">No notifications yet.</div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div><router-outlet/>

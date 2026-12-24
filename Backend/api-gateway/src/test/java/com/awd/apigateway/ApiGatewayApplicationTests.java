@@ -111,6 +111,8 @@ class ApiGatewayApplicationTests {
             assertEquals(staff ? 200 : 403, request("/api/municipal/applications/1/status", "valid", "PATCH").statusCode(), role);
             assertEquals(citizen ? 200 : 403, request("/api/municipal/applications", "valid", "POST").statusCode(), role);
             assertEquals(role.equals("TECHNICIAN") ? 200 : 403, request("/api/interventions/start", "valid", "POST").statusCode(), role);
+            assertEquals(staff ? 200 : 403, request("/api/ecocity/zones", "valid", "POST").statusCode(), role);
+            assertEquals(role.equals("ADMIN") ? 200 : 403, request("/api/ecocity/zones/1", "valid", "DELETE").statusCode(), role);
         }
     }
 

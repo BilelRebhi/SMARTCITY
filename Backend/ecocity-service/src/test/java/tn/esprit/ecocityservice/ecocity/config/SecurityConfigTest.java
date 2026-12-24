@@ -40,23 +40,29 @@ class SecurityConfigTest {
     }
 
     @Test
-    void citizenCanReadButCannotWrite() throws Exception {
-        mockMvc.perform(get("/api/security-test").with(jwtWithRoles("CITIZEN")))
-                .andExpect(status().isOk());
-
-        mockMvc.perform(post("/api/security-test").with(jwtWithRoles("CITIZEN")))
-                .andExpect(status().isForbidden());
+    void citizenAndTechnicianCanReadButCannotWrite() throws Exception {
+        for (String role : new String[]{"CITIZEN", "TECHNICIAN"}) {
+            mockMvc.perform(get("/api/security-test").with(jwtWithRoles(role)))
+                    .andExpect(status().isOk());
+            mockMvc.perform(post("/api/security-test").with(jwtWithRoles(role)))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(delete("/api/security-test").with(jwtWithRoles(role)))
+                    .andExpect(status().isForbidden());
+        }
     }
 
     @Test
-    void environmentalOperatorCanWriteButOnlyAdministratorCanDelete() throws Exception {
-        mockMvc.perform(post("/api/security-test").with(jwtWithRoles("ENVIRONMENTAL_OPERATOR")))
+    void municipalAgentCanWriteButOnlyAdminCanDelete() throws Exception {
+        mockMvc.perform(post("/api/security-test").with(jwtWithRoles("MUNICIPAL_AGENT")))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(delete("/api/security-test").with(jwtWithRoles("ENVIRONMENTAL_OPERATOR")))
+        mockMvc.perform(delete("/api/security-test").with(jwtWithRoles("MUNICIPAL_AGENT")))
                 .andExpect(status().isForbidden());
 
-        mockMvc.perform(delete("/api/security-test").with(jwtWithRoles("MUNICIPAL_ADMIN")))
+        mockMvc.perform(post("/api/security-test").with(jwtWithRoles("ADMIN")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(delete("/api/security-test").with(jwtWithRoles("ADMIN")))
                 .andExpect(status().isNoContent());
     }
 

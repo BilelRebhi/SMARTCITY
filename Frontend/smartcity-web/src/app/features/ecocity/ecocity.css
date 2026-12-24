@@ -1,0 +1,12 @@
+:host { display:block; max-width:1050px; margin:2rem auto; padding:0 1rem; }
+header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; }
+small { color:#096952; font-weight:700; }
+h1 { margin:.3rem 0; font-size:clamp(1.5rem,4vw,2rem); }
+h2 { font-size:1.15rem; margin:0 0 .8rem; }
+section { background:var(--card); padding:1.25rem; border:1px solid var(--border); border-radius:12px; margin-top:1rem; overflow:auto; }
+button { background:#096952; color:white; border:0; padding:.7rem 1rem; border-radius:8px; cursor:pointer; }
+button:disabled { opacity:.6; }
+table { width:100%; border-collapse:collapse; }
+td, th { text-align:left; padding:.7rem; border-bottom:1px solid var(--border); }
+p { margin:.6rem 0; }
+[role=alert] { color:var(--danger); }

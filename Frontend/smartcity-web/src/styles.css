@@ -1,0 +1,140 @@
+@import 'leaflet/dist/leaflet.css';
+/* Global styles shared by every feature of CampusVerse */
+[hidden] { display: none !important; }
+
+:root {
+  --primary: #087460;
+  --primary-dark: #075748;
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --text: #1d2433;
+  --muted: #6b7385;
+  --border: #dde2ec;
+  --danger: #c0392b;
+  --success: #1e8e5a;
+  --warning: #c77c02;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+h1 { margin: 0 0 1rem; font-size: 1.6rem; }
+h2 { margin: 1.5rem 0 0.75rem; font-size: 1.2rem; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+}
+
+.btn {
+  display: inline-block;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:hover { background: var(--primary-dark); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn.outline { background: transparent; color: var(--primary); }
+.btn.danger { background: var(--danger); border-color: var(--danger); }
+.btn.small { padding: 0.25rem 0.6rem; font-size: 0.85rem; }
+
+.row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+.spacer { flex: 1; }
+
+input, select, textarea {
+  font: inherit;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  width: 100%;
+}
+
+label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.25rem; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+.form-grid .full { grid-column: 1 / -1; }
+
+.field-error { color: var(--danger); font-size: 0.8rem; margin-top: 0.2rem; }
+
+.alert {
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+}
+.alert.error { background: #fdecea; color: var(--danger); border: 1px solid #f5c6c1; }
+.alert.success { background: #e7f6ee; color: var(--success); border: 1px solid #bfe6d0; }
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #e9edf5;
+  color: var(--muted);
+}
+.badge.PUBLISHED, .badge.CONFIRMED, .badge.ATTENDED, .badge.APPROVED { background: #e7f6ee; color: var(--success); }
+.badge.DRAFT, .badge.PENDING { background: #e9edf5; color: var(--muted); }
+.badge.PENDING_ROOM, .badge.WAITLISTED, .badge.IN_REVIEW { background: #fff4e0; color: var(--warning); }
+.badge.CANCELLED, .badge.REJECTED { background: #fdecea; color: var(--danger); }
+.badge.COMPLETED { background: #e6ecfa; color: var(--primary); }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.55rem 0.5rem; border-bottom: 1px solid var(--border); }
+th { font-size: 0.8rem; text-transform: uppercase; color: var(--muted); }
+
+.muted { color: var(--muted); }
+
+:root{--primary:#087460;--primary-dark:#075748;--bg:#f4f7f9;--text:#152d40;--border:#dce5eb;--muted:#576d80}
+body{font:15px/1.55 "Segoe UI",system-ui,sans-serif}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid #239dbe;outline-offset:3px}
+.city-grid,.city-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:18px;margin:20px 0;border:0;padding:0;min-width:0}
+.city-fields label,.city-toolbar label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.city-fields :is(input,select),.city-toolbar input{border-radius:8px;border:1px solid #bfced9;padding:10px;background:white;color:inherit;min-width:0;width:100%;font-weight:400}
+.service-tile{color:inherit;text-decoration:none;transition:border-color .15s}
+.service-tile:hover{border-color:var(--primary)}
+.service-tile span{color:var(--muted)}
+.service-tile svg{width:40px;padding:9px;background:#def4ec;stroke:var(--primary);border-radius:10px;fill:none;stroke-width:1.7;stroke-linecap:round}
+.eyebrow,.city-content .u-eyebrow{color:var(--primary);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
+.city-toolbar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin:0 0 22px}
+.city-tabs,.city-content .subnav{display:flex;flex-wrap:wrap;gap:6px;padding:5px;border-radius:10px;background:#e7edf1;max-width:100%}
+.city-tabs a,.city-content .subnav a{color:#354e60;text-decoration:none;border-radius:7px;font-size:14px;font-weight:600;padding:8px 12px}
+.city-tabs a:is(.active,:hover),.city-content .subnav a:is(.active,:hover){background:white;color:var(--primary);box-shadow:0 1px 3px #10264012}
+.city-content :is(.card,.u-card,.u-panel,.stat-card,.kpi-card,.panel,app-ecocity section){background:white;border:1px solid var(--border);border-radius:14px;box-shadow:0 2px 5px #16324805;overflow-wrap:anywhere}
+.city-content .card{padding:21px}
+.city-content h1,.city-content .u-head h1{font-size:clamp(24px,2.3vw,32px);letter-spacing:-.035em;line-height:1.25;color:var(--text);font-weight:700}
+.city-content h2{font-size:18px;font-weight:650;letter-spacing:-.02em}
+.city-content .card h2:first-child{margin-top:0}
+.city-content :is(.btn,.u-btn,.push-btn){border-radius:8px;font-weight:600;box-shadow:none;font-size:14px}
+.city-content :is(.u-btn.primary,.push-btn,.u-btn-primary,.welcome-banner){background:var(--primary);color:white;box-shadow:none}
+.city-content .welcome-banner{border-radius:14px}
+.city-content .u-page{font-family:inherit;color:var(--text);padding:0;max-width:none}
+.city-content app-ecocity{margin:0;padding:0;max-width:none}
+.city-content .topbar-right{margin-left:auto}
+.city-content [role=alert]{color:var(--danger)}
+@media(max-width:650px){.city-content .u-page{overflow-x:auto}.city-content .city-toolbar{align-items:stretch}.city-content .card{padding:15px}}

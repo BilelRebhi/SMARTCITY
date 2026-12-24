@@ -20,7 +20,7 @@ class KeycloakRealmRoleConverterTest {
     void convertsKeycloakRealmRolesToSpringAuthorities() {
         Jwt jwt = Jwt.withTokenValue("token")
                 .header("alg", "none")
-                .claim("realm_access", Map.of("roles", List.of("CITIZEN", "ENVIRONMENTAL_OPERATOR")))
+                .claim("realm_access", Map.of("roles", List.of("CITIZEN", "MUNICIPAL_AGENT")))
                 .issuedAt(Instant.now())
                 .expiresAt(Instant.now().plusSeconds(60))
                 .build();
@@ -29,7 +29,7 @@ class KeycloakRealmRoleConverterTest {
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toSet());
 
-        assertEquals(Set.of("ROLE_CITIZEN", "ROLE_ENVIRONMENTAL_OPERATOR"), authorities);
+        assertEquals(Set.of("ROLE_CITIZEN", "ROLE_MUNICIPAL_AGENT"), authorities);
     }
 
     @Test

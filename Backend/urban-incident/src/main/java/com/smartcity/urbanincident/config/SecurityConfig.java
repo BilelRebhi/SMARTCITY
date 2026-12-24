@@ -37,7 +37,7 @@ public class SecurityConfig {
                                     "ROLE_CITIZEN",
                                     "ROLE_ADMIN",
                                     "ROLE_MUNICIPAL_AGENT",
-                                    "ROLE_TECHNICAL_TEAM"
+                                    "ROLE_TECHNICIAN"
                             ));
             return http.build();
         }

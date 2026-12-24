@@ -36,7 +36,7 @@ public class TechnicianController {
     }
 
     @PatchMapping("/{id}/duty-status")
-    @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICAL_TEAM')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIAN')")
     @Operation(summary = "Set duty status: FREE / BUSY (on the way) / ON_SITE / OFF_DUTY")
     public ResponseEntity<Technician> setDutyStatus(@PathVariable Long id,
                                                     @RequestParam com.smartcity.urbanincident.enums.DutyStatus status) {
@@ -47,7 +47,7 @@ public class TechnicianController {
     }
 
     @PatchMapping("/{id}/availability")
-    @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICAL_TEAM')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIAN')")
     @Operation(summary = "Toggle technician availability")
     public ResponseEntity<Technician> setAvailability(@PathVariable Long id, @RequestParam boolean available) {
         Technician technician = technicianRepository.findById(id)

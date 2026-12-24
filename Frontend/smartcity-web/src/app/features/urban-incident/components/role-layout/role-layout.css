@@ -1,0 +1,22 @@
+:host{display:block;min-width:0}
+.topbar-right { display: flex; align-items: center; gap: .7rem; }
+.notif-wrap { position: relative; }
+.notif-btn { position: relative; width: 42px; height: 42px; border-radius: 50%; border: 2px solid #dceefb; background: #fff; color: #0b4f82; display: grid; place-items: center; cursor: pointer; transition: .2s; }
+.notif-btn:hover { transform: translateY(-2px) rotate(-6deg); border-color: #00a8e8; }
+.notif-btn ui-icon { width: 20px; height: 20px; }
+.notif-badge { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #ff5d73; color: #fff; font-size: .68rem; font-weight: 900; display: grid; place-items: center; border: 2px solid #fff; }
+.notif-dropdown { position: absolute; top: 52px; right: 0; width: min(350px, 86vw); max-height: 400px; overflow: auto; background: #fff; border-radius: 16px; box-shadow: 0 24px 48px -18px rgba(7,55,99,.45); border: 1px solid #dceefb; padding: .55rem; z-index: 50; animation: notifIn .25s cubic-bezier(.2,.8,.3,1); }
+.notif-header { display: flex; justify-content: space-between; align-items: center; padding: .45rem .7rem; font-weight: 900; color: #073763; }
+.notif-unread-count { font-size: .72rem; background: #ffe4d1; color: #b34a12; padding: .2rem .55rem; border-radius: 999px; font-weight: 900; }
+.notif-row { display: flex; gap: .6rem; width: 100%; text-align: left; border: none; background: transparent; padding: .65rem .7rem; border-radius: 11px; font-size: .86rem; line-height: 1.45; cursor: pointer; color: #123a5c; font-family: inherit; }
+.notif-row:hover { background: #f2faff; }
+.notif-row.read { opacity: .55; cursor: default; }
+.notif-dot { width: 9px; height: 9px; flex: none; border-radius: 50%; background: #00a8e8; margin-top: .45rem; }
+.notif-dot.read { background: #c7d6e2; }
+.notif-content { display: flex; flex-direction: column; }
+.notif-time { font-size: .72rem; font-weight: 800; color: #5f7f9c; }
+.notif-empty { padding: .8rem; color: #5f7f9c; font-weight: 700; font-size: .88rem; }
+.push-btn { display:inline-flex; align-items:center; gap:.45rem; background:linear-gradient(90deg,#00a8e8,#0fb5ba); color:#fff; border:none; font-weight:900; font-size:.82rem; border-radius:999px; padding:.55rem .95rem; cursor:pointer; transition:.2s; font-family:inherit; box-shadow:0 10px 20px -10px rgba(0,168,232,.7); }
+.push-btn:hover { transform:translateY(-2px); }
+.push-btn ui-icon { width:16px; height:16px; }
+.push-msg { font-size:.78rem; font-weight:800; color:#0d7a55; }

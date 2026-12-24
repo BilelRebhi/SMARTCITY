@@ -15,11 +15,11 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     private static final String[] CITY_ROLES = {
-            "CITIZEN", "ENVIRONMENTAL_OPERATOR", "MUNICIPAL_ADMIN", "SYSTEM_ADMIN"
+            "CITIZEN", "ADMIN", "MUNICIPAL_AGENT", "TECHNICIAN"
     };
 
     private static final String[] ENVIRONMENTAL_STAFF_ROLES = {
-            "ENVIRONMENTAL_OPERATOR", "MUNICIPAL_ADMIN", "SYSTEM_ADMIN"
+            "ADMIN", "MUNICIPAL_AGENT"
     };
 
     @Bean
@@ -39,13 +39,13 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers("/actuator/info").hasAnyRole(ENVIRONMENTAL_STAFF_ROLES)
-                        .requestMatchers("/actuator/metrics/**").hasRole("SYSTEM_ADMIN")
+                        .requestMatchers("/actuator/metrics/**").hasRole("ADMIN")
                         .requestMatchers("/actuator/**").denyAll()
                         .requestMatchers("/api/zones/my-zone/conditions").hasAnyRole(ENVIRONMENTAL_STAFF_ROLES)
                         .requestMatchers(HttpMethod.OPTIONS, "/api/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole(CITY_ROLES)
                         .requestMatchers(HttpMethod.DELETE, "/api/**")
-                        .hasAnyRole("MUNICIPAL_ADMIN", "SYSTEM_ADMIN")
+                        .hasRole("ADMIN")
                         .requestMatchers("/api/**").hasAnyRole(ENVIRONMENTAL_STAFF_ROLES)
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").authenticated()
                         .anyRequest().denyAll())
