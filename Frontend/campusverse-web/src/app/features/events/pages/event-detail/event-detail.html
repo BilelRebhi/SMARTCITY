@@ -13,15 +13,15 @@
       <span class="badge">{{ e.category }}</span>
       <span class="badge" [class]="e.status">{{ e.status }}</span>
       <span class="spacer"></span>
-      @if (!isClosed()) {
+      @if (auth.staff() && !isClosed()) {
         <a class="btn outline small" [routerLink]="['/events', e.id, 'edit']">Edit</a>
       }
-      @if (canPublish()) {
+      @if (auth.staff() && canPublish()) {
         <button class="btn small" (click)="publish()" [disabled]="busy()">Publish</button>
       }
-      @if (e.status === 'DRAFT') {
+      @if (auth.staff() && e.status === 'DRAFT') {
         <button class="btn danger small" (click)="deleteEvent()" [disabled]="busy()">Delete</button>
-      } @else if (!isClosed()) {
+      } @else if (auth.staff() && !isClosed()) {
         <button class="btn danger small" (click)="cancelEvent()" [disabled]="busy()">Cancel event</button>
       }
     </div>
@@ -47,10 +47,10 @@
     }
   </div>
 
-  <h2>Registrations ({{ activeRegistrations().length }})</h2>
+  <h2>Registrations @if (auth.staff()) { ({{ activeRegistrations().length }}) }</h2>
 
   @if (e.status === 'PUBLISHED') {
-    <form class="card row register" (ngSubmit)="register()">
+    <form [hidden]="!auth.citizen()" class="card row register" (ngSubmit)="register()">
       <div class="grow">
         <label for="studentId">Register a student</label>
         <input id="studentId" name="studentId" type="number" min="1" placeholder="Student ID"
@@ -62,7 +62,7 @@
     <p class="muted">Registrations open once the event is published.</p>
   }
 
-  @if (registrations().length > 0) {
+  @if (auth.staff() && registrations().length > 0) {
     <div class="card table-card">
       <table>
         <thead>

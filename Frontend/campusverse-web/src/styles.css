@@ -1,4 +1,6 @@
 /* Global styles shared by every feature of CampusVerse */
+[hidden] { display: none !important; }
+
 :root {
   --primary: #2f4fa8;
   --primary-dark: #233c82;

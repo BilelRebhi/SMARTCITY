@@ -1,3 +1,4 @@
+import { AuthService } from '../../../../auth';
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -14,6 +15,7 @@ import { CampusEvent, Registration } from '../../models/event.model';
   styleUrl: './event-detail.css'
 })
 export class EventDetail implements OnInit {
+  readonly auth = inject(AuthService);
   private readonly eventService = inject(EventService);
   private readonly router = inject(Router);
 
@@ -49,6 +51,7 @@ export class EventDetail implements OnInit {
       next: e => this.event.set(e),
       error: err => this.error.set(EventService.errorMessage(err))
     });
+    if (!this.auth.staff()) return;
     this.eventService.getRegistrations(id).subscribe({
       next: r => this.registrations.set(r),
       error: () => this.registrations.set([])

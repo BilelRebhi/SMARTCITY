@@ -1,7 +1,7 @@
 <div class="row">
   <h1>Campus events</h1>
   <span class="spacer"></span>
-  <a class="btn" routerLink="/events/new">+ New event</a>
+  <a [hidden]="!auth.staff()" class="btn" routerLink="/events/new">+ New event</a>
 </div>
 
 <div class="card filters row">
@@ -35,7 +35,7 @@
 } @else if (events().length === 0 && !error()) {
   <div class="card empty">
     <p>No events found.</p>
-    <a class="btn" routerLink="/events/new">Create the first event</a>
+    <a [hidden]="!auth.staff()" class="btn" routerLink="/events/new">Create the first event</a>
   </div>
 } @else {
   <div class="grid">
