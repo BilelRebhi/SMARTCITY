@@ -1,3 +1,4 @@
+import { AuthService } from '../../../../auth';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -13,6 +14,7 @@ import { CampusEvent, EVENT_CATEGORIES, EVENT_STATUSES, EventFilters } from '../
   styleUrl: './event-list.css'
 })
 export class EventList implements OnInit {
+  readonly auth = inject(AuthService);
   private readonly eventService = inject(EventService);
 
   readonly categories = EVENT_CATEGORIES;

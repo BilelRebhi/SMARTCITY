@@ -1,3 +1,4 @@
+import { AuthService } from '../../../../auth';
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MunicipalService } from '../../models/municipal.model';
@@ -10,6 +11,7 @@ import { MunicipalServiceApi } from '../../services/municipal.service';
   styleUrl: './catalogue.css'
 })
 export class CatalogueComponent implements OnInit {
+  readonly auth = inject(AuthService);
   private readonly api = inject(MunicipalServiceApi);
 
   services: MunicipalService[] = [];

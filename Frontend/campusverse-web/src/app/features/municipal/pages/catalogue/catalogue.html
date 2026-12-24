@@ -5,7 +5,7 @@
   </div>
   <div class="row">
     <a routerLink="/municipal/track" class="btn outline">Track an Application</a>
-    <a routerLink="/municipal/apply" class="btn">New Application</a>
+    <a [hidden]="!auth.citizen()" routerLink="/municipal/apply" class="btn">New Application</a>
   </div>
 </div>
 
@@ -33,7 +33,7 @@
             <span>Estimated delay: <strong>{{ s.processingDelayDays }} days</strong></span>
           </div>
         </div>
-        <div class="card-footer">
+        <div [hidden]="!auth.citizen()" class="card-footer">
           <a [routerLink]="['/municipal/apply', s.id]" class="btn small">
             Apply Now &rarr;
           </a>

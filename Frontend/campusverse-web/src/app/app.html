@@ -1,11 +1,22 @@
 <header class="topbar">
   <a routerLink="/" class="brand">CampusVerse</a>
+  @if (!auth.username() || auth.staff() || auth.citizen()) {
   <nav>
     <!-- Each microservice owner adds their link here -->
     <a routerLink="/events" routerLinkActive="active">Events</a>
     <a routerLink="/municipal" routerLinkActive="active">Municipal</a>
   </nav>
+  }
+  <div class="account">
+    @if (auth.username(); as username) {
+      <span>{{ username }} · {{ auth.roles()[0] || "Pending" }}</span>
+      <button type="button" (click)="auth.logout()">Sign out</button>
+    } @else {
+      <button type="button" (click)="auth.login()">{{ auth.error() ? 'Retry' : 'Sign in' }}</button>
+    }
+  </div>
 </header>
+@if (auth.error()) { <p class="container" role="alert">{{ auth.error() }}</p> }
 
 <main class="container">
   <router-outlet />

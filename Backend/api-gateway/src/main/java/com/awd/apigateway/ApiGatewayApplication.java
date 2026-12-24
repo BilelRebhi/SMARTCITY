@@ -5,6 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.env.Environment;
 
 @SpringBootApplication
 public class ApiGatewayApplication {
@@ -14,15 +15,28 @@ public class ApiGatewayApplication {
     }
 
     @Bean
-    public RouteLocator gatewayRoutes(RouteLocatorBuilder builder) {
+    public RouteLocator gatewayRoutes(RouteLocatorBuilder builder, Environment env) {
         return builder.routes()
-
-                // MS6 - Smart Places Service
+                .route("citizen-participation", r -> r.path("/api/citizens/**")
+                        .uri(env.getRequiredProperty("services.citizens")))
+                .route("urban-incident", r -> r.path(
+                        "/api/incidents/**", "/api/interventions/**", "/api/media/**",
+                        "/api/notifications/**", "/api/push/**", "/api/confirmations/**",
+                        "/api/technicians/**", "/api/work-orders/**")
+                        .uri(env.getRequiredProperty("services.incidents")))
+                .route("smart-mobility-service", r -> r.path("/api/mobility/**")
+                        .filters(f -> f.rewritePath("/api/mobility/(?<resource>.*)", "/api/${resource}"))
+                        .uri(env.getRequiredProperty("services.mobility")))
+                .route("ecocity-service", r -> r.path("/api/ecocity/**")
+                        .uri(env.getRequiredProperty("services.ecocity")))
+                .route("event-service", r -> r.path("/api/events/**")
+                        .uri(env.getRequiredProperty("services.events")))
+                .route("municipal", r -> r.path("/api/municipal/**")
+                        .uri(env.getRequiredProperty("services.municipal")))
                 .route("smart-places-service", r -> r
                         .path("/api/smartPlaces", "/api/smartPlaces/**")
                         .filters(f -> f.stripPrefix(2))
-                        .uri("lb://smart-places-service"))
-
+                        .uri(env.getRequiredProperty("services.smart-places")))
                 .build();
     }
 }

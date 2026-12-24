@@ -1,6 +1,8 @@
 package tn.esprit.citizenpart;
 
 import org.junit.jupiter.api.Test;
+import java.util.List;
+import java.util.Map;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.security.oauth2.jwt.BadJwtException;
@@ -22,6 +24,7 @@ import static org.mockito.Mockito.when;
         "spring.datasource.url=jdbc:h2:mem:citizen-profile-test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
         "spring.datasource.username=sa",
         "spring.datasource.password=",
+        "eureka.client.enabled=false",
         "MS1_SWAGGER_ENABLED=true"
 })
 class CitizenProfileTests {
@@ -50,8 +53,8 @@ class CitizenProfileTests {
 
     @Test
     void requiresAuthenticationAndKeepsProfilesPrivate() throws Exception {
-        when(decoder.decode("owner-token")).thenReturn(token("owner-token", "owner-subject"));
-        when(decoder.decode("other-token")).thenReturn(token("other-token", "other-subject"));
+        when(decoder.decode("owner-token")).thenReturn(token("owner-token", "owner-subject", "user"));
+        when(decoder.decode("other-token")).thenReturn(token("other-token", "other-subject", "admin"));
         when(decoder.decode("invalid-token")).thenThrow(new BadJwtException("Invalid token"));
 
         assertEquals(401, request("POST", PROFILES, null, PROFILE).statusCode());
@@ -64,6 +67,12 @@ class CitizenProfileTests {
         assertFalse(created.body().contains("owner-subject"));
         assertEquals(409, request("POST", PROFILES, "owner-token", PROFILE).statusCode());
         assertEquals(200, request("GET", location, "owner-token", null).statusCode());
+        for (String role : List.of("CITIZEN", "ADMIN", "MUNICIPAL_AGENT", "TECHNICIAN")) {
+            when(decoder.decode(role)).thenReturn(Jwt.withTokenValue(role)
+                    .header("alg", "RS256").subject("owner-subject")
+                    .claim("realm_access", Map.of("roles", List.of(role))).build());
+            assertEquals(200, request("GET", location, role, null).statusCode(), role);
+        }
         assertEquals(404, request("GET", location, "other-token", null).statusCode());
         assertEquals(404, request("PUT", location, "other-token", PROFILE).statusCode());
 
@@ -77,8 +86,20 @@ class CitizenProfileTests {
         assertFalse(updated.body().contains("Centre"));
     }
 
-    private Jwt token(String token, String subject) {
-        return Jwt.withTokenValue(token).header("alg", "RS256").subject(subject).build();
+    @Test
+    void rejectsMissingRolesAndRolesFromOtherClients() throws Exception {
+        when(decoder.decode("no-role")).thenReturn(Jwt.withTokenValue("no-role")
+                .header("alg", "RS256").subject("citizen").build());
+        when(decoder.decode("wrong-client")).thenReturn(Jwt.withTokenValue("wrong-client")
+                .header("alg", "RS256").subject("citizen")
+                .claim("resource_access", Map.of("gateway", Map.of("roles", List.of("admin")))).build());
+        assertEquals(403, request("GET", PROFILES + "/1", "no-role", null).statusCode());
+        assertEquals(403, request("POST", PROFILES, "wrong-client", PROFILE).statusCode());
+    }
+
+    private Jwt token(String token, String subject, String role) {
+        return Jwt.withTokenValue(token).header("alg", "RS256").subject(subject)
+                .claim("resource_access", Map.of("citizen-participation", Map.of("roles", List.of(role)))).build();
     }
 
     private HttpResponse<String> request(String method, String path, String bearer, String body) throws Exception {

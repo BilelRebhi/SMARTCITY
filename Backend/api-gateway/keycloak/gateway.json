@@ -1,0 +1,15 @@
+{
+  "clientId": "gateway",
+  "protocol": "openid-connect",
+  "enabled": true,
+  "publicClient": false,
+  "clientAuthenticatorType": "client-secret",
+  "standardFlowEnabled": true,
+  "directAccessGrantsEnabled": false,
+  "implicitFlowEnabled": false,
+  "serviceAccountsEnabled": true,
+  "authorizationServicesEnabled": false,
+  "rootUrl": "http://localhost:8087",
+  "baseUrl": "http://localhost:8087",
+  "adminUrl": "http://localhost:8087"
+}

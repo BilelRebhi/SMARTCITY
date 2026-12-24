@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { ApiError, CampusEvent, EventFilters, EventRequest, Registration } from '../models/event.model';
 
-/** Calls the MS4 Event service. In development, /api/events is proxied to http://localhost:8084 (proxy.conf.json). */
+/** Calls the MS4 Event service. In development, /api/events is proxied to the API Gateway on port 8087 (proxy.conf.json). */
 @Injectable({ providedIn: 'root' })
 export class EventService {
   private readonly http = inject(HttpClient);

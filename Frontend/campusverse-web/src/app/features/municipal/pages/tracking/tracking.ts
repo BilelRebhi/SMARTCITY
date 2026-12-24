@@ -1,3 +1,4 @@
+import { AuthService } from '../../../../auth';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -11,6 +12,7 @@ import { MunicipalServiceApi } from '../../services/municipal.service';
   styleUrl: './tracking.css'
 })
 export class TrackingComponent implements OnInit {
+  readonly auth = inject(AuthService);
   private readonly api = inject(MunicipalServiceApi);
   private readonly route = inject(ActivatedRoute);
 
