@@ -1,0 +1,105 @@
+### EcoCity demo
+# Start PostgreSQL, Eureka, the API Gateway, and ecocity-service first.
+# Send these requests in order. They create persistent sample rows.
+
+@baseUrl = http://localhost:8087
+@indicator = PM10
+
+### 1. Create a zone
+POST {{baseUrl}}/api/zones
+Content-Type: application/json
+
+{
+  "name": "Demo EcoCity Zone",
+  "district": "Demo District"
+}
+
+> {%
+  client.test("zone created", function () {
+    client.assert(response.status === 201, "Expected 201 Created");
+  });
+  client.global.set("zoneId", response.body.id);
+%}
+
+### 2. Create a monitoring station in that zone
+POST {{baseUrl}}/api/monitoring-stations
+Content-Type: application/json
+
+{
+  "code": "DEMO-01",
+  "name": "Demo monitoring station",
+  "latitude": 36.8065,
+  "longitude": 10.1815,
+  "zoneId": {{zoneId}},
+  "samplingIntervalSec": 300
+}
+
+> {%
+  client.test("station created", function () {
+    client.assert(response.status === 201, "Expected 201 Created");
+  });
+  client.global.set("stationId", response.body.id);
+%}
+
+### 3. Create an active PM10 threshold
+POST {{baseUrl}}/api/thresholds
+Content-Type: application/json
+
+{
+  "indicator": "{{indicator}}",
+  "maxValue": 50,
+  "severity": "HIGH",
+  "active": true
+}
+
+> {%
+  client.test("threshold created", function () {
+    client.assert(response.status === 201, "Expected 201 Created");
+  });
+  client.global.set("thresholdId", response.body.id);
+%}
+
+### 4. Record a reading above the threshold
+POST {{baseUrl}}/api/readings
+Content-Type: application/json
+
+{
+  "stationId": {{stationId}},
+  "indicator": "{{indicator}}",
+  "value": 72.5
+}
+
+> {%
+  client.test("reading created", function () {
+    client.assert(response.status === 201, "Expected 201 Created");
+  });
+  client.global.set("readingId", response.body.id);
+%}
+
+### 5. List alerts for this zone (the reading above the limit raised one)
+GET {{baseUrl}}/api/pollution-alerts?zoneId={{zoneId}}
+Accept: application/json
+
+> {%
+  client.test("alert was raised", function () {
+    client.assert(response.status === 200, "Expected 200 OK");
+    client.assert(response.body.length > 0, "Expected at least one pollution alert");
+  });
+  client.global.set("alertId", response.body[0].id);
+%}
+
+### 6. Acknowledge the alert
+PATCH {{baseUrl}}/api/pollution-alerts/{{alertId}}/status
+Content-Type: application/json
+
+{
+  "status": "ACKNOWLEDGED"
+}
+
+### 7. Resolve the alert (publishes the resolved RabbitMQ event)
+PATCH {{baseUrl}}/api/pollution-alerts/{{alertId}}/status
+Content-Type: application/json
+
+{
+  "status": "RESOLVED"
+}
