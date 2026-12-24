@@ -143,8 +143,10 @@ public class PushService {
             List<PushSubscription> subs = findSubscriptions(recipientType, recipientId);
             log.info("Web Push dispatch to {}#{}: {} subscription(s), title='{}'", recipientType, recipientId, subs.size(), title);
             if (subs.isEmpty()) return;
-            String url = incidentId == null ? frontendBaseUrl + "/urban-incident"
-                    : frontendBaseUrl + "/urban-incident/citizen/track/" + incidentId;
+            // Relative to the service-worker origin (the HTTPS tunnel URL actually opened on the phone).
+            // An absolute localhost URL would resolve to the phone itself when tapped there.
+            String url = incidentId == null ? "/urban-incident"
+                    : "/urban-incident/citizen/track/" + incidentId;
             String payload = "{\"title\":" + jsonQuote(title)
                     + ",\"body\":" + jsonQuote(body)
                     + ",\"incidentId\":" + (incidentId == null ? "null" : incidentId)
