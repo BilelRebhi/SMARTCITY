@@ -38,6 +38,33 @@ public class PushController {
         return ResponseEntity.ok(Map.of("status", "subscribed"));
     }
 
+    @GetMapping("/subscriptions/count")
+    @Operation(summary = "Diagnostic: number of registered push subscriptions")
+    public ResponseEntity<Map<String, Long>> subscriptionCount() {
+        return ResponseEntity.ok(Map.of("count", pushService.countSubscriptions()));
+    }
+
+    @PostMapping("/test")
+    @Operation(summary = "Send one diagnostic/test push to a recipient (CITIZEN/1 by default)")
+    public ResponseEntity<Map<String, Object>> testPush(@RequestBody(required = false) Map<String, String> body) {
+        String recipientType = body == null ? "CITIZEN" : body.getOrDefault("recipientType", "CITIZEN");
+        Long recipientId = parseLong(body == null ? "1" : body.get("recipientId"));
+        String title = body == null ? "UrbanPulse test" : body.getOrDefault("title", "UrbanPulse test");
+        String message = body == null ? "Push notifications are working." : body.getOrDefault("body", "Push notifications are working.");
+        long before = pushService.findSubscriptions(recipientType, recipientId).size();
+        Long incidentId = null;
+        try {
+            incidentId = Long.parseLong(body == null ? "null" : body.get("incidentId"));
+        } catch (Exception ignored) {
+            incidentId = null;
+        }
+        pushService.sendTo(recipientType, recipientId, title, message, incidentId);
+        return ResponseEntity.ok(Map.of(
+                "recipientType", recipientType,
+                "recipientId", recipientId,
+                "subscriptions", before));
+    }
+
     @DeleteMapping("/subscriptions")
     @Operation(summary = "Unregister a device/browser endpoint")
     public ResponseEntity<Void> unsubscribe(@RequestParam String endpoint) {

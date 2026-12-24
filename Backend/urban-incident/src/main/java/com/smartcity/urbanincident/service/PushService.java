@@ -108,6 +108,18 @@ public class PushService {
         subscriptionRepository.findByEndpoint(endpoint).ifPresent(subscriptionRepository::delete);
     }
 
+    public long countSubscriptions() {
+        return subscriptionRepository.count();
+    }
+
+    public List<PushSubscription> findSubscriptions(String recipientType, Long recipientId) {
+        if ("ADMIN".equals(recipientType)) {
+            return subscriptionRepository.findByRecipientType("ADMIN");
+        }
+        return subscriptionRepository.findByRecipientTypeAndRecipientId(
+                recipientType, recipientId == null ? 0L : recipientId);
+    }
+
     // ------------------------------------------------------------------ sending
 
     public void sendToCitizen(Long citizenId, String title, String body, Long incidentId) {
@@ -123,11 +135,13 @@ public class PushService {
     }
 
     public void sendTo(String recipientType, Long recipientId, String title, String body, Long incidentId) {
-        if (!isConfigured()) return;
+        if (!isConfigured()) {
+            log.warn("Web Push skipped for {}#{}: VAPID keys are not configured", recipientType, recipientId);
+            return;
+        }
         try {
-            List<PushSubscription> subs = "ADMIN".equals(recipientType)
-                    ? subscriptionRepository.findByRecipientType("ADMIN")
-                    : subscriptionRepository.findByRecipientTypeAndRecipientId(recipientType, recipientId == null ? 0L : recipientId);
+            List<PushSubscription> subs = findSubscriptions(recipientType, recipientId);
+            log.info("Web Push dispatch to {}#{}: {} subscription(s), title='{}'", recipientType, recipientId, subs.size(), title);
             if (subs.isEmpty()) return;
             String url = incidentId == null ? frontendBaseUrl + "/urban-incident"
                     : frontendBaseUrl + "/urban-incident/citizen/track/" + incidentId;
@@ -138,11 +152,15 @@ public class PushService {
             for (PushSubscription sub : subs) {
                 try {
                     int status = sendOne(sub, payload);
+                    log.info("Web Push to {}#{} endpoint={} -> HTTP {}", recipientType, recipientId, sub.getEndpoint(), status);
+                    if (status < 200 || status >= 300) {
+                        log.warn("Web Push rejected by endpoint {}: HTTP {}", sub.getEndpoint(), status);
+                    }
                     if (status == 404 || status == 410) {
                         subscriptionRepository.delete(sub); // gone: device unsubscribed
                     }
                 } catch (Exception ex) {
-                    log.warn("Web Push to {} failed: {}", sub.getEndpoint(), ex.getMessage());
+                    log.warn("Web Push to {} failed: {}", sub.getEndpoint(), ex.getMessage(), ex);
                 }
             }
         } catch (Exception ex) {
@@ -203,6 +221,11 @@ public class PushService {
                 .POST(HttpRequest.BodyPublishers.ofByteArray(body))
                 .build();
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
+            String detail = response.body() == null ? "" : response.body().replaceAll("\\s+", " ").trim();
+            if (detail.length() > 300) detail = detail.substring(0, 300);
+            log.warn("Web Push endpoint HTTP {}: {}", response.statusCode(), detail);
+        }
         return response.statusCode();
     }
 
