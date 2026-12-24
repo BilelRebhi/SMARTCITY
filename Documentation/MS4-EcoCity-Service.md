@@ -12,7 +12,9 @@ EcoCity provides CRUD APIs for zones, monitoring stations, readings, thresholds,
 
 The service accepts manually submitted readings. When an active threshold exists and the reading exceeds it, EcoCity creates an alert automatically and publishes a RabbitMQ event. It keeps at most one open alert per station and indicator. Alert status can move from `OPEN` to `ACKNOWLEDGED` and `RESOLVED` (or directly from `OPEN` to `RESOLVED`).
 
-Environmental reports calculate the average and maximum of valid readings for one zone, one indicator, and an inclusive date period. The current implementation does **not** schedule simulated readings, compare zones, or enforce Keycloak authentication. Those are possible future extensions and are not claimed as completed features here.
+Environmental reports calculate the average and maximum of valid readings for one zone, one indicator, and an inclusive date period. Readings are entered manually through the API; the service does not schedule simulated or physical sensor readings.
+
+EcoCity validates Keycloak JWTs. `CITIZEN` can read city APIs; `ENVIRONMENTAL_OPERATOR`, `MUNICIPAL_ADMIN`, and `SYSTEM_ADMIN` can perform write operations; deletes and metrics are restricted to `MUNICIPAL_ADMIN` or `SYSTEM_ADMIN` as configured. The citizen-specific zone-conditions endpoint is currently restricted to environmental staff/admin roles because the project has not yet defined a trusted JWT-to-citizen-ID claim mapping.
 
 ## Actors and data model
 
@@ -38,7 +40,7 @@ Call the Gateway at `http://localhost:8087` when it is running, or the service d
 | Alerts | `GET/POST /api/pollution-alerts`, `GET/DELETE /api/pollution-alerts/{id}`, `PATCH /api/pollution-alerts/{id}/status` | Create a qualifying alert and manage its status |
 | Reports | `GET/POST /api/environmental-reports`, `GET/PUT/DELETE /api/environmental-reports/{id}` | Calculate and query reports by zone, indicator, and period; list can filter by zone, indicator, and period |
 
-The controllers return `201 Created` for successful creates, `200 OK` for reads and updates, and `204 No Content` for successful deletes. Validation errors return `400`; missing records return `404`; business rule conflicts or invalid state changes return `409`; an unavailable MS1 lookup returns `503`. The zone conditions endpoint requires the caller to provide `X-Citizen-Id`. Authentication and role checks are not currently configured in this project.
+The controllers return `201 Created` for successful creates, `200 OK` for reads and updates, and `204 No Content` for successful deletes. Validation errors return `400`; missing records return `404`; business rule conflicts or invalid state changes return `409`; an unavailable MS1 lookup returns `503`. Protected API requests require `Authorization: Bearer <Keycloak access token>`. The zone conditions endpoint also requires `X-Citizen-Id`, and remains staff/admin-only until that ID can be bound to the authenticated citizen.
 
 Swagger UI is available at `http://localhost:8084/swagger-ui.html` when the service is running (or through the Gateway if its route forwards that path).
 
@@ -64,7 +66,7 @@ The service skips creating another alert while that station already has an open 
 
 ## Database and deployment notes
 
-PostgreSQL gives EcoCity relational persistence and transactional updates. The entities model zone/station/reading/alert relationships. `boundary` supports a geographic polygon representation. The application depends on the separately running PostgreSQL, Eureka, and RabbitMQ services for the respective features; only the MS1-dependent endpoint needs the citizen service.
+PostgreSQL gives EcoCity relational persistence and transactional updates. The entities model zone/station/reading/alert relationships. `boundary` supports a geographic polygon representation. The service-local Compose setup starts EcoCity and PostGIS/PostgreSQL; Eureka, RabbitMQ, Keycloak, and (for the citizen-specific conditions endpoint) MS1 remain shared external services. Configure the Keycloak issuer and JWK endpoint with `KEYCLOAK_ISSUER_URI` and `KEYCLOAK_JWK_SET_URI`.
 
 ## Presentation materials
 

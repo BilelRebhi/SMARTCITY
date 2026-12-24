@@ -1,0 +1,100 @@
+package tn.esprit.ecocityservice.ecocity.config;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(controllers = SecurityConfigTest.TestController.class)
+@Import({SecurityConfig.class, SecurityConfigTest.TestController.class, SecurityConfigTest.JwtDecoderTestConfiguration.class})
+class SecurityConfigTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    void requiresAuthenticationForBusinessApi() throws Exception {
+        mockMvc.perform(get("/api/security-test"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void citizenCanReadButCannotWrite() throws Exception {
+        mockMvc.perform(get("/api/security-test").with(jwtWithRoles("CITIZEN")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/security-test").with(jwtWithRoles("CITIZEN")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void environmentalOperatorCanWriteButOnlyAdministratorCanDelete() throws Exception {
+        mockMvc.perform(post("/api/security-test").with(jwtWithRoles("ENVIRONMENTAL_OPERATOR")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(delete("/api/security-test").with(jwtWithRoles("ENVIRONMENTAL_OPERATOR")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(delete("/api/security-test").with(jwtWithRoles("MUNICIPAL_ADMIN")))
+                .andExpect(status().isNoContent());
+    }
+
+    private SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor jwtWithRoles(String... roles) {
+        List<GrantedAuthority> authorities = java.util.Arrays.stream(roles)
+                .map(role -> (GrantedAuthority) new SimpleGrantedAuthority("ROLE_" + role))
+                .toList();
+        return SecurityMockMvcRequestPostProcessors.jwt()
+                .jwt(jwt -> jwt.claim("realm_access", Map.of("roles", List.of(roles))))
+                .authorities(authorities);
+    }
+
+    @RestController
+    @RequestMapping("/api/security-test")
+    public static class TestController {
+        @GetMapping
+        String read() {
+            return "read";
+        }
+
+        @PostMapping
+        String write() {
+            return "write";
+        }
+
+        @DeleteMapping
+        ResponseEntity<Void> delete() {
+            return ResponseEntity.noContent().build();
+        }
+    }
+
+    @TestConfiguration
+    static class JwtDecoderTestConfiguration {
+        @Bean
+        JwtDecoder jwtDecoder() {
+            return token -> {
+                throw new UnsupportedOperationException("JWT decoding is bypassed by test post-processors");
+            };
+        }
+    }
+}
