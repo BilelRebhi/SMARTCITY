@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-ecocity_db}
+      POSTGRES_USER: ${DB_USERNAME:-ecocity_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change-me-local}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - ecocity-postgres-data:/var/lib/postgresql/data
+      - ./database/docker-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  ecocity-service:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8084:8084"
+    environment:
+      SERVER_PORT: 8084
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-ecocity_db}
+      DB_USERNAME: ${DB_USERNAME:-ecocity_user}
+      DB_PASSWORD: ${DB_PASSWORD:-change-me-local}
+      EUREKA_URL: ${EUREKA_URL:-http://host.docker.internal:8761/eureka/}
+      EUREKA_INSTANCE_HOST: ${EUREKA_INSTANCE_HOST:-localhost}
+      EUREKA_PREFER_IP: "false"
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-host.docker.internal}
+      RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
+      RABBITMQ_USER: ${RABBITMQ_USER:-ecocity_user}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-change-me-local}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  ecocity-postgres-data:
