@@ -117,7 +117,7 @@ export class RouteMap implements AfterViewInit, OnDestroy {
     const token = this.revision;
     this.busy.set(true);
     try {
-      const data = await firstValueFrom(this.http.post<Result>('/api/navigation',
+      const data = await firstValueFrom(this.http.post<Result>('/api/mobility/navigation',
         {from:this.points[0],to:this.points[1],inclusive:this.prefs.inclusive},{timeout:25000}));
       if (token !== this.revision) return;
       this.result.set(data);

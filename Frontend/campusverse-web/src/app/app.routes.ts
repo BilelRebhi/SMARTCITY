@@ -17,5 +17,7 @@ export const routes: Routes = [
   // Municipal Services (Bilel)
   { path: 'municipal', canActivate: [requireLogin, allowRoles('ADMIN', 'CITIZEN', 'MUNICIPAL_AGENT')], loadChildren: () => import('./features/municipal/municipal.routes').then(m => m.MUNICIPAL_ROUTES) },
 
+  { path: 'urban-incident', canActivate: [requireLogin, allowRoles('ADMIN', 'CITIZEN', 'MUNICIPAL_AGENT', 'TECHNICIAN')], loadChildren: () => import('./features/urban-incident/urban-incident.routes').then(m => m.URBAN_INCIDENT_ROUTES) },
+  { path: 'mobility', canActivate: [requireLogin, allowRoles('ADMIN', 'CITIZEN', 'MUNICIPAL_AGENT', 'TECHNICIAN')], loadChildren: () => import('./features/smart-mobility/smart-mobility.routes').then(m => m.SMART_MOBILITY_ROUTES) },
   { path: '**', redirectTo: '' }
 ];

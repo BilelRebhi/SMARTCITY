@@ -1,3 +1,4 @@
+import { allowRoles } from '../../auth';
 import { Routes } from '@angular/router';
 import { MunicipalLayoutComponent } from './municipal-layout';
 import { ApplicationComponent } from './pages/application/application';
@@ -13,13 +14,13 @@ export const MUNICIPAL_ROUTES: Routes = [
     component: MunicipalLayoutComponent,
     children: [
       { path: '', component: CatalogueComponent, title: 'Municipal Services | CampusVerse' },
-      { path: 'apply', component: ApplicationComponent, title: 'Apply for Municipal Service | CampusVerse' },
-      { path: 'apply/:serviceId', component: ApplicationComponent, title: 'Apply for Municipal Service | CampusVerse' },
+      { path: 'apply', canActivate: [allowRoles('ADMIN', 'CITIZEN')], component: ApplicationComponent, title: 'Apply for Municipal Service | CampusVerse' },
+      { path: 'apply/:serviceId', canActivate: [allowRoles('ADMIN', 'CITIZEN')], component: ApplicationComponent, title: 'Apply for Municipal Service | CampusVerse' },
       { path: 'track', component: TrackingComponent, title: 'Track Municipal Request | CampusVerse' },
       { path: 'track/:id', component: TrackingComponent, title: 'Track Municipal Request | CampusVerse' },
-      { path: 'portal', component: CitizenPortalComponent, title: 'Citizen Portal | CampusVerse' },
-      { path: 'employee', component: EmployeeDeskComponent, title: 'Employee Validation Desk | CampusVerse' },
-      { path: 'statistics', component: StatisticsComponent, title: 'Municipal Statistics | CampusVerse' }
+      { path: 'portal', canActivate: [allowRoles('ADMIN', 'CITIZEN')], component: CitizenPortalComponent, title: 'Citizen Portal | CampusVerse' },
+      { path: 'employee', canActivate: [allowRoles('ADMIN', 'MUNICIPAL_AGENT')], component: EmployeeDeskComponent, title: 'Employee Validation Desk | CampusVerse' },
+      { path: 'statistics', canActivate: [allowRoles('ADMIN', 'MUNICIPAL_AGENT')], component: StatisticsComponent, title: 'Municipal Statistics | CampusVerse' }
     ]
   }
 ];

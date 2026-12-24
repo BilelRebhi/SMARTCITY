@@ -28,6 +28,7 @@ public class ApiGatewayApplication {
                         .filters(f -> f.rewritePath("/api/mobility/(?<resource>.*)", "/api/${resource}"))
                         .uri(env.getRequiredProperty("services.mobility")))
                 .route("ecocity-service", r -> r.path("/api/ecocity/**")
+                        .filters(f -> f.rewritePath("/api/ecocity/(?<resource>.*)", "/api/${resource}"))
                         .uri(env.getRequiredProperty("services.ecocity")))
                 .route("event-service", r -> r.path("/api/events/**")
                         .uri(env.getRequiredProperty("services.events")))
@@ -35,8 +36,10 @@ public class ApiGatewayApplication {
                         .uri(env.getRequiredProperty("services.municipal")))
                 .route("smart-places-service", r -> r
                         .path("/api/smartPlaces", "/api/smartPlaces/**")
-                        .filters(f -> f.stripPrefix(2))
                         .uri(env.getRequiredProperty("services.smart-places")))
+                .route("relink-service", r -> r.path("/api/relink/**")
+                        .filters(f -> f.rewritePath("/api/relink/(?<resource>.*)", "/api/${resource}"))
+                        .uri(env.getRequiredProperty("services.relink")))
                 .build();
     }
 }

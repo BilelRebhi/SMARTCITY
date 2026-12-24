@@ -33,7 +33,7 @@ class ApiGatewayApplicationTests {
 
     @DynamicPropertySource
     static void configureBackends(DynamicPropertyRegistry registry) throws IOException {
-        for (String service : List.of("citizens", "incidents", "smart-places", "ecocity", "events", "municipal", "mobility")) {
+        for (String service : List.of("citizens", "incidents", "smart-places", "ecocity", "events", "municipal", "mobility", "relink")) {
             HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             backends.put(service, server);
             server.createContext("/", exchange -> {
@@ -88,7 +88,8 @@ class ApiGatewayApplicationTests {
         checkRoute("municipal", "/api/municipal/services");
         checkRoute("mobility", "/api/mobility/roads");
         checkRoute("mobility", "/api/mobility/traffic/1");
-        checkRoute("ecocity", "/api/ecocity");
+        checkRoute("ecocity", "/api/ecocity/zones");
+        checkRoute("relink", "/api/relink/items");
         checkRoute("smart-places", "/api/smartPlaces");
         checkRoute("smart-places", "/api/smartPlaces/facilities");
         for (String path : List.of("incidents", "incidents/3?details=true", "media/phone",
@@ -118,7 +119,7 @@ class ApiGatewayApplicationTests {
         var response = request(path, "valid");
         assertEquals(200, response.statusCode(), path);
         assertEquals(service, response.headers().firstValue("X-Test-Service").orElseThrow());
-        String expected = path.replaceFirst("^/api/mobility/", "/api/").replaceFirst("^/api/smartPlaces/?", "/");
+        String expected = path.replaceFirst("^/api/(mobility|ecocity|relink)/", "/api/");
         assertEquals(expected, response.headers().firstValue("X-Test-Path").orElseThrow());
     }
 

@@ -14,7 +14,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class MobilityService {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api';
+  private readonly base = '/api/mobility';
 
   // ── Road Segments ───────────────────────────────────────────────
   getRoads(status?: RoadStatus): Observable<RoadSegment[]> {
