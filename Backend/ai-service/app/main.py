@@ -10,6 +10,7 @@ from pymongo.database import Database
 from pymongo.errors import DuplicateKeyError, PyMongoError
 
 from app.database import close_mongo_client, get_database, initialize_indexes
+from app.discovery import EurekaRegistration
 from app.events import EventPublisher
 from app.integrations import ServiceClients
 from app.matching import calculate_rule_score
@@ -148,10 +149,16 @@ def create_app(
         app.state.mongo_client = client
         app.state.publisher = publisher or EventPublisher(config)
         app.state.clients = clients or ServiceClients(config)
+        registration = EurekaRegistration(config)
+        app.state.eureka_registration = registration
         try:
+            await registration.start()
             yield
         finally:
-            close_mongo_client(client)
+            try:
+                await registration.stop()
+            finally:
+                close_mongo_client(client)
 
     app = FastAPI(
         title="ReLink Lost & Found Service",

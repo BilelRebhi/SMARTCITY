@@ -8,6 +8,12 @@ class Settings(BaseSettings):
     ms3_base_url: str = ""
     rabbitmq_url: str = ""
     rabbitmq_exchange: str = "relink.events"
+    eureka_url: str = ""
+    eureka_app_name: str = "relink-service"
+    eureka_instance_host: str = "localhost"
+    eureka_instance_port: int = 8090
+    ms1_service_name: str = "citizen-service"
+    ms3_service_name: str = "smart-places-service"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

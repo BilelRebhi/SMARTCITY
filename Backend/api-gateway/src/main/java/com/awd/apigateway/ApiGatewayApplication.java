@@ -32,6 +32,12 @@ public class ApiGatewayApplication {
                               "/api/resolution-confirmations", "/api/resolution-confirmations/**")
                         .uri("lb://urban-incident"))
 
+                // MS7 - ReLink Lost & Found Service
+                .route("relink-service", r -> r
+                        .path("/api/relink/**")
+                        .filters(f -> f.rewritePath("/api/relink/(?<segment>.*)", "/api/${segment}"))
+                        .uri("lb://relink-service"))
+
                 .build();
     }
 }
