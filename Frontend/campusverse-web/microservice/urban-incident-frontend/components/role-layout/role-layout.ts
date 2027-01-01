@@ -73,6 +73,11 @@ export class RoleLayout implements OnInit {
     });
     this.updateTitle();
     this.loadNotifications();
+    // Keep the backend subscription fresh after every restart (H2 is in-memory).
+    void this.push.resync();
+    if (this.push.isIOS && !this.push.isStandalone) {
+      this.pushMsg.set('iPhone: ajoutez cette page à l’écran d’accueil (Partager → Sur l’écran d’accueil), rouvrez l’icône, puis Enable notifications.');
+    }
   }
 
   get unreadCount(): number {

@@ -6,5 +6,9 @@
   "display": "standalone",
   "background_color": "#eaf7ff",
   "theme_color": "#073763",
-  "description": "Report urban incidents, track repairs and get notified when the city responds."
+  "description": "Report urban incidents, track repairs and get notified when the city responds.",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
 }

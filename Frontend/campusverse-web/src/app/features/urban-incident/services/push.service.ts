@@ -66,6 +66,39 @@ export class PushService {
     return true;
   }
 
+  /**
+   * Re-register the existing browser subscription on every app open.
+   * The H2 backend is in-memory and loses rows on restart; without this,
+   * a restarted backend silently has zero targets until the user re-taps
+   * "Enable notifications" (which disappears once permission is granted).
+   */
+  async resync(): Promise<boolean> {
+    if (!this.supported || Notification.permission !== 'granted') return false;
+    try {
+      const registration = await navigator.serviceWorker.getRegistration();
+      if (!registration) return false;
+      const subscription = await registration.pushManager.getSubscription();
+      if (!subscription) return false;
+
+      const session = this.auth.session();
+      const recipient =
+        session?.roleKey === 'technician' ? { recipientType: 'TECHNICIAN', recipientId: session.technicianId ?? 0 } :
+        session?.roleKey === 'admin' || session?.roleKey === 'agent' ? { recipientType: 'ADMIN', recipientId: 0 } :
+        { recipientType: 'CITIZEN', recipientId: session?.citizenId ?? 1 };
+
+      const keys = (subscription.toJSON().keys ?? {}) as { p256dh?: string; auth?: string };
+      await this.http.post('/api/push/subscriptions', {
+        endpoint: subscription.endpoint,
+        p256dh: keys.p256dh,
+        auth: keys.auth,
+        ...recipient
+      }).toPromise();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   private urlBase64ToUint8Array(base64String: string): Uint8Array {
     const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
     const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');

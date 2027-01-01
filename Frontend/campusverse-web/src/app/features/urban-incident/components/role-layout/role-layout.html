@@ -64,6 +64,9 @@
       </div>
 
       <div class="topbar-right">
+        @if (push.supported && push.permission() === 'granted') {
+          <span class="push-on" title="Push notifications are enabled on this device">🔔 Push ON</span>
+        }
         @if (push.supported && push.permission() === 'default') {
           <button type="button" class="push-btn" (click)="enablePush()"
                   [title]="push.isIOS && !push.isStandalone ? 'On iPhone: Share → Add to Home Screen first, then allow notifications (iOS 16.4+)' : 'Allow notifications on this device'">
