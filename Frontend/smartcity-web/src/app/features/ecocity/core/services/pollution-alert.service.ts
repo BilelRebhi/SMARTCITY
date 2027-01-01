@@ -13,8 +13,11 @@ export class PollutionAlertService {
 
   constructor(private http: HttpClient) {}
 
-  getOpenAlerts(): Observable<PollutionAlert[]> {
-    return this.http.get<PollutionAlert[]>(this.apiUrl, { params: { status: AlertStatus.OPEN } });
+  /** Alerts still to handle: OPEN and ACKNOWLEDGED (not RESOLVED). */
+  getActiveAlerts(): Observable<PollutionAlert[]> {
+    return this.http.get<PollutionAlert[]>(this.apiUrl, {
+      params: { status: `${AlertStatus.OPEN},${AlertStatus.ACKNOWLEDGED}` }
+    });
   }
 
   /** Acknowledge or resolve an alert. */

@@ -16,6 +16,14 @@ export class ThresholdService {
     return this.http.get<Threshold[]>(`${this.apiUrl}?active=true`);
   }
 
+  getThresholds(): Observable<Threshold[]> {
+    return this.http.get<Threshold[]>(this.apiUrl);
+  }
+
+  createThreshold(threshold: Threshold): Observable<Threshold> {
+    return this.http.post<Threshold>(this.apiUrl, threshold);
+  }
+
   updateThreshold(id: number, threshold: Threshold): Observable<Threshold> {
     return this.http.put<Threshold>(`${this.apiUrl}/${id}`, threshold);
   }

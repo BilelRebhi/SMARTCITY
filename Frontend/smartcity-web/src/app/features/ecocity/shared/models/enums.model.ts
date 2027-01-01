@@ -24,6 +24,11 @@ export enum AlertSeverity {
   HIGH = 'HIGH'
 }
 
+export enum ThresholdDirection {
+  ABOVE = 'ABOVE',
+  BELOW = 'BELOW'
+}
+
 export enum AlertStatus {
   OPEN = 'OPEN',
   ACKNOWLEDGED = 'ACKNOWLEDGED',

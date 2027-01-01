@@ -10,11 +10,228 @@
     @case ('loading') { <p role="status">Loading monitoring data…</p> }
     @case ('error') { <p role="alert">{{ view.message }}</p> }
     @case ('ready') {
-      <section>
+      @if (auth.staff()) {
+        <section class="management">
+          <h2>Manage environmental monitoring</h2>
+          <p>Automatic readings are generated for every active station and active indicator threshold when the backend simulator is enabled.</p>
+          <p class="hint">To enable it locally, start EcoCity with <code>ECOCITY_SIMULATOR_ENABLED=true</code>.</p>
+          @if (messageScope === 'management' && actionMessage) { <p class="success" role="status">{{ actionMessage }}</p> }
+          @if (messageScope === 'management' && actionError) { <p role="alert">{{ actionError }}</p> }
+          <div class="management-grid">
+            <article>
+              <h3>Create a zone</h3>
+              <form (ngSubmit)="createZone()">
+                <label>Zone name
+                  <input name="zoneName" [(ngModel)]="zoneDraft.name" required maxlength="100">
+                </label>
+                <button type="submit" [disabled]="saving">Create zone</button>
+              </form>
+            </article>
+            <article>
+              <h3>Add a monitoring station</h3>
+              @if (view.zones.length) {
+                <form (ngSubmit)="createStation()">
+                  <label>Zone
+                    <select name="stationZone" [(ngModel)]="stationDraft.zoneId" required>
+                      <option [ngValue]="null" disabled>Select a zone</option>
+                      @for (zone of view.zones; track zone.id) {
+                        <option [ngValue]="zone.id">{{ zone.name }}</option>
+                      }
+                    </select>
+                  </label>
+                  <label>Station code
+                    <input name="stationCode" [(ngModel)]="stationDraft.code" required maxlength="30">
+                  </label>
+                  <label>Station name
+                    <input name="stationName" [(ngModel)]="stationDraft.name" required maxlength="100">
+                  </label>
+                  <div class="field-row">
+                    <label>Latitude
+                      <input name="latitude" type="number" [(ngModel)]="stationDraft.latitude" min="-90" max="90" step="any" required>
+                    </label>
+                    <label>Longitude
+                      <input name="longitude" type="number" [(ngModel)]="stationDraft.longitude" min="-180" max="180" step="any" required>
+                    </label>
+                  </div>
+                  <label>Sampling interval (seconds)
+                    <input name="samplingIntervalSec" type="number" [(ngModel)]="stationDraft.samplingIntervalSec" min="1" step="1" required>
+                  </label>
+                  <button type="submit" [disabled]="saving">Create station</button>
+                </form>
+              } @else {
+                <p>Create a zone before adding a station.</p>
+              }
+            </article>
+            <article>
+              <h3>Set an active threshold</h3>
+              <form (ngSubmit)="createThreshold()">
+                <label>Indicator
+                  <select name="thresholdIndicator" [(ngModel)]="thresholdDraft.indicator">
+                    @for (indicator of indicators; track indicator) { <option [ngValue]="indicator">{{ indicator }}</option> }
+                  </select>
+                </label>
+                <label>Trigger condition
+                  <select name="thresholdDirection" [(ngModel)]="thresholdDraft.direction">
+                    @for (direction of directions; track direction) { <option [ngValue]="direction">{{ direction === 'ABOVE' ? 'Above threshold' : 'Below threshold' }}</option> }
+                  </select>
+                </label>
+                <label>Threshold value ({{ unitForIndicator(thresholdDraft.indicator) }})
+                  <input name="thresholdMaxValue" type="number" [(ngModel)]="thresholdDraft.maxValue" min="0.01" step="any" required>
+                </label>
+                <label>Alert severity
+                  <select name="thresholdSeverity" [(ngModel)]="thresholdDraft.severity">
+                    @for (severity of severities; track severity) { <option [ngValue]="severity">{{ severity }}</option> }
+                  </select>
+                </label>
+                <button type="submit" [disabled]="saving">Create threshold</button>
+              </form>
+            </article>
+          </div>
+          <article class="feed-controls">
+            <h3>Automatic indicator feeds</h3>
+            <p>Edit a threshold, or remove it from the active feed. Removed feeds keep their history but no longer appear in Latest readings. Pausing a station stops all its indicators.</p>
+            <table class="threshold-table">
+              <thead><tr><th>Indicator</th><th>Trigger condition</th><th>Threshold</th><th>Severity</th><th>Feed</th><th>Actions</th></tr></thead>
+              <tbody>
+                @for (threshold of view.thresholds; track threshold.id) {
+                  <tr>
+                    <td>{{ threshold.indicator }}</td>
+                    @if (editingThresholdId === threshold.id) {
+                      <td>
+                        <select name="editDirection" [(ngModel)]="thresholdEditDraft.direction">
+                          @for (direction of directions; track direction) { <option [ngValue]="direction">{{ direction === 'ABOVE' ? 'Above threshold' : 'Below threshold' }}</option> }
+                        </select>
+                      </td>
+                      <td>
+                        <input name="editMaxValue" type="number" [(ngModel)]="thresholdEditDraft.maxValue" min="0.01" step="any" required>
+                        {{ threshold.unit }}
+                      </td>
+                      <td>
+                        <select name="editSeverity" [(ngModel)]="thresholdEditDraft.severity">
+                          <option [ngValue]="null" disabled>Select severity</option>
+                          @for (severity of severities; track severity) { <option [ngValue]="severity">{{ severity }}</option> }
+                        </select>
+                      </td>
+                      <td>{{ threshold.active ? 'Running' : 'Paused' }}</td>
+                      <td>
+                        <button type="button" (click)="saveThreshold(threshold)" [disabled]="saving || thresholdEditDraft.severity === null">Save</button>
+                        <button type="button" class="secondary" (click)="cancelThresholdEdit()" [disabled]="saving">Cancel</button>
+                      </td>
+                    } @else {
+                      <td>{{ threshold.direction === 'BELOW' ? 'Below' : 'Above' }}</td>
+                      <td>{{ threshold.maxValue }} {{ threshold.unit }}</td>
+                      <td>{{ threshold.severity }}</td>
+                      <td>{{ threshold.active ? 'Running' : 'Paused' }}</td>
+                      <td>
+                        <button type="button" class="secondary" (click)="editThreshold(threshold)" [disabled]="saving">Edit</button>
+                        <button type="button" class="secondary" (click)="toggleThreshold(threshold)" [disabled]="saving">
+                          {{ threshold.active ? 'Remove from feed' : 'Resume feed' }}
+                        </button>
+                      </td>
+                    }
+                  </tr>
+                } @empty {
+                  <tr><td colspan="6">No indicator thresholds yet. Create one above to start its automatic readings.</td></tr>
+                }
+              </tbody>
+            </table>
+          </article>
+        </section>
+      } @else {
+        <p class="read-only-note">Your role has read-only access to environmental monitoring.</p>
+      }
+      <section class="my-zone">
+        <div class="section-heading">
+          <h2>My zone</h2>
+          @if (citizenProfileId !== null) {
+            <button type="button" class="secondary" (click)="loadMyZone()" [disabled]="myZone().kind === 'loading'">Refresh my zone</button>
+          }
+        </div>
+        @if (citizenProfileId === null) {
+          <p>To see the air and noise in your neighborhood, open <a href="/citizen-participation">Citizen participation</a> and create or load your profile with its neighborhood.</p>
+        } @else {
+          @let zone = myZone();
+          @switch (zone.kind) {
+            @case ('loading') { <p role="status">Asking the Citizen service for your neighborhood…</p> }
+            @case ('error') { <p role="alert">{{ zone.message }}</p> }
+            @case ('ready') {
+              <p><strong>{{ zone.data.zoneName }}</strong> · {{ zone.data.openAlerts }} open {{ zone.data.openAlerts === 1 ? 'alert' : 'alerts' }}</p>
+              @if (zone.data.latestReadings.length) {
+                <table>
+                  <thead><tr><th>Indicator</th><th>Latest value</th><th>Station</th><th>Recorded at</th></tr></thead>
+                  <tbody>
+                    @for (reading of zone.data.latestReadings; track reading.indicator) {
+                      <tr>
+                        <td>{{ reading.indicator }}</td>
+                        <td>{{ reading.value }} {{ reading.unit }}</td>
+                        <td>{{ reading.stationCode }}</td>
+                        <td>{{ reading.recordedAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              } @else { <p>No readings in your zone yet.</p> }
+            }
+          }
+        }
+      </section>
+      <section class="compare">
+        <h2>Compare neighborhoods</h2>
+        @if (view.zones.length < 2) {
+          <p>At least two zones are needed to compare neighborhoods.</p>
+        } @else {
+          <form class="compare-form" (ngSubmit)="compareZones()">
+            <fieldset>
+              <legend>Zones</legend>
+              @for (zone of view.zones; track zone.id) {
+                <label class="check">
+                  <input type="checkbox" [checked]="isSelectedForComparison(zone.id)"
+                         (change)="toggleComparedZone(zone.id, $any($event.target).checked)">
+                  {{ zone.name }}
+                </label>
+              }
+            </fieldset>
+            <label>Indicator
+              <select name="compareIndicator" [(ngModel)]="compareDraft.indicator">
+                @for (indicator of indicators; track indicator) { <option [ngValue]="indicator">{{ indicator }}</option> }
+              </select>
+            </label>
+            <label>From <input name="compareFrom" type="date" [(ngModel)]="compareDraft.from"></label>
+            <label>To <input name="compareTo" type="date" [(ngModel)]="compareDraft.to"></label>
+            <button type="submit" [disabled]="comparison().kind === 'loading'">Compare</button>
+          </form>
+          <p class="hint">Without dates, the last 7 days are compared. Only valid readings are counted.</p>
+          @if (comparison(); as result) {
+            @switch (result.kind) {
+              @case ('loading') { <p role="status">Comparing zones…</p> }
+              @case ('error') { <p role="alert">{{ result.message }}</p> }
+              @case ('ready') {
+                <p>{{ result.data.indicator }} from {{ result.data.from }} to {{ result.data.to }}</p>
+                <table class="comparison-table">
+                  <thead><tr><th>Zone</th><th>Average</th><th>Maximum</th><th>Latest</th><th>Readings</th><th>Open alerts</th></tr></thead>
+                  <tbody>
+                    @for (row of result.data.zones; track row.zoneId) {
+                      <tr>
+                        <td>{{ row.zoneName }}</td>
+                        <td>{{ formatValue(row.average, result.data.unit) }}</td>
+                        <td>{{ formatValue(row.max, result.data.unit) }}</td>
+                        <td>{{ formatValue(row.latest, result.data.unit) }}</td>
+                        <td>{{ row.readingCount }}</td>
+                        <td>{{ row.openAlerts }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            }
+          }
+        }
+      </section>
+      <section class="latest-readings">
         <h2>Latest readings</h2>
         @if (view.latestReadings.length) {
           <table>
-            <thead><tr><th>Station</th><th>Zone</th><th>Indicator</th><th>Latest value</th><th>Limit</th><th>Condition</th></tr></thead>
+            <thead><tr><th>Station</th><th>Zone</th><th>Indicator</th><th>Latest value</th><th>Limit</th><th>Condition</th>@if (auth.roles().includes('ADMIN')) { <th>Action</th> }</tr></thead>
             <tbody>
               @for (reading of view.latestReadings; track reading.key) {
                 <tr>
@@ -22,30 +239,217 @@
                   <td>{{ reading.zoneName }}</td>
                   <td>{{ reading.indicator }}</td>
                   <td>{{ reading.value }} {{ reading.unit }}</td>
-                  <td>{{ reading.threshold === undefined ? 'No limit set' : reading.threshold + ' ' + reading.unit }}</td>
+                  <td>{{ reading.threshold === undefined ? 'No limit set' : (reading.thresholdDirection === 'BELOW' ? 'Minimum ' : 'Maximum ') + reading.threshold + ' ' + reading.unit }}</td>
                   <td><span [class]="'reading-status ' + reading.status">{{ readingStatusLabel(reading.status) }}</span></td>
+                  @if (auth.roles().includes('ADMIN')) {
+                    <td>
+                      @if (reading.id !== undefined) {
+                        <button type="button" class="secondary" (click)="deleteReading(reading)" [disabled]="saving">Delete</button>
+                      }
+                    </td>
+                  }
                 </tr>
               }
             </tbody>
           </table>
-        } @else { <p>No readings yet. Enable the EcoCity virtual sensor for an active station and threshold.</p> }
+        } @else { <p>No latest readings for active feeds. Enable the simulator and make sure a station and indicator threshold are active.</p> }
       </section>
-      <section>
-        <h2>Open pollution alerts ({{ view.alerts.length }})</h2>
-        @for (alert of view.alerts; track alert.id) {
-          <p><strong>{{ alert.severity }} · {{ alert.indicator }}</strong>
-            {{ view.zoneNames.get(alert.zoneId) || 'Zone ' + alert.zoneId }}
-            — {{ alert.value }} (threshold {{ alert.thresholdValue }})</p>
-        } @empty { <p>No open alerts.</p> }
+      <section class="alerts">
+        <h2>Active pollution alerts ({{ view.alerts.length }})</h2>
+        @if (auth.staff()) {
+          <p class="hint">Acknowledge an alert when you start handling it; resolve it when the pollution is over. Resolving notifies the other services through RabbitMQ.</p>
+        }
+        @if (messageScope === 'alerts' && actionMessage) { <p class="success" role="status">{{ actionMessage }}</p> }
+        @if (messageScope === 'alerts' && actionError) { <p role="alert">{{ actionError }}</p> }
+        @if (view.alerts.length) {
+          <table class="alert-table">
+            <thead><tr><th>Severity</th><th>Indicator</th><th>Zone</th><th>Reading</th><th>Raised</th><th>Status</th>@if (auth.staff()) { <th>Actions</th> }</tr></thead>
+            <tbody>
+              @for (alert of view.alerts; track alert.id) {
+                <tr>
+                  <td>{{ alert.severity }}</td>
+                  <td>{{ alert.indicator }}</td>
+                  <td>{{ view.zoneNames.get(alert.zoneId) || 'Zone ' + alert.zoneId }}</td>
+                  <td>{{ alert.value }} {{ unitForIndicator(alert.indicator) }}
+                    <small class="limit-note">{{ (alert.thresholdDirection ?? view.thresholdDirections.get(alert.thresholdId)) === 'BELOW' ? 'below' : 'above' }} {{ alert.thresholdValue }}</small></td>
+                  <td>{{ alert.triggeredAt | date: 'dd/MM HH:mm' }}</td>
+                  <td><span [class]="'alert-status ' + (alert.status === 'ACKNOWLEDGED' ? 'acknowledged' : 'open')">{{ alert.status === 'ACKNOWLEDGED' ? 'Acknowledged' : 'Open' }}</span></td>
+                  @if (auth.staff()) {
+                    <td>
+                      @if (alert.status !== 'ACKNOWLEDGED') {
+                        <button type="button" class="secondary" (click)="acknowledgeAlert(alert)" [disabled]="saving">Acknowledge</button>
+                      }
+                      <button type="button" (click)="resolveAlert(alert)" [disabled]="saving">Resolve</button>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else { <p>No active alerts.</p> }
+      </section>
+      <section class="history">
+        <h2>History &amp; trends</h2>
+        @if (view.stations.length) {
+          <form class="compare-form" (ngSubmit)="loadHistory(view.stations, view.thresholds)">
+            <label>Station
+              <select name="historyStation" [(ngModel)]="historyDraft.stationId" required>
+                <option [ngValue]="null" disabled>Select a station</option>
+                @for (station of view.stations; track station.id) { <option [ngValue]="station.id">{{ station.name }}</option> }
+              </select>
+            </label>
+            <label>Indicator
+              <select name="historyIndicator" [(ngModel)]="historyDraft.indicator">
+                @for (indicator of indicators; track indicator) { <option [ngValue]="indicator">{{ indicator }}</option> }
+              </select>
+            </label>
+            <label>Period
+              <select name="historyHours" [(ngModel)]="historyDraft.hours">
+                @for (period of historyPeriods; track period.hours) { <option [ngValue]="period.hours">{{ period.label }}</option> }
+              </select>
+            </label>
+            <button type="submit" [disabled]="history().kind === 'loading'">Show history</button>
+          </form>
+          @if (history(); as result) {
+            @switch (result.kind) {
+              @case ('loading') { <p role="status">Loading the history…</p> }
+              @case ('error') { <p role="alert">{{ result.message }}</p> }
+              @case ('ready') {
+                @let h = result.data;
+                <h3 class="chart-title">{{ h.title }}</h3>
+                @if (h.count) {
+                  <p class="hint">{{ h.count }} readings · min {{ h.min }} · average {{ h.average }} · max {{ h.max }} {{ h.unit }}
+                    @if (h.limit !== null) { · {{ h.breaches }} {{ h.direction === 'BELOW' ? 'below' : 'above' }} the {{ h.limit }} {{ h.unit }} limit }</p>
+                  @let hover = hoverPoint(h);
+                  <div class="chart">
+                    <svg [attr.viewBox]="'0 0 ' + chart.width + ' ' + chart.height" role="img" tabindex="0"
+                         [attr.aria-label]="h.title + ': ' + h.count + ' readings from ' + h.min + ' to ' + h.max + ' ' + h.unit + '. Use the arrow keys to read the values.'"
+                         (keydown)="moveHover($event, h)" (blur)="hoverIndex.set(null)">
+                      @for (tick of h.yTicks; track tick.label) {
+                        <line class="grid" [attr.x1]="chart.left" [attr.x2]="chart.width - chart.right" [attr.y1]="tick.y" [attr.y2]="tick.y" />
+                        <text class="tick" [attr.x]="chart.left - 8" [attr.y]="tick.y + 4" text-anchor="end">{{ tick.label }}</text>
+                      }
+                      <path class="series" [attr.d]="h.path" />
+                      <!-- Drawn after the readings so the limit stays visible over dense data. -->
+                      @if (h.limitY !== null) {
+                        <line class="limit" [attr.x1]="chart.left" [attr.x2]="chart.width - chart.right" [attr.y1]="h.limitY" [attr.y2]="h.limitY" />
+                        <text class="limit-label" [attr.x]="chart.width - chart.right" [attr.y]="h.limitY - 6" text-anchor="end">Limit {{ h.limit }} {{ h.unit }} ({{ h.direction === 'BELOW' ? 'alert below' : 'alert above' }})</text>
+                      }
+                      <text class="tick" [attr.x]="chart.left" [attr.y]="chart.height - 8">{{ h.startLabel }}</text>
+                      <text class="tick" [attr.x]="chart.width - chart.right" [attr.y]="chart.height - 8" text-anchor="end">{{ h.endLabel }}</text>
+                      @if (hover) {
+                        <line class="crosshair" [attr.x1]="hover.x" [attr.x2]="hover.x" [attr.y1]="chart.top" [attr.y2]="chart.height - chart.bottom" />
+                        <circle class="marker" [attr.cx]="hover.x" [attr.cy]="hover.y" r="4" />
+                      }
+                      <rect class="hit" [attr.x]="chart.left" [attr.y]="chart.top" [attr.width]="chart.width - chart.left - chart.right"
+                            [attr.height]="chart.height - chart.top - chart.bottom"
+                            (pointermove)="onChartPointer($event, h)" (pointerleave)="hoverIndex.set(null)" />
+                    </svg>
+                    @if (hover) {
+                      <div class="chart-tooltip" [style.left.%]="hover.x / chart.width * 100" [style.top.%]="hover.y / chart.height * 100">
+                        <strong>{{ hover.value }} {{ h.unit }}</strong><span>{{ hover.time }}</span>
+                      </div>
+                    }
+                  </div>
+                  <table class="history-table">
+                    <caption>Latest {{ h.newest.length }} readings</caption>
+                    <thead><tr><th>Recorded at</th><th>Value</th><th>Quality</th></tr></thead>
+                    <tbody>
+                      @for (reading of h.newest; track reading.id) {
+                        <tr><td>{{ reading.recordedAt | date: 'dd/MM/yyyy HH:mm:ss' }}</td><td>{{ reading.value }} {{ reading.unit }}</td><td>{{ reading.quality }}</td></tr>
+                      }
+                    </tbody>
+                  </table>
+                } @else { <p>No readings for this station and indicator in this period.</p> }
+              }
+            }
+          }
+        } @else { <p>No monitoring stations yet.</p> }
+      </section>
+      <section class="reports">
+        <h2>Environmental reports ({{ view.reports.length }})</h2>
+        @if (auth.staff()) {
+          <form class="compare-form" (ngSubmit)="generateReport()">
+            <label>Zone
+              <select name="reportZone" [(ngModel)]="reportDraft.zoneId" required>
+                <option [ngValue]="null" disabled>Select a zone</option>
+                @for (zone of view.zones; track zone.id) { <option [ngValue]="zone.id">{{ zone.name }}</option> }
+              </select>
+            </label>
+            <label>Indicator
+              <select name="reportIndicator" [(ngModel)]="reportDraft.indicator">
+                @for (indicator of indicators; track indicator) { <option [ngValue]="indicator">{{ indicator }}</option> }
+              </select>
+            </label>
+            <label>From <input name="reportStart" type="date" [(ngModel)]="reportDraft.periodStart" required></label>
+            <label>To <input name="reportEnd" type="date" [(ngModel)]="reportDraft.periodEnd" required></label>
+            <button type="submit" [disabled]="saving || reportDraft.zoneId === null">Generate report</button>
+          </form>
+          <p class="hint">The report stores the average and the maximum of the valid readings of the zone over the period.</p>
+          @if (messageScope === 'reports' && actionMessage) { <p class="success" role="status">{{ actionMessage }}</p> }
+          @if (messageScope === 'reports' && actionError) { <p role="alert">{{ actionError }}</p> }
+        }
+        @if (view.reports.length) {
+          <table class="report-table">
+            <thead><tr><th>Zone</th><th>Indicator</th><th>Period</th><th>Average</th><th>Maximum</th></tr></thead>
+            <tbody>
+              @for (report of view.reports; track report.id) {
+                <tr>
+                  <td>{{ report.zoneName || view.zoneNames.get(report.zoneId) || 'Zone ' + report.zoneId }}</td>
+                  <td>{{ report.indicator }}</td>
+                  <td>{{ report.periodStart | date: 'dd/MM/yyyy' }} – {{ report.periodEnd | date: 'dd/MM/yyyy' }}</td>
+                  <td>{{ report.avgValue | number: '1.0-1' }} {{ unitForIndicator(report.indicator) }}</td>
+                  <td>{{ report.maxValue | number: '1.0-1' }} {{ unitForIndicator(report.indicator) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else { <p>No reports yet.</p> }
       </section>
       <section>
         <h2>Monitoring stations ({{ view.stations.length }})</h2>
         @if (view.stations.length) {
-          <table>
-            <thead><tr><th>Station</th><th>Zone</th><th>Status</th></tr></thead>
+          <table class="station-table">
+            <thead><tr><th>Station</th><th>Zone</th><th>Coordinates</th><th>Interval</th><th>Status</th>@if (auth.staff()) { <th>Sensor control</th> }</tr></thead>
             <tbody>
               @for (station of view.stations; track station.id) {
-                <tr><td>{{ station.name }}</td><td>{{ view.zoneNames.get(station.zoneId) || station.zoneId }}</td><td>{{ station.status }}</td></tr>
+                <tr>
+                  @if (editingStationId === station.id) {
+                    <td class="station-edit-fields">
+                      <label>Code<input name="editStationCode" [(ngModel)]="stationEditDraft.code" required maxlength="30"></label>
+                      <label>Name<input name="editStationName" [(ngModel)]="stationEditDraft.name" required maxlength="100"></label>
+                    </td>
+                    <td>
+                      <select name="editStationZone" [(ngModel)]="stationEditDraft.zoneId" required>
+                        @for (zone of view.zones; track zone.id) { <option [ngValue]="zone.id">{{ zone.name }}</option> }
+                      </select>
+                    </td>
+                    <td class="station-edit-fields">
+                      <label>Latitude<input name="editStationLatitude" type="number" [(ngModel)]="stationEditDraft.latitude" min="-90" max="90" step="any" required></label>
+                      <label>Longitude<input name="editStationLongitude" type="number" [(ngModel)]="stationEditDraft.longitude" min="-180" max="180" step="any" required></label>
+                    </td>
+                    <td><input name="editStationInterval" type="number" [(ngModel)]="stationEditDraft.samplingIntervalSec" min="1" step="1" required> sec</td>
+                  } @else {
+                    <td>{{ station.name }}<small class="station-code">{{ station.code }}</small></td>
+                    <td>{{ view.zoneNames.get(station.zoneId) || station.zoneId }}</td>
+                    <td>{{ station.latitude }}, {{ station.longitude }}</td>
+                    <td>{{ station.samplingIntervalSec }} sec</td>
+                  }
+                  <td>{{ station.status }}</td>
+                  @if (auth.staff()) {
+                    <td>
+                      @if (editingStationId === station.id) {
+                        <button type="button" (click)="saveStation(station)" [disabled]="saving">Save</button>
+                        <button type="button" class="secondary" (click)="cancelStationEdit()" [disabled]="saving">Cancel</button>
+                      } @else {
+                        <button type="button" class="secondary" (click)="editStation(station)" [disabled]="saving">Edit</button>
+                        <button type="button" class="secondary" (click)="toggleStation(station)" [disabled]="saving">
+                          {{ station.status === 'ACTIVE' ? 'Remove from feed' : 'Resume feed' }}
+                        </button>
+                      }
+                    </td>
+                  }
+                </tr>
               }
             </tbody>
           </table>
@@ -54,7 +458,7 @@
       <section>
         <h2>Zones ({{ view.zones.length }})</h2>
         @for (zone of view.zones; track zone.id) {
-          <p>{{ zone.name }} · {{ zone.district }}</p>
+          <p>{{ zone.name }}@if (zone.district) { · {{ zone.district }} }</p>
         } @empty { <p>No zones yet.</p> }
       </section>
     }

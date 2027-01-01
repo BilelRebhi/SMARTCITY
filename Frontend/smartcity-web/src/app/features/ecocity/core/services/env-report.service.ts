@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { EnvReport } from '../../shared/models/env-report.model';
+import { EnvReport, EnvReportRequest } from '../../shared/models/env-report.model';
 import { ECOCITY_API } from '../../ecocity-api';
 
 @Injectable({
@@ -12,7 +12,12 @@ export class EnvReportService {
 
   constructor(private http: HttpClient) {}
 
-  generateReport(report: EnvReport): Observable<EnvReport> {
-    return this.http.post<EnvReport>(this.apiUrl, report);
+  getReports(): Observable<EnvReport[]> {
+    return this.http.get<EnvReport[]>(this.apiUrl);
+  }
+
+  /** MS4 calculates the average and maximum of the valid readings of the period and stores the report. */
+  generateReport(request: EnvReportRequest): Observable<EnvReport> {
+    return this.http.post<EnvReport>(this.apiUrl, request);
   }
 }

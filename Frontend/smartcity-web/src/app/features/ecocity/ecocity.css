@@ -17,3 +17,35 @@ p { margin:.6rem 0; }
 .reading-status.near-limit { color:#805600; background:#fff2cc; }
 .reading-status.alert { color:#9c1c1c; background:#fde8e7; }
 .reading-status.unconfigured, .reading-status.check { color:#465466; background:#e9eef3; }
+.management { border-color:#a9d8ca; }
+.management-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:1rem; margin-top:1rem; }
+.management-grid article { min-width:0; padding:1rem; border:1px solid var(--border); border-radius:10px; }
+.management-grid h3 { margin:0 0 .8rem; font-size:1rem; }
+.management-grid form { display:grid; gap:.75rem; }
+.management-grid label { display:grid; gap:.35rem; font-size:.9rem; font-weight:600; }
+.management-grid input, .management-grid select { width:100%; min-width:0; box-sizing:border-box; padding:.6rem; border:1px solid var(--border); border-radius:6px; background:var(--card); color:inherit; }
+.field-row { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+.management-grid button { justify-self:start; }
+.hint { color:var(--muted,#5f7180); font-size:.9rem; }
+.feed-controls { margin-top:1rem; }
+.threshold-table { min-width:720px; }
+.threshold-table input, .threshold-table select { max-width:190px; padding:.5rem; border:1px solid var(--border); border-radius:6px; background:var(--card); color:inherit; }
+.threshold-table button { margin:.15rem; }
+.station-table { min-width:860px; }
+.station-table input, .station-table select { max-width:180px; padding:.5rem; border:1px solid var(--border); border-radius:6px; background:var(--card); color:inherit; }
+.station-table button { margin:.15rem; }
+.station-edit-fields { display:grid; gap:.35rem; }
+.station-edit-fields label { display:grid; gap:.2rem; color:var(--muted,#5f7180); font-size:.8rem; }
+.station-code { display:block; color:var(--muted,#5f7180); }
+.secondary { background:#e9eef3; color:#203142; }
+.success { color:#17643a; }
+.read-only-note { margin:1rem 0 0; color:var(--muted,#5f7180); }
+.section-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; }
+.section-heading h2 { margin:0; }
+.compare-form { display:flex; flex-wrap:wrap; align-items:flex-end; gap:.75rem 1rem; }
+.compare-form fieldset { flex:1 1 100%; display:flex; flex-wrap:wrap; gap:.4rem 1.2rem; margin:0; padding:.6rem .8rem; border:1px solid var(--border); border-radius:8px; }
+.compare-form legend { font-size:.9rem; font-weight:600; }
+.compare-form label { display:grid; gap:.35rem; font-size:.9rem; font-weight:600; }
+.compare-form label.check { display:flex; align-items:center; gap:.4rem; font-weight:400; white-space:nowrap; }
+.compare-form select, .compare-form input[type=date] { padding:.55rem; border:1px solid var(--border); border-radius:6px; background:var(--card); color:inherit; }
+.comparison-table { min-width:640px; margin-top:.5rem; }

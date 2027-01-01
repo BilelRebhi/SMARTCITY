@@ -1,4 +1,4 @@
-import { AlertSeverity, Indicator } from './enums.model';
+import { AlertSeverity, Indicator, ThresholdDirection } from './enums.model';
 
 export interface Threshold {
   id?: number;
@@ -6,5 +6,6 @@ export interface Threshold {
   maxValue: number;
   unit: string;
   severity: AlertSeverity;
+  direction: ThresholdDirection;
   active: boolean;
 }
