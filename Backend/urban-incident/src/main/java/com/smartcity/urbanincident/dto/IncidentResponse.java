@@ -56,6 +56,9 @@ public class IncidentResponse {
     private java.time.LocalDate plannedDate;
     /** Safety danger flagged by the citizen ("Someone could get hurt"). */
     private boolean danger;
+    /** Root Cause Detective: linked common-cause event, if any. */
+    private Long urbanEventId;
+    private String structuredDetails;
 
     public static IncidentResponse from(Incident incident) {
         if (incident == null) {
@@ -102,6 +105,8 @@ public class IncidentResponse {
                 .recurringFailure(incident.getRecurrenceCount() >= 3)
                 .plannedDate(plannedDate)
                 .danger(incident.isDanger())
+                .urbanEventId(incident.getUrbanEventId())
+                .structuredDetails(incident.getStructuredDetails())
                 .build();
     }
 }

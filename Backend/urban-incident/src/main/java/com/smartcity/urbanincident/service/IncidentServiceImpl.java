@@ -51,6 +51,8 @@ public class IncidentServiceImpl implements IncidentService {
     private final MobilityClient mobilityClient;
     private final IncidentProducer incidentProducer;
     private final MediaStorageService mediaStorageService;
+    private final EvidenceService evidenceService;
+    private final UrbanEventService urbanEventService;
 
     @Override
     public Incident createIncident(Incident incident) {
@@ -70,6 +72,7 @@ public class IncidentServiceImpl implements IncidentService {
         incident.setCitizenName(request.getCitizenName());
         incident.setPhotoUrls(request.getPhotoUrls() == null ? new ArrayList<>() : request.getPhotoUrls());
         incident.setDanger(request.isDanger());
+        incident.setStructuredDetails(request.getStructuredDetails());
         incident.setStatus(IncidentStatus.REPORTED);
         return IncidentResponse.from(reportEntity(incident));
     }
@@ -90,6 +93,26 @@ public class IncidentServiceImpl implements IncidentService {
                 saved.getId()
         ));
         notifyMobilityIfTrafficRelated(saved);
+        // Evidence fingerprints for every photo URL already attached.
+        if (saved.getPhotoUrls() != null) {
+            for (String url : saved.getPhotoUrls()) {
+                try {
+                    evidenceService.register(saved.getId(), url);
+                } catch (Exception ignored) {
+                    // Evidence is best-effort; never block a citizen report.
+                }
+            }
+        }
+        // Root Cause Detective: a new report may complete a common-cause cluster.
+        try {
+            urbanEventService.detectEvents();
+            Incident refreshed = incidentRepository.findById(saved.getId()).orElse(saved);
+            if (refreshed.getUrbanEventId() != null) {
+                saved.setUrbanEventId(refreshed.getUrbanEventId());
+            }
+        } catch (Exception ignored) {
+            // Detection is best-effort.
+        }
         return saved;
     }
 
@@ -100,7 +123,15 @@ public class IncidentServiceImpl implements IncidentService {
             incident.setPhotoUrls(new ArrayList<>());
         }
         incident.getPhotoUrls().addAll(photoUrls);
-        return IncidentResponse.from(incidentRepository.save(incident));
+        Incident saved = incidentRepository.save(incident);
+        for (String url : photoUrls) {
+            try {
+                evidenceService.register(id, url);
+            } catch (Exception ignored) {
+                // best-effort evidence registration
+            }
+        }
+        return IncidentResponse.from(saved);
     }
 
     @Override
