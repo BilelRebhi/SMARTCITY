@@ -51,3 +51,6 @@
 .ev-group ul, .triage-reasons { margin:.35rem 0 0; padding-left:1.15rem; color:#41678a; font-size:.88rem; font-weight:700; line-height:1.55; }
 .triage-note { margin:.55rem 0 0 !important; font-size:.82rem; font-weight:700; color:#7a5510; background:#fff7e8; border:1.5px dashed #ffb020; border-radius:10px; padding:.45rem .65rem; }
 .triage-apply { margin-top:.85rem; }
+.field-error-card { margin-top:.5rem; font-weight:800; color:#b02a3f; background:#fff0f3; border:1.5px solid #ff5d73; border-radius:12px; padding:.6rem .8rem; font-size:.86rem; animation:shakeField .4s ease; }
+.field-invalid { border-color:#ff5d73 !important; box-shadow:0 0 0 4px rgba(255,93,115,.15); }
+@keyframes shakeField { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-4px); } 75% { transform:translateX(4px); } }

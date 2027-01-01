@@ -6,11 +6,12 @@ import { Incident } from '../../../models/urban-incident.model';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
 import { CitizenApiService } from '../../../services/citizen-api.service';
 import { MiniMap } from '../../../components/mini-map/mini-map';
+import { City3d } from '../../../components/city-3d/city-3d';
 
 /** Citizen home: my counters, live map of my reports and quick actions. */
 @Component({
   selector: 'app-citizen-dashboard',
-  imports: [RouterLink, DatePipe, MiniMap],
+  imports: [RouterLink, DatePipe, MiniMap, City3d],
   templateUrl: './citizen-dashboard.html',
   styleUrls: ['./citizen-dashboard.css', '../../../shared/urban-shared.css']
 })

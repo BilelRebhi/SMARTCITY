@@ -102,16 +102,19 @@
             <p class="muted">The technician recorded a result with an “after” photo. Is it really fixed?</p>
 
             @if (afterPhoto()) {
-              <div class="ba-slider">
+              <div class="ba-slider" role="slider" aria-label="Compare before and after photos"
+                   [attr.aria-valuenow]="comparePct()" aria-valuemin="0" aria-valuemax="100" tabindex="0"
+                   (pointerdown)="startBaDrag($event)" (pointermove)="moveBaDrag($event)" (pointerup)="stopBaDrag()" (pointerleave)="stopBaDrag()"
+                   (keydown.arrowLeft)="clampCompare(-5)"
+                   (keydown.arrowRight)="clampCompare(5)">
                 <img class="ba-img before" [src]="beforePhoto() || afterPhoto()" alt="Before">
                 <img class="ba-img after" [src]="afterPhoto()" alt="After"
-                     [style.clip-path]="'inset(0 ' + (100 - comparePct()) + '% 0 0)'">
+                     [style.width.%]="comparePct()">
                 <span class="ba-tag before-tag">Before</span>
                 <span class="ba-tag after-tag">After</span>
-                <input type="range" class="ba-range" min="0" max="100" [ngModel]="comparePct()"
-                       (ngModelChange)="comparePct.set($event)" name="compare" aria-label="Compare before and after">
+                <span class="ba-handle" [style.left.%]="comparePct()" aria-hidden="true"><span class="ba-knob">‹ ›</span></span>
               </div>
-              <small class="muted">Drag to compare before / after</small>
+              <small class="muted">Drag the handle (or tap the slider) to compare before / after — {{ comparePct() }}% after</small>
             }
 
             <label for="feedback" style="margin-top:.8rem">Your feedback (optional)</label>

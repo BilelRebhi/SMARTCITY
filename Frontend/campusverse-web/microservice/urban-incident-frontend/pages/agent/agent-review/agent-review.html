@@ -187,9 +187,14 @@
             <input id="reviewedBy" [(ngModel)]="reviewedBy" name="reviewedBy" placeholder="Agent name">
           </div>
           @if (decision === 'REJECT') {
-            <div>
+            <div class="full field-error-wrap">
               <label for="reason">Rejection reason *</label>
-              <input id="reason" [(ngModel)]="rejectionReason" name="rejectionReason" placeholder="Why is this report refused?">
+              <input id="reason" [(ngModel)]="rejectionReason" name="rejectionReason"
+                     [class.field-invalid]="reasonMissing && (reasonError() || submitting())"
+                     (ngModelChange)="onReasonInput()" placeholder="Why is this report refused? (required)">
+              @if ((reasonError() || submitting()) && reasonMissing) {
+                <p class="field-error-card" role="alert">⚠ A rejection reason is required — the citizen will see it. Please write a short, honest explanation before rejecting.</p>
+              }
             </div>
           }
         </div>
@@ -197,7 +202,7 @@
         <button type="submit" class="u-btn u-btn-block"
                 [class.u-btn-green]="decision === 'ACCEPT'"
                 [class.u-btn-red]="decision === 'REJECT'"
-                [disabled]="submitting()">
+                [disabled]="submitting() || !category.trim() || reasonMissing">
           @if (submitting()) {
             <span class="u-spin"></span> Saving…
           } @else if (decision === 'ACCEPT') {

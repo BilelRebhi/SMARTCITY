@@ -84,6 +84,10 @@ export class CitizenTrack implements OnInit {
     });
   }
 
+  clampCompare(delta: number): void {
+    this.comparePct.set(Math.max(2, Math.min(98, this.comparePct() + delta)));
+  }
+
   stepIndex(inc: Incident): number {
     const map: Record<string, number> = {
       REPORTED: 0, UNDER_REVIEW: 1, ACCEPTED: 1, REJECTED: 1, ASSIGNED: 2, REOPENED: 2,
@@ -96,6 +100,27 @@ export class CitizenTrack implements OnInit {
     if (status === 'RESOLVED') return 'TO VERIFY';
     if (status === 'CLOSED') return 'CLOSED ✓ FIXED';
     return status.replace('_', ' ');
+  }
+
+  private baDragging = false;
+
+  startBaDrag(event: PointerEvent): void {
+    this.baDragging = true;
+    this.moveBaDrag(event);
+  }
+
+  moveBaDrag(event: PointerEvent): void {
+    if (!this.baDragging) return;
+    const target = (event.currentTarget as HTMLElement) || (event.target as HTMLElement).closest('.ba-slider') as HTMLElement;
+    const host = target || document.querySelector('.ba-slider') as HTMLElement;
+    if (!host) return;
+    const rect = host.getBoundingClientRect();
+    const pct = ((event.clientX - rect.left) / rect.width) * 100;
+    this.comparePct.set(Math.max(2, Math.min(98, Math.round(pct))));
+  }
+
+  stopBaDrag(): void {
+    this.baDragging = false;
   }
 
   onVerifyFilesSelected(event: Event): void {

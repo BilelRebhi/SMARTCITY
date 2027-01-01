@@ -456,3 +456,15 @@ input[type="range"].u-range::-webkit-slider-thumb {
   transition: color .15s;
 }
 .back-link:hover { color: #38d9e0; }
+
+/* -- WOW layer : tilt 3D léger + entrées en cascade sur les cartes -- */
+.u-card, .u-item, .event-card { transform-style: preserve-3d; transition: transform .35s cubic-bezier(.2,.8,.3,1), box-shadow .35s ease, border-color .25s ease; }
+.u-card:hover, .u-item.clickable:hover { transform: translateY(-5px) rotateX(1.2deg) rotateY(-1deg); box-shadow: 0 26px 44px -20px rgba(8,145,178,.38), 0 4px 14px -6px rgba(15,36,54,.12); }
+.u-list > * { animation: cardRise .55s cubic-bezier(.2,.8,.3,1) backwards; }
+.u-list > *:nth-child(2) { animation-delay: .06s; } .u-list > *:nth-child(3) { animation-delay: .12s; }
+.u-list > *:nth-child(4) { animation-delay: .18s; } .u-list > *:nth-child(5) { animation-delay: .24s; }
+@keyframes cardRise { from { opacity: 0; transform: translateY(16px) rotateX(4deg); } to { opacity: 1; transform: none; } }
+.u-btn { transition: transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease, filter .2s ease; }
+.u-btn:active { transform: scale(.96); }
+.u-stat { transition: transform .3s cubic-bezier(.2,.8,.3,1), box-shadow .3s ease; }
+.u-stat:hover { transform: translateY(-5px) rotateX(2deg) scale(1.02); }

@@ -41,6 +41,15 @@ export class AgentReview implements OnInit {
   severity: Severity = 'MODERATE';
   rejectionReason = '';
   reviewedBy = 'Nadia Agent';
+  readonly reasonError = signal<string | null>(null);
+
+  get reasonMissing(): boolean {
+    return this.decision === 'REJECT' && !this.rejectionReason.trim();
+  }
+
+  onReasonInput(): void {
+    if (this.rejectionReason.trim()) this.reasonError.set(null);
+  }
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -87,8 +96,9 @@ export class AgentReview implements OnInit {
   submit(): void {
     const inc = this.incident();
     if (!inc) return;
-    if (this.decision === 'REJECT' && !this.rejectionReason.trim()) {
-      this.error.set('A rejection reason is required when you reject a report.');
+    if (this.reasonMissing) {
+      this.reasonError.set('Please explain why you are rejecting this report — the citizen will read this reason.');
+      document.getElementById('reason')?.focus();
       return;
     }
     this.submitting.set(true);

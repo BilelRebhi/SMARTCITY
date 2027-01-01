@@ -156,3 +156,18 @@
 .safety-note { margin-top:1rem; background:linear-gradient(140deg,#fff7e8,#e6fbf3); border:2px solid #ffb020; border-radius:16px; padding:1rem 1.1rem; }
 .safety-note > b { color:#7a5510; }
 .safety-line { display:flex; gap:.6rem; align-items:center; margin-top:.55rem; font-weight:700; color:#41678a; font-size:.9rem; }
+
+/* Before/After slider v2 : la couche "after" est réellement rognée par sa largeur */
+.ba-slider { touch-action: none; cursor: ew-resize; user-select: none; }
+.ba-img.before { z-index: 0; }
+.ba-img.after { z-index: 1; left: 0; right: auto; width: 50%; object-fit: cover; border-right: 3px solid rgba(255,255,255,.9); }
+.ba-handle { position: absolute; top: 0; bottom: 0; width: 0; z-index: 4; transform: translateX(-50%); }
+.ba-handle::before { content:""; position:absolute; top:0; bottom:0; left:-2px; width:4px; background:#fff; box-shadow:0 0 12px rgba(7,55,99,.5); }
+.ba-knob {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:46px; height:46px; border-radius:50%; display:grid; place-items:center;
+  background:linear-gradient(140deg,#06b6d4,#14b8a6); color:#fff; font-weight:900; font-size:1rem;
+  border:3px solid #fff; box-shadow:0 10px 22px -8px rgba(7,55,99,.6); letter-spacing:1px;
+  animation:knobPulse 2.2s ease-in-out infinite;
+}
+@keyframes knobPulse { 0%,100% { scale:1; } 50% { scale:1.08; } }
