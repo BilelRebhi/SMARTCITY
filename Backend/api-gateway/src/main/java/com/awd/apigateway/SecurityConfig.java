@@ -33,6 +33,9 @@ public class SecurityConfig {
         return http.csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchange -> exchange
                         .pathMatchers("/eureka/**").permitAll()
+                        // API documentation: readable without a token; "Try it out" still needs one.
+                        .pathMatchers("/swagger-ui.html", "/swagger-ui/**", "/webjars/**",
+                                "/v3/api-docs/**", "/*/v3/api-docs").permitAll()
                         .pathMatchers(POST, "/api/events/*/registrations", "/api/municipal/applications",
                                 "/api/incidents", "/api/incidents/*/support", "/api/incidents/*/photos",
                                 "/api/confirmations", "/api/smartPlaces/*/reservations").hasAnyRole(PUBLIC_USERS)

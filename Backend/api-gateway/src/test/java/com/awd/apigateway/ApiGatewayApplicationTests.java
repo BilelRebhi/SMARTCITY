@@ -126,6 +126,21 @@ class ApiGatewayApplicationTests {
     }
 
     @Test
+    void servesMicroserviceDocumentationWithoutToken() throws Exception {
+        var docs = request("/ecocity/v3/api-docs", null);
+        assertEquals("ecocity", docs.headers().firstValue("X-Test-Service").orElseThrow());
+        assertEquals("/v3/api-docs", docs.headers().firstValue("X-Test-Path").orElseThrow());
+
+        var swaggerConfig = HttpClient.newHttpClient().send(HttpRequest.newBuilder(
+                URI.create("http://localhost:" + port + "/v3/api-docs/swagger-config")).build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertEquals(200, swaggerConfig.statusCode());
+        org.junit.jupiter.api.Assertions.assertTrue(swaggerConfig.body().contains("/ecocity/v3/api-docs"),
+                swaggerConfig.body());
+        org.junit.jupiter.api.Assertions.assertNotEquals(401, get("/swagger-ui.html", null));
+    }
+
+    @Test
     void protectsRoutesAndLeavesEurekaPublic() throws Exception {
         assertEquals(401, get("/api/smartPlaces", null));
         assertEquals(404, get("/eureka/unmapped", null));
