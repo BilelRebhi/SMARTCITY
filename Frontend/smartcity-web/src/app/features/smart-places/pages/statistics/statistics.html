@@ -1,0 +1,118 @@
+@if (auth.staff()) {
+  <a routerLink="/smart-places">Back to Smart Places</a>
+  <header class="row">
+    <div class="spacer">
+      <p class="eyebrow">Staff workspace</p>
+      <h1>Smart Places statistics</h1>
+    </div>
+    <button class="btn outline" [disabled]="data.isLoading()" (click)="data.reload()">Refresh</button>
+  </header>
+  <form class="card city-toolbar" (ngSubmit)="apply()">
+    <label>Facility
+      <select name="facilityId" [(ngModel)]="draft.facilityId">
+        <option [ngValue]="null">All facilities</option>
+        @for (f of options(); track f.id) {
+          <option [ngValue]="f.id">{{ f.name }} #{{ f.id }}</option>
+        }
+      </select>
+    </label>
+    <label>From<input type="date" name="from" [(ngModel)]="draft.from" /></label>
+    <label>Through<input type="date" name="to" [(ngModel)]="draft.to" /></label>
+    <button class="btn" [disabled]="data.isLoading()">Apply filters</button>
+    <button type="button" class="btn outline" (click)="reset()">Reset filters</button>
+  </form>
+  @if (invalid()) { <p role="alert">The start date must be on or before the end date.</p> }
+  @if (data.isLoading()) {
+    <sp-load-state [loading]="true" message="Loading statistics..." />
+  } @else if (data.error()) {
+    <sp-load-state [error]="true" [message]="errorMessage()" (retry)="data.reload()" />
+  } @else if (data.value(); as d) {
+    <p class="scope">
+      {{ d.facilityId ? d.facilities[0].name : 'All facilities' }} &middot;
+      {{ d.from || 'Beginning' }} to {{ d.to || 'All future dates' }} &middot;
+      Updated {{ d.asOf | date:'medium' }}
+    </p>
+    @if (!d.totalFacilities) {
+      <sp-load-state message="No facilities yet." />
+    } @else if (series(); as c) {
+      @if (!d.totalReservations && !d.totalActivities && !d.totalReviews && !d.offeredPlaces) {
+        <sp-load-state message="No bookings, activities, available capacity or reviews in this period." />
+      }
+      <div class="metrics">
+        <sp-statistics-kpi title="Facilities" [value]="d.totalFacilities">{{ d.facilityStatuses.ACTIVE }} active now</sp-statistics-kpi>
+        <sp-statistics-kpi title="Reservations" [value]="d.totalReservations">{{ d.bookedParticipants }} booked participants</sp-statistics-kpi>
+        <sp-statistics-kpi title="Activities" [value]="d.totalActivities">{{ d.upcomingActivities }} upcoming</sp-statistics-kpi>
+        <sp-statistics-kpi title="Registrations" [value]="d.totalRegistrations">{{ d.registrationStatuses.CONFIRMED }} confirmed</sp-statistics-kpi>
+        <sp-statistics-kpi title="Average rating" [value]="d.averageRating" suffix=" / 5">{{ d.totalReviews }} reviews</sp-statistics-kpi>
+        <sp-statistics-kpi title="Estimated utilization" [value]="d.utilizationRate" suffix="%">{{ d.utilizedPlaces }} of {{ d.offeredPlaces }} participant places</sp-statistics-kpi>
+      </div>
+      <details class="card">
+        <summary>How to read these figures</summary>
+        <p>Dates include both endpoints in service local time. Facilities reflect current inventory, regardless of dates.
+          Bookings use the slot start, activities and registrations use the activity start, and reviews use creation time.
+          Only months with matching records are shown. Statuses reflect the latest stored state.</p>
+        <p>Utilization divides approved and completed participant places by current facility capacity summed once per
+          non-blocked slot. Both sides exclude blocked slots. This estimates use of offered capacity, not attendance.
+          Capacity changes can push historical estimates above 100%. Reservation limits count groups, not people.</p>
+        <p>Approval uses approved plus completed reservations divided by approved, completed and rejected.
+          Cancellation uses all reservations as its denominator. Attendance uses attended divided by attended plus absent.
+          N/A means there is no denominator or no rating.</p>
+        <p>Participation counts confirmed and attended registrations. Re-registration reuses the original registration
+          date and row. These figures cannot reconstruct registration events or previous cancellations.
+          Average ratings count each retained review once, using its latest rating.</p>
+      </details>
+
+      <h2>Reservations</h2>
+      <div class="metrics">
+        <sp-statistics-kpi title="Approval rate" [value]="d.approvalRate" suffix="%">Decided reservations</sp-statistics-kpi>
+        <sp-statistics-kpi title="Cancellation rate" [value]="d.cancellationRate" suffix="%">All reservations</sp-statistics-kpi>
+        <sp-statistics-kpi title="Participants requested" [value]="d.requestedParticipants">All statuses</sp-statistics-kpi>
+      </div>
+      <div class="charts">
+        <sp-statistics-chart title="Monthly reservations" description="By slot start month" [bars]="c.bookings" />
+        <sp-statistics-chart title="Reservation status" [bars]="c.reservations" />
+        <sp-statistics-chart title="Most popular facilities" description="Top five by approved and completed reservations" [bars]="c.popular" />
+      </div>
+
+      <h2>Facilities</h2>
+      <div class="charts">
+        <sp-statistics-chart title="Current facility status" [bars]="c.facilities" />
+        <sp-statistics-chart title="Facility types" [bars]="c.types" />
+      </div>
+      <div class="card breakdown" tabindex="0" role="region" aria-label="Facility statistics">
+        <table>
+          <caption>Facility breakdown</caption>
+          <thead><tr><th>Facility</th><th>Reservations</th><th>Approved or completed</th><th>Places used / offered</th>
+            <th>Estimated utilization</th><th>Average rating</th><th>Reviews</th></tr></thead>
+          <tbody>
+            @for (f of d.facilities; track f.id) {
+              <tr><th scope="row">{{ f.name }} #{{ f.id }}</th><td>{{ f.reservations }}</td>
+                <td>{{ f.acceptedReservations }}</td><td>{{ f.utilizedPlaces }} / {{ f.offeredPlaces }}</td>
+                <td>{{ f.utilizationRate === null ? 'N/A' : (f.utilizationRate | number:'1.0-2') + '%' }}</td>
+                <td>{{ f.averageRating === null ? 'Unrated' : (f.averageRating | number:'1.0-2') }}</td><td>{{ f.reviews }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Activities and participation</h2>
+      <div class="metrics">
+        <sp-statistics-kpi title="Completed activities" [value]="d.activityStatuses.COMPLETED" />
+        <sp-statistics-kpi title="Attendance rate" [value]="d.attendanceRate" suffix="%">Recorded outcomes only</sp-statistics-kpi>
+      </div>
+      <div class="charts">
+        <sp-statistics-chart title="Activity lifecycle" [bars]="c.lifecycle" />
+        <sp-statistics-chart title="Registration status" [bars]="c.registrations" />
+        <sp-statistics-chart title="Monthly participation" description="Confirmed and attended by activity month" [bars]="c.participation" />
+        <sp-statistics-chart title="Attendance versus absence" [bars]="c.attendance" />
+        <sp-statistics-chart title="Most popular activities" description="Top five by confirmed and attended registrations" [bars]="c.activities" />
+      </div>
+
+      <h2>Reviews</h2>
+      <div class="charts">
+        <sp-statistics-chart accent title="Rating distribution" description="Number of individual reviews" [bars]="c.stars" />
+        <sp-statistics-chart accent title="Top-rated facilities" description="Average out of five, then review count" [bars]="c.top" [maximum]="5" />
+      </div>
+    }
+  }
+}

@@ -1,0 +1,33 @@
+@if (!catalogue()) {
+  <div class="row heading">
+    <h2 class="spacer">Upcoming activities</h2>
+    <a routerLink="/smart-places/activities">Browse activities →</a>
+  </div>
+}
+@if (activities.isLoading()) {
+  <sp-load-state [loading]="true" message="Loading activities…" />
+} @else if (activities.error()) {
+  <sp-load-state
+    [error]="true"
+    message="Could not load activities."
+    (retry)="activities.reload()"
+  />
+} @else {
+  @if (catalogue()) {
+    <sp-activity-filters [activities]="upcoming()" [(filters)]="filters" />
+    <h2 aria-live="polite">Upcoming activities ({{ visible().length }})</h2>
+  }
+  <div class="grid">
+    @for (a of visible(); track a.id) {
+      <sp-activity-card [activity]="a" />
+    } @empty {
+      <sp-load-state
+        [message]="
+          upcoming().length
+            ? 'No matching activities. Try clearing the filters.'
+            : 'No upcoming activities.'
+        "
+      />
+    }
+  </div>
+}

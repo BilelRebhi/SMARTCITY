@@ -1,0 +1,15 @@
+<a routerLink="/smart-places">← Smart Places</a>
+<header class="row">
+  <div class="spacer">
+    <p class="eyebrow">Community</p>
+    <h1>Activities</h1>
+  </div>
+  <button class="btn outline" (click)="catalogue.activities.reload()">Refresh</button>
+  @if (auth.roles().includes('CITIZEN')) {
+    <a class="btn outline" routerLink="/smart-places/my-registrations">My activity registrations</a>
+  }
+  @if (auth.staff()) {
+    <a class="btn" routerLink="/smart-places/manage/activities">Manage activities</a>
+  }
+</header>
+<sp-upcoming-activities #catalogue [catalogue]="true" />

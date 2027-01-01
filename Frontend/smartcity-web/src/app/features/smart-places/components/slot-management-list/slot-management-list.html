@@ -1,0 +1,53 @@
+<div class="row">
+  <h2 class="spacer">Schedule</h2>
+  <label
+    >Status<select [(ngModel)]="status">
+      <option value="">All statuses</option>
+      @for (s of statuses; track s) {
+        <option [value]="s">{{ label(s) }}</option>
+      }
+    </select></label
+  >
+</div>
+<sp-slot-calendar [staff]="true" [slots]="filtered()" (action)="open($event)" />
+<dialog
+  #confirm
+  aria-labelledby="slot-confirm"
+  (cancel)="$event.preventDefault(); !saving() && close()"
+>
+  @if (pending(); as a) {
+    <h2 id="slot-confirm">{{ a.kind }} this slot?</h2>
+    <p>
+      {{ a.slot.facilityName }}<br />{{ a.slot.startTime | date: 'medium' }} –
+      {{ a.slot.endTime | date: 'medium' }}
+    </p>
+    @switch (a.kind) {
+      @case ('Delete') {
+        <p>Deletion is permanent. Slots with reservation history cannot be deleted.</p>
+      }
+      @case ('Block') {
+        <p>This removes the time from public availability. Active reservations prevent blocking.</p>
+      }
+      @case ('Unblock') {
+        <p>
+          This restores availability if the facility is active and the start time is still in the
+          future.
+        </p>
+      }
+    }
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    <div class="row">
+      <button class="btn outline" [disabled]="saving()" (click)="close()">Cancel</button>
+      <button
+        class="btn"
+        [class.danger]="a.kind === 'Delete'"
+        [disabled]="saving()"
+        (click)="submit()"
+      >
+        {{ saving() ? 'Saving…' : 'Confirm ' + label(a.kind) }}
+      </button>
+    </div>
+  }
+</dialog>

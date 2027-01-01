@@ -1,0 +1,47 @@
+<a routerLink="/smart-places">Browse facilities</a>
+<header class="row">
+  <div class="spacer">
+    <p class="eyebrow">Smart Places</p>
+    <h1>My reviews</h1>
+  </div>
+  <button class="btn outline" [disabled]="history.isLoading()" (click)="refresh()">Refresh</button>
+</header>
+@if (feedback(); as result) {
+  <p class="alert" [class.success]="!result.error" [attr.role]="result.error ? 'alert' : 'status'">
+    {{ result.message }}
+  </p>
+}
+@if (history.isLoading()) {
+  <sp-load-state [loading]="true" message="Loading your reviews..." />
+} @else if (history.error()) {
+  <sp-load-state [error]="true" [message]="errorMessage()" (retry)="refresh()" />
+} @else if (history.hasValue() && history.value().length) {
+  <div class="card city-toolbar" role="search">
+    <label>Facility<input type="search" placeholder="Search by name" [(ngModel)]="query" /></label>
+    <label>Rating<select [(ngModel)]="rating">
+      <option [ngValue]="null">All ratings</option>
+      @for (star of stars; track star) {
+        <option [ngValue]="star">{{ star }} {{ star === 1 ? 'star' : 'stars' }}</option>
+      }
+    </select></label>
+    <button class="btn outline" (click)="query.set(''); rating.set(null)">Clear filters</button>
+  </div>
+  <div class="row">
+    <strong class="spacer" aria-live="polite">{{ visible().length }} reviews</strong>
+    <button class="btn outline small" (click)="ascending.set(!ascending())">
+      Created: {{ ascending() ? 'oldest first' : 'newest first' }}
+    </button>
+  </div>
+  @for (r of visible(); track r.id) {
+    <section class="card">
+      <h2><a [routerLink]="['/smart-places/facilities', r.facilityId]">{{ r.facilityName }}</a></h2>
+      <sp-review-card [review]="r" />
+      @if (r.updatedAt) { <small>Last updated {{ r.updatedAt | date:'medium' }}</small> }
+      <sp-review-editor [facilityId]="r.facilityId" [review]="r" (changed)="refresh($event)" />
+    </section>
+  } @empty {
+    <sp-load-state message="No matching reviews. Try clearing the filters." />
+  }
+} @else {
+  <sp-load-state message="You have no reviews yet." />
+}

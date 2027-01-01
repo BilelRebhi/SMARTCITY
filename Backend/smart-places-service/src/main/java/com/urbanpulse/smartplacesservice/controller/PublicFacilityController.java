@@ -4,7 +4,9 @@ import com.urbanpulse.smartplacesservice.dto.facility.*;
 import com.urbanpulse.smartplacesservice.enums.*;
 import com.urbanpulse.smartplacesservice.service.PublicFacilityService;
 
+import com.urbanpulse.smartplacesservice.exception.BookingConflictException;
 import jakarta.validation.Valid;
+import org.springframework.http.ProblemDetail;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +19,12 @@ import java.util.List;
 public class PublicFacilityController {
 
     private final PublicFacilityService service;
+
+    @ExceptionHandler(BookingConflictException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ProblemDetail conflict(BookingConflictException error) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, error.getMessage());
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

@@ -1,0 +1,20 @@
+header {
+  margin: 1.5rem 0;
+}
+h1 {
+  margin: 0;
+}
+.spacer {
+  flex-basis: 16rem;
+}
+a {
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+small {
+  color: var(--muted);
+  font-weight: 400;
+}
+.alert {
+  overflow-wrap: anywhere;
+}

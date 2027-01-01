@@ -1,0 +1,25 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+select {
+  display: block;
+  text-transform: capitalize;
+}
+dialog {
+  width: min(92vw, 440px);
+  border: none;
+  border-radius: 16px;
+  color: var(--text);
+  padding: 1.5rem;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  background: #122e4266;
+}
+dialog h2 {
+  margin-top: 0;
+}
+dialog .row {
+  justify-content: flex-end;
+}

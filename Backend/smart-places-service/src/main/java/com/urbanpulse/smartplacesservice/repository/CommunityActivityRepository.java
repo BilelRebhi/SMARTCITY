@@ -18,6 +18,12 @@ import java.util.Optional;
 public interface CommunityActivityRepository
         extends JpaRepository<CommunityActivity, Long> {
 
+    boolean existsByFacility_IdAndEndTimeAfterAndStatusIn(
+            Long facilityId, LocalDateTime now, List<ActivityStatus> statuses);
+
+    boolean existsByFacility_IdAndEndTimeAfterAndStatusInAndCapacityGreaterThan(
+            Long facilityId, LocalDateTime now, List<ActivityStatus> statuses, Integer capacity);
+
     // Find activities hosted by a facility
     List<CommunityActivity> findByFacility_Id(Long facilityId);
 
@@ -54,6 +60,9 @@ public interface CommunityActivityRepository
             @Param("excludedStatus") ActivityStatus excludedStatus,
             @Param("startTime") LocalDateTime startTime,
             @Param("endTime") LocalDateTime endTime);
+
+    @Query("select a.facility.id from CommunityActivity a where a.id = :id")
+    Optional<Long> findHostId(@Param("id") Long id);
 
     // Lock an activity during registration
     @Lock(LockModeType.PESSIMISTIC_WRITE)

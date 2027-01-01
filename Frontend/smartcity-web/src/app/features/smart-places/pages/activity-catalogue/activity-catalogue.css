@@ -1,0 +1,10 @@
+header {
+  margin-top: 1.5rem;
+}
+h1 {
+  margin: 0;
+}
+a:not(.btn) {
+  color: var(--primary-dark);
+  font-weight: 600;
+}

@@ -1,0 +1,13 @@
+:host { display: block; min-width: 0; overflow-wrap: anywhere; }
+header, article, details { margin-block: 1rem; }
+.row { flex-wrap: wrap; gap: .75rem; }
+.spacer { flex: 1 1 14rem; min-width: 0; }
+h1, h2, .eyebrow { margin: 0; }
+h2 { font-size: 1.15rem; }
+small { color: var(--muted); }
+summary { color: var(--primary-dark); font-weight: 600; cursor: pointer; }
+article button, [role='alert'] { color: var(--danger); }
+@media (max-width: 540px) {
+  button { width: 100%; }
+  article { padding: 1rem; }
+}

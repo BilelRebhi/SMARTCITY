@@ -1,0 +1,92 @@
+<a routerLink="/smart-places">← Smart Places</a>
+<header class="row">
+  <div class="spacer">
+    <p class="eyebrow">Staff workspace</p>
+    <h1>Manage facilities</h1>
+  </div>
+  <a class="btn outline" routerLink="/smart-places/manage/reservations">Manage reservations</a>
+  <button
+    class="btn outline"
+    (click)="notice.set(''); places.reload()"
+    [disabled]="places.isLoading()"
+  >
+    Refresh
+  </button>
+  <button
+    class="btn"
+    (click)="open({ kind: 'create', place: null })"
+    [disabled]="places.isLoading() || places.error()"
+  >
+    + Add facility
+  </button>
+</header>
+<sp-search-filters [staff]="true" [(filters)]="list.filters" />
+@if (notice()) {
+  <p class="alert success" role="status">{{ notice() }}</p>
+}
+@if (places.isLoading()) {
+  <sp-load-state [loading]="true" message="Loading facilities…" />
+} @else if (places.error()) {
+  <sp-load-state [error]="true" message="Could not load facilities." (retry)="places.reload()" />
+} @else if (!list.filtered().length) {
+  <sp-load-state
+    [message]="
+      places.value().length
+        ? 'No matching facilities. Try clearing the filters.'
+        : 'No facilities yet. Add a facility to get started.'
+    "
+  />
+} @else {
+  <section class="card">
+    <h2 aria-live="polite">
+      Facilities <span>{{ list.filtered().length }} of {{ places.value().length }}</span>
+    </h2>
+    <table aria-label="Facility management">
+      <thead>
+        <tr>
+          <th>Facility</th>
+          <th>Type</th>
+          <th>Capacity</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of list.filtered(); track p.id) {
+          <tr>
+            <th scope="row">
+              <div class="identity">
+                <sp-facility-image [url]="p.imageUrl" />
+                <div>
+                  <a [routerLink]="['/smart-places/facilities', p.id]">{{ p.name }}</a><small>{{
+                    p.address
+                  }}</small>
+                </div>
+              </div>
+            </th>
+            <td data-label="Type" class="type">{{ label(p.type) }}</td>
+            <td data-label="Capacity">{{ p.capacity }}</td>
+            <td data-label="Status"><sp-status-badge [status]="p.status" /></td>
+            <td>
+              <div class="row">
+                <a [routerLink]="[p.id, 'slots']" [attr.aria-label]="'Manage slots for ' + p.name"
+                  >Slots</a
+                >
+                <button (click)="open({ kind: 'edit', place: p })">Edit</button>
+                <button (click)="open({ kind: 'status', place: p })">Change status</button>
+                @if (p.status !== 'INACTIVE') {
+                  <button class="warn" (click)="open({ kind: 'deactivate', place: p })">
+                    Deactivate
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}
+@if (action(); as current) {
+  <sp-facility-dialog [action]="current" (dismissed)="action.set(null)" (saved)="saved($event)" />
+}

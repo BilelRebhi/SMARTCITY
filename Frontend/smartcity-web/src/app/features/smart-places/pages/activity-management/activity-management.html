@@ -1,0 +1,103 @@
+@if (auth.staff()) {
+  <a routerLink="/smart-places/activities">← Upcoming activities</a>
+  <header class="row">
+    <div class="spacer">
+      <p class="eyebrow">Staff workspace</p>
+      <h1>Manage activities</h1>
+    </div>
+    <button
+      class="btn outline"
+      [disabled]="formOpen() || data.isLoading()"
+      (click)="resetMessages(); data.reload()"
+    >
+      Refresh
+    </button>
+    <button
+      class="btn"
+      [disabled]="formOpen() || !data.hasValue() || data.isLoading()"
+      (click)="resetMessages(); adding.set(true)"
+    >
+      + New activity
+    </button>
+  </header>
+  @if (notice()) {
+    <p role="status" class="alert success">{{ notice() }}</p>
+  }
+  @if (error()) {
+    <p role="alert" class="alert error">{{ error() }}</p>
+  }
+  @if (data.isLoading()) {
+    <sp-load-state [loading]="true" message="Loading activities and facilities…" />
+  } @else if (data.error()) {
+    <sp-load-state
+      [error]="true"
+      message="Could not load activities and facilities."
+      (retry)="data.reload()"
+    />
+  } @else if (data.value(); as result) {
+    @if (formOpen()) {
+      <sp-activity-form
+        [facilities]="result.facilities"
+        [activities]="result.activities"
+        [editing]="editing()"
+        (dismissed)="closeForm()"
+        (updated)="updated($event)"
+        (stale)="stale($event)"
+        (created)="created($event)"
+      />
+    }
+    <sp-activity-filters [staff]="true" [activities]="result.activities" [(filters)]="filters" />
+    <h2 aria-live="polite">
+      Activities <small>{{ visible().length }} of {{ result.activities.length }}</small>
+    </h2>
+    @if (visible().length) {
+      <sp-activity-table
+        [activities]="visible()"
+        [facilities]="hosts()"
+        [formOpen]="formOpen()"
+        (editing)="resetMessages(); editing.set($event)"
+        (selected)="resetMessages(); selection.set($event)"
+      />
+    } @else {
+      <sp-load-state
+        [message]="
+          result.activities.length
+            ? 'No matching activities. Try clearing the filters.'
+            : 'No activities yet. Create your first draft.'
+        "
+      />
+    }
+  }
+  @if (selection(); as choice) {
+    @let a = choice.activity;
+    <sp-reason-dialog
+      [title]="labels[choice.target] + ' activity?'"
+      [confirmLabel]="'Confirm ' + labels[choice.target].toLowerCase()"
+      [reasonRequired]="false"
+      [busy]="saving()"
+      (confirmed)="confirm()"
+      (dismissed)="selection.set(null)"
+    >
+      <p>
+        <strong>{{ a.title }}</strong><br />{{ a.facilityName }} ·
+        {{ a.startTime | date: 'medium' }}
+      </p>
+      @switch (choice.target) {
+        @case ('CANCELLED') {
+          <p>
+            This also cancels pending and confirmed registrations. This action cannot be undone.
+          </p>
+        }
+        @case ('PUBLISHED') {
+          <p>The activity will appear in the upcoming activities catalogue.</p>
+        }
+        @case ('ONGOING') {
+          <p>Mark the activity as in progress.</p>
+        }
+        @case ('COMPLETED') {
+          <p>Completion is final. You cannot reopen this activity.</p>
+        }
+      }
+    </sp-reason-dialog>
+  }
+}

@@ -1,0 +1,13 @@
+:host {
+  display: block;
+  margin-bottom: 1.2rem;
+}
+label {
+  min-width: 0;
+}
+.full {
+  grid-column: 1/-1;
+}
+textarea {
+  resize: vertical;
+}

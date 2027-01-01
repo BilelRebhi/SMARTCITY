@@ -1,0 +1,17 @@
+@if (interactive()) {
+  <div class="picker" role="group" aria-label="Your rating">
+    @for (index of stars; track index) {
+      <button type="button" [disabled]="disabled()" [class.filled]="index < rating()"
+        [attr.aria-pressed]="rating() === index + 1"
+        [attr.aria-label]="(index + 1) + (index === 0 ? ' star' : ' stars')"
+        (click)="chosen.emit(index + 1)">&#9733;</button>
+    }
+    <strong>{{ rating() ? rating() + ' / 5' : 'Select a rating' }}</strong>
+  </div>
+} @else {
+<span class="stars" role="img" [attr.aria-label]="(rating() | number: '1.0-2') + ' out of 5 stars'">
+  @for (index of stars; track index) {
+    <span aria-hidden="true" [style.--fill]="fill(index) + '%'"></span>
+  }
+</span>
+}

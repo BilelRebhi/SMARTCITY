@@ -1,0 +1,9 @@
+<div [attr.role]="error() ? 'alert' : 'status'">
+  @if (loading()) {
+    <span aria-hidden="true"></span>
+  }
+  {{ message() }}
+  @if (error()) {
+    <button type="button" class="btn outline small" (click)="retry.emit()">Retry</button>
+  }
+</div>

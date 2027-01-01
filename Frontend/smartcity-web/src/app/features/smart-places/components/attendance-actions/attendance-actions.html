@@ -1,0 +1,12 @@
+@for (action of actions(); track action) {
+  <button
+    class="btn small"
+    [class.outline]="action !== 'attended'"
+    [attr.aria-label]="labels[action] + ' · #' + row().id"
+    (click)="selected.emit({ row: row(), action })"
+  >
+    {{ labels[action] }}
+  </button>
+} @empty {
+  <small class="muted">No actions</small>
+}

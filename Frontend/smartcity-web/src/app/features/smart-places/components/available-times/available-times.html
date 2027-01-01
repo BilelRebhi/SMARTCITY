@@ -1,0 +1,39 @@
+@if (notice()) { <p role="status" class="alert success">{{ notice() }}</p> }
+@if (error()) { <p role="alert" class="alert">{{ error() }}</p> }
+@if (slots.isLoading()) {
+  <sp-load-state [loading]="true" message="Loading times…" />
+} @else if (slots.error()) {
+  <sp-load-state [error]="true" message="Could not load times." (retry)="slots.reload()" />
+} @else {
+  @if (available().length) {
+    <sp-slot-calendar [slots]="available()" [selectable]="!!bookingCapacity()" [busy]="busy()"
+      [selectedId]="selected()?.id" (choose)="choose($event)" (dateChanged)="changeDate($event)" />
+  } @else {
+    <sp-load-state message="No available times." />
+  }
+  @if (selected(); as slot) {
+    <form (submit)="$event.preventDefault(); submit()" novalidate>
+      <h3>Request a reservation</h3>
+      <strong>{{ slot.startTime | date:'medium' }} to {{ slot.endTime | date:'medium' }}</strong>
+      <p>Facility capacity: {{ bookingCapacity() }}. Remaining places are checked when you submit.</p>
+      <label>Participants, including you
+        <input #people type="number" required min="1" step="1" [attr.max]="bookingCapacity()"
+          [disabled]="busy()" [value]="count() ?? ''" (input)="count.set(people.value ? people.valueAsNumber : null)"
+          [attr.aria-invalid]="!valid()" />
+      </label>
+      @if (!valid()) {
+        <p role="alert">Enter a whole number between 1 and {{ bookingCapacity() }}.</p>
+      }
+      <p>Requests start as PENDING and require administrative approval.</p>
+      <div class="row">
+        <button class="btn" type="submit" [disabled]="busy() || !valid() || !available().includes(slot)">
+          {{ busy() ? 'Submitting...' : 'Request reservation' }}
+        </button>
+        <button class="btn outline" type="button" [disabled]="busy()" (click)="selected.set(null)">Dismiss</button>
+      </div>
+      @if (!busy() && !available().includes(slot)) {
+        <p role="alert">This time has passed. Select another slot.</p>
+      }
+    </form>
+  }
+}

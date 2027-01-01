@@ -1,0 +1,53 @@
+<div class="card">
+  <table aria-label="Facility reservations">
+    <thead>
+      <tr>
+        <th>Facility</th>
+        <th>Slot start and end</th>
+        <th>Participants</th>
+        <th>Created</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of rows(); track r.id) {
+        <tr>
+          <th scope="row">
+            <strong>{{ r.facilityName }}</strong><button
+              class="details"
+              [attr.aria-expanded]="expanded() === r.id"
+              (click)="expanded.set(expanded() === r.id ? null : r.id)"
+            >
+              {{ expanded() === r.id ? 'Hide details' : 'Details' }} · #{{ r.id }}
+            </button>
+          </th>
+          <td data-label="Slot">
+            <div>
+              {{ r.startTime | date: 'MMM d, y · HH:mm' }}<br />→
+              {{ r.endTime | date: 'MMM d, y · HH:mm' }}
+            </div>
+          </td>
+          <td data-label="Participants">{{ r.numberOfParticipants }}</td>
+          <td data-label="Created">
+            <div>{{ r.createdAt | date: 'mediumDate' }}<br />{{ r.createdAt | date: 'HH:mm' }}</div>
+          </td>
+          <td data-label="Status"><sp-status-badge [status]="r.status" /></td>
+          <td>
+            <sp-reservation-actions
+              [reservation]="r"
+              [active]="activeIds().has(r.facilityId)"
+              [now]="now()"
+              (selected)="selected.emit($event)"
+            />
+          </td>
+        </tr>
+        @if (expanded() === r.id) {
+          <tr class="detail">
+            <td colspan="6"><sp-reservation-details [reservation]="r" /></td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>

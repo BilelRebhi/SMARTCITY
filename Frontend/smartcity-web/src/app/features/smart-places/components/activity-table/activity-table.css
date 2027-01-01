@@ -1,0 +1,80 @@
+a {
+  display: inline-block;
+  margin-bottom: 0.55rem;
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+:host .card {
+  padding: 0;
+  overflow: hidden;
+}
+table {
+  border-collapse: collapse;
+  text-align: left;
+  width: 100%;
+  font-size: 0.9rem;
+}
+th,
+td {
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 0.8rem;
+}
+thead {
+  background: var(--bg);
+  font-size: 0.82rem;
+}
+tbody th {
+  width: 24%;
+}
+small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+td:last-child {
+  width: 22%;
+}
+td:nth-child(2) {
+  min-width: 11rem;
+}
+td:nth-child(3) {
+  min-width: 9rem;
+}
+@media (max-width: 960px) {
+  thead {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  tbody tr,
+  th,
+  td {
+    display: block;
+  }
+  tbody tr {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  th,
+  td {
+    border: 0;
+    padding: 0.45rem 0;
+  }
+  tbody th,
+  td:last-child {
+    width: auto;
+  }
+  td[data-label] {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    text-align: right;
+  }
+  td[data-label]::before {
+    content: attr(data-label);
+    color: var(--muted);
+  }
+}

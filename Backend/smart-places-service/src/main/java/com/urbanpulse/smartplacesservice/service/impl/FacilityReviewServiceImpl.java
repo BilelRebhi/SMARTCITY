@@ -1,5 +1,11 @@
 package com.urbanpulse.smartplacesservice.service.impl;
 
+import com.urbanpulse.smartplacesservice.config.PlacesAccess;
+import com.urbanpulse.smartplacesservice.enums.RegistrationStatus;
+import com.urbanpulse.smartplacesservice.enums.ReservationStatus;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import com.urbanpulse.smartplacesservice.dto.review.*;
 import com.urbanpulse.smartplacesservice.entity.*;
 import com.urbanpulse.smartplacesservice.exception.*;
@@ -14,26 +20,62 @@ import org.springframework.dao.DataIntegrityViolationException;
 import java.util.List;
 
 @Service
+@PreAuthorize(PlacesAccess.STAFF)
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class FacilityReviewServiceImpl implements FacilityReviewService {
 
     private final FacilityReviewRepository repository;
     private final PublicFacilityRepository facilityRepository;
+    private final FacilityReservationRepository reservations;
+    private final ActivityRegistrationRepository registrations;
+    private static final String USAGE_REQUIRED =
+            "Complete a reservation or attend an activity at this facility before reviewing it.";
+
+    private boolean hasUsedFacility(String subject, Long facilityId) {
+        // Verify exact JWT subjects even if the database collation ignores case.
+        return reservations.findUsageSubjects(subject, facilityId, ReservationStatus.COMPLETED)
+                .contains(subject)
+                || registrations.findUsageSubjects(subject, facilityId, RegistrationStatus.ATTENDED)
+                .contains(subject);
+    }
+
+    @Override
+    @PreAuthorize(PlacesAccess.MEMBER)
+    public ReviewEligibilityResponse eligibility(Long facilityId) {
+        String subject = PlacesAccess.creator(null);
+        if (!facilityRepository.existsById(facilityId)) {
+            throw new ResourceNotFoundException("Facility not found: " + facilityId);
+        }
+        var existing = repository.findByCitizenIdAndFacility_Id(subject, facilityId)
+                .filter(review -> subject.equals(review.getCitizenId()));
+        if (existing.isPresent()) {
+            return new ReviewEligibilityResponse(false, true, existing.get().getId(),
+                    "You have already reviewed this facility.");
+        }
+        boolean eligible = hasUsedFacility(subject, facilityId);
+        return new ReviewEligibilityResponse(eligible, false, null, eligible ? null : USAGE_REQUIRED);
+    }
 
     private FacilityReview findReview(Long id) {
-        return repository.findById(id)
+        FacilityReview review = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Review not found: " + id));
+        PlacesAccess.requireOwnerOrStaff(review.getCitizenId());
+        return review;
     }
 
     private FacilityReviewResponse toResponse(FacilityReview r) {
+        return toResponse(r, r.getCitizenId());
+    }
+
+    private FacilityReviewResponse toResponse(FacilityReview r, String citizenId) {
 
         return new FacilityReviewResponse(
                 r.getId(),
                 r.getFacility().getId(),
                 r.getFacility().getName(),
-                r.getCitizenId(),
+                citizenId,
                 r.getRating(),
                 r.getComment(),
                 r.getCreatedAt(),
@@ -43,8 +85,10 @@ public class FacilityReviewServiceImpl implements FacilityReviewService {
 
     @Override
     @Transactional
+    @PreAuthorize(PlacesAccess.MEMBER)
     public FacilityReviewResponse createReview(
             FacilityReviewRequest request) {
+        String citizenId = PlacesAccess.creator(request.citizenId());
 
         PublicFacility facility = facilityRepository
                 .findById(request.facilityId())
@@ -53,16 +97,20 @@ public class FacilityReviewServiceImpl implements FacilityReviewService {
 
         // One review per citizen and facility
         if (repository.existsByCitizenIdAndFacility_Id(
-                request.citizenId(), request.facilityId())) {
+                citizenId, request.facilityId())) {
 
             throw new BookingConflictException(
                     "Citizen already reviewed this facility");
         }
 
+        if (!hasUsedFacility(citizenId, request.facilityId())) {
+            throw new AccessDeniedException(USAGE_REQUIRED);
+        }
+
         FacilityReview review = FacilityReview.builder()
                 .facility(facility)
-                .citizenId(request.citizenId())
-                .rating(request.rating())
+                .citizenId(citizenId)
+                .rating(request.rating().intValueExact())
                 .comment(request.comment())
                 .build();
 
@@ -78,18 +126,20 @@ public class FacilityReviewServiceImpl implements FacilityReviewService {
 
     @Override
     @Transactional
+    @PreAuthorize(PlacesAccess.MEMBER)
     public FacilityReviewResponse updateReview(
             Long id, FacilityReviewUpdateRequest request) {
 
         FacilityReview review = findReview(id);
 
-        review.setRating(request.rating());
+        review.setRating(request.rating().intValueExact());
         review.setComment(request.comment());
 
         return toResponse(repository.saveAndFlush(review));
     }
 
     @Override
+    @PreAuthorize(PlacesAccess.MEMBER)
     public FacilityReviewResponse getReviewById(Long id) {
         return toResponse(findReview(id));
     }
@@ -101,20 +151,25 @@ public class FacilityReviewServiceImpl implements FacilityReviewService {
     }
 
     @Override
+    @PreAuthorize(PlacesAccess.MEMBER)
     public List<FacilityReviewResponse> getReviewsByFacility(Long facilityId) {
 
         return repository.findByFacility_IdOrderByCreatedAtDesc(facilityId)
-                .stream().map(this::toResponse).toList();
+                .stream().map(review -> toResponse(review, null)).toList();
     }
 
     @Override
+    @PreAuthorize(PlacesAccess.MEMBER)
     public List<FacilityReviewResponse> getReviewsByCitizen(String citizenId) {
 
+        PlacesAccess.requireOwnerOrStaff(citizenId);
         return repository.findByCitizenId(citizenId)
-                .stream().map(this::toResponse).toList();
+                .stream().filter(row -> citizenId.equals(row.getCitizenId()))
+                .map(this::toResponse).toList();
     }
 
     @Override
+    @PreAuthorize(PlacesAccess.MEMBER)
     public RatingResponse getAverageRating(Long facilityId) {
 
         if (!facilityRepository.existsById(facilityId)) {
@@ -131,6 +186,7 @@ public class FacilityReviewServiceImpl implements FacilityReviewService {
 
     @Override
     @Transactional
+    @PreAuthorize(PlacesAccess.MEMBER)
     public void deleteReview(Long id) {
         repository.delete(findReview(id));
     }

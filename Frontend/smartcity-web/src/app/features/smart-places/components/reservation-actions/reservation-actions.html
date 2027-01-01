@@ -1,0 +1,10 @@
+@for (action of actions(); track action) {
+  <button
+    class="btn small"
+    [class.outline]="action === 'reject' || action === 'cancel'"
+    [attr.aria-label]="labels[action] + ' reservation #' + reservation().id"
+    (click)="selected.emit({ reservation: reservation(), action })"
+  >
+    {{ labels[action] }}
+  </button>
+}

@@ -6,6 +6,10 @@ import com.urbanpulse.smartplacesservice.service.FacilityReviewService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.ProblemDetail;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,6 +20,12 @@ import java.util.List;
 public class FacilityReviewController {
 
     private final FacilityReviewService service;
+
+    @ExceptionHandler(AccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ProblemDetail forbidden(AccessDeniedException error) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, error.getMessage());
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -43,7 +53,13 @@ public class FacilityReviewController {
         return service.updateReview(id, request);
     }
 
-    @GetMapping("/facility/{facilityId}")
+    // Same gateway-authorized path, with a private, non-cacheable view for the JWT subject.
+    @GetMapping(value = "/facility/{facilityId}", params = "eligibility=true")
+    public ResponseEntity<ReviewEligibilityResponse> eligibility(@PathVariable Long facilityId) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.eligibility(facilityId));
+    }
+
+    @GetMapping(value = "/facility/{facilityId}", params = "!eligibility")
     public List<FacilityReviewResponse> getByFacility(
             @PathVariable Long facilityId) {
 

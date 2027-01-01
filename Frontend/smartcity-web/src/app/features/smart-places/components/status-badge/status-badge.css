@@ -1,0 +1,38 @@
+.badge {
+  background: #eef1f5;
+  color: #394b60;
+  text-transform: capitalize;
+  padding: 0.3rem 0.7rem;
+}
+.badge::before {
+  content: '•';
+  margin-right: 0.35rem;
+}
+[data-status='ATTENDED'],
+[data-status='PUBLISHED'],
+[data-status='APPROVED'],
+[data-status='AVAILABLE'],
+[data-status='ACTIVE'] {
+  background: #def6ea;
+  color: #065842;
+}
+[data-status='PENDING'],
+[data-status='BLOCKED'],
+[data-status='UNDER_MAINTENANCE'] {
+  background: #fff2d5;
+  color: #834900;
+}
+[data-status='CONFIRMED'],
+[data-status='ONGOING'],
+[data-status='COMPLETED'],
+[data-status='BOOKED'] {
+  background: #e4edff;
+  color: #264981;
+}
+[data-status='ABSENT'],
+[data-status='CANCELLED'],
+[data-status='REJECTED'],
+[data-status='CLOSED'] {
+  background: #ffe6e4;
+  color: #932b22;
+}

@@ -1,0 +1,61 @@
+<a routerLink="/smart-places/activities">Browse activities</a>
+<header class="row">
+  <div class="spacer">
+    <p class="eyebrow">Smart Places</p>
+    <h1>My activity registrations</h1>
+  </div>
+  <button class="btn outline" [disabled]="history.isLoading()" (click)="refresh()">Refresh</button>
+</header>
+@if (feedback(); as result) {
+  <p class="alert" [class.success]="!result.error" [attr.role]="result.error ? 'alert' : 'status'">
+    {{ result.message }}
+  </p>
+  @if (remaining.error()) {
+    <sp-load-state [error]="true" message="Could not refresh availability." (retry)="remaining.reload()" />
+  }
+}
+@if (history.isLoading()) {
+  <sp-load-state [loading]="true" message="Loading your registrations..." />
+} @else if (history.error()) {
+  <sp-load-state [error]="true" message="Could not load your registrations. Check your sign-in and try again."
+    (retry)="history.reload()" />
+} @else if (history.hasValue() && history.value().length) {
+  <sp-registration-filters [personal]="true" [(filters)]="filters" />
+  <div class="row">
+    <strong class="spacer" aria-live="polite">{{ visible().length }} registrations</strong>
+    <button class="btn outline small" (click)="ascending.set(!ascending())">
+      Activity date: {{ ascending() ? 'earliest first' : 'latest first' }}
+    </button>
+  </div>
+  @for (r of visible(); track r.id) {
+    <article class="card">
+      <div class="row">
+        <h2 class="spacer">{{ r.activityTitle }} <small>#{{ r.id }}</small></h2>
+        <sp-status-badge [status]="r.status" />
+      </div>
+      <p><strong>{{ r.facilityName }}</strong></p>
+      <p>{{ r.activityStartTime | date:'medium' }} to {{ r.activityEndTime | date:'medium' }}</p>
+      <p>Registered {{ r.registrationDate | date:'medium' }}</p>
+      @if (r.cancelledAt) { <p>Cancelled {{ r.cancelledAt | date:'medium' }}</p> }
+      <p>Attendance:
+        {{ r.status === 'ATTENDED' || r.status === 'ABSENT' ? label(r.status) :
+           r.status === 'CANCELLED' ? 'Not applicable' : 'Not recorded' }}
+      </p>
+      @if (feedback()?.activityId === r.activityId && remaining.hasValue()) {
+        <p aria-live="polite">{{ remaining.value() }} places currently available</p>
+      }
+      <div class="row">
+        @if (start(r.activityStartTime) > now()) {
+          <a [routerLink]="['/smart-places/activities', r.activityId]">Activity details</a>
+        } @else {
+          <small>Activity details are only available before the start.</small>
+        }
+        <sp-citizen-registration [row]="r" [now]="now()" (changed)="refresh($event)" />
+      </div>
+    </article>
+  } @empty {
+    <sp-load-state message="No matching registrations. Try clearing the filters." />
+  }
+} @else {
+  <sp-load-state message="You have no activity registrations yet." />
+}

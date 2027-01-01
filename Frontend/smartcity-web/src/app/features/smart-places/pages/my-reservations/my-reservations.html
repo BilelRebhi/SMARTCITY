@@ -1,0 +1,53 @@
+<a routerLink="/smart-places">Browse facilities</a>
+<header class="row">
+  <div class="spacer">
+    <p class="eyebrow">Smart Places</p>
+    <h1>My reservations</h1>
+  </div>
+  <button class="btn outline" [disabled]="busy() || data.isLoading()"
+    (click)="notice.set(''); error.set(''); data.reload()">Refresh</button>
+</header>
+@if (notice()) { <p role="status" class="alert success">{{ notice() }}</p> }
+@if (error() && !selected()) { <p role="alert" class="alert">{{ error() }}</p> }
+@if (data.isLoading()) {
+  <sp-load-state [loading]="true" message="Loading your reservations..." />
+} @else if (data.error()) {
+  <sp-load-state [error]="true" [message]="loadError()" (retry)="data.reload()" />
+} @else if (!data.value().length) {
+  <sp-load-state message="You have no reservations yet." />
+} @else {
+  <sp-reservation-filters [reservations]="data.value()" [(filters)]="filters" />
+  <div class="row">
+    <strong class="spacer" aria-live="polite">{{ visible().length }} reservations</strong>
+    <button class="btn outline small" (click)="ascending.set(!ascending())">
+      Slot date: {{ ascending() ? 'earliest first' : 'latest first' }}
+    </button>
+  </div>
+  @for (row of visible(); track row.id) {
+    <article class="card">
+      <div class="row">
+        <h2 class="spacer">{{ row.facilityName }} <small>#{{ row.id }}</small></h2>
+        <sp-status-badge [status]="row.status" />
+      </div>
+      <p>{{ row.startTime | date:'medium' }} to {{ row.endTime | date:'medium' }}
+        &middot; Participants: {{ row.numberOfParticipants }}</p>
+      @if (row.status === 'PENDING') { <p>Awaiting administrative approval.</p> }
+      <details>
+        <summary>Reservation details</summary>
+        <sp-reservation-details [reservation]="row" [personal]="true" />
+      </details>
+      @if (eligible(row, now())) {
+        <button class="btn outline small" [disabled]="busy()" (click)="open(row)">Cancel reservation</button>
+      }
+    </article>
+  } @empty {
+    <sp-load-state message="No matching reservations. Try clearing the filters." />
+  }
+}
+@if (selected(); as row) {
+  <sp-reason-dialog [title]="'Cancel reservation #' + row.id + '?'" confirmLabel="Confirm cancellation"
+    [busy]="busy()" [error]="error()" (dismissed)="selected.set(null); error.set('')" (confirmed)="cancel($event)">
+    <p>{{ row.facilityName }} &middot; {{ row.startTime | date:'medium' }}</p>
+    <p>This releases your booking and cannot be undone.</p>
+  </sp-reason-dialog>
+}

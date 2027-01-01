@@ -1,0 +1,12 @@
+@let s = summary();
+@if (s.totalReviews === 0) {
+  <span class="muted">No reviews yet</span>
+} @else {
+  @if (s.averageRating !== null) {
+    <strong>{{ s.averageRating | number: '1.1-2' }}</strong>
+    <sp-star-rating [rating]="s.averageRating" />
+  } @else {
+    <span class="muted">Unrated</span>
+  }
+  <span class="muted">{{ s.totalReviews }} {{ s.totalReviews === 1 ? 'review' : 'reviews' }}</span>
+}

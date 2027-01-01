@@ -1,0 +1,21 @@
+a:not(.btn) {
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+header {
+  margin: 1.5rem 0;
+}
+h1 {
+  margin: 0;
+}
+.spacer {
+  flex-basis: 18rem;
+}
+small {
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 0.5rem;
+}
+.alert {
+  overflow-wrap: anywhere;
+}

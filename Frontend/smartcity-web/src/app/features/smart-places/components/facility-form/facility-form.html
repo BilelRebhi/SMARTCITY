@@ -1,0 +1,106 @@
+<form class="card" #form="ngForm" (ngSubmit)="save(form)">
+  <h2>{{ facility() ? 'Edit facility' : 'New facility' }}</h2>
+  <fieldset class="city-fields" [disabled]="saving()">
+    <label
+      >Name<input
+        name="name"
+        required
+        pattern=".*\S.*"
+        maxlength="255"
+        [(ngModel)]="draft.name"
+        #name="ngModel"
+      />
+      @if (name.touched && name.invalid) {
+        <small>Enter a facility name.</small>
+      }
+    </label>
+    <label
+      >Type<select name="type" required [(ngModel)]="draft.type">
+        @for (t of types; track t) {
+          <option [value]="t">{{ label(t) }}</option>
+        }
+      </select></label
+    >
+    <label
+      >Address<input
+        name="address"
+        required
+        pattern=".*\S.*"
+        maxlength="255"
+        [(ngModel)]="draft.address"
+        #address="ngModel"
+      />
+      @if (address.touched && address.invalid) {
+        <small>Enter an address.</small>
+      }
+    </label>
+    <label
+      >Capacity<input
+        type="number"
+        min="1"
+        max="2147483647"
+        required
+        pattern="[0-9]+"
+        name="capacity"
+        [(ngModel)]="draft.capacity"
+        #capacity="ngModel"
+      />
+      @if (capacity.touched && capacity.invalid) {
+        <small>Enter a positive whole number up to 2,147,483,647.</small>
+      }
+    </label>
+    <label
+      >Opening hours<input name="hours" maxlength="255" [(ngModel)]="draft.openingHours"
+    /></label>
+    <label
+      >Image URL<input type="url" name="image" maxlength="2048" [(ngModel)]="draft.imageUrl"
+    /></label>
+    <label
+      >Latitude<input
+        type="number"
+        step="any"
+        min="-90"
+        max="90"
+        name="latitude"
+        [(ngModel)]="draft.latitude"
+        #lat="ngModel"
+      />
+      @if (lat.invalid) {
+        <small>Use a latitude from −90 to 90.</small>
+      }
+    </label>
+    <label
+      >Longitude<input
+        type="number"
+        step="any"
+        min="-180"
+        max="180"
+        name="longitude"
+        [(ngModel)]="draft.longitude"
+        #lng="ngModel"
+      />
+      @if (lng.invalid) {
+        <small>Use a longitude from −180 to 180.</small>
+      }
+    </label>
+    <label class="full"
+      >Description<textarea
+        name="description"
+        rows="3"
+        maxlength="2000"
+        [(ngModel)]="draft.description"
+      ></textarea>
+    </label>
+  </fieldset>
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  <div class="row">
+    <button class="btn" [disabled]="saving()">
+      {{ saving() ? 'Saving…' : facility() ? 'Save changes' : 'Save facility' }}
+    </button>
+    <button class="btn outline" type="button" [disabled]="saving()" (click)="cancelled.emit()">
+      Cancel
+    </button>
+  </div>
+</form>

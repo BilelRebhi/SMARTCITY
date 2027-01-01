@@ -17,6 +17,8 @@ import org.springframework.security.web.server.SecurityWebFilterChain;
 @EnableWebFluxSecurity
 public class SecurityConfig {
     private static final String[] STAFF = {"ADMIN", "MUNICIPAL_AGENT"};
+    private static final String PLACES = "/api/smartPlaces";
+    private static final String[] PLACES_USERS = {"CITIZEN", "ADMIN", "MUNICIPAL_AGENT"};
     private static final String[] PUBLIC_USERS = {"CITIZEN", "ADMIN"};
     private static final String[] OPERATIONS = {"ADMIN", "MUNICIPAL_AGENT", "TECHNICIAN"};
     private static final String[] MEMBERS = {"CITIZEN", "ADMIN", "MUNICIPAL_AGENT", "TECHNICIAN"};
@@ -33,9 +35,27 @@ public class SecurityConfig {
         return http.csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchange -> exchange
                         .pathMatchers("/eureka/**").permitAll()
+                        // Match before the general GET rule. Smart Places verifies the stored owner.
+                        .pathMatchers(GET,
+                                PLACES + "/facilities/status/ACTIVE", PLACES + "/facilities/{id:[0-9]+}",
+                                PLACES + "/slots/facility/*/available",
+                                PLACES + "/activities/upcoming", PLACES + "/activities/{id:[0-9]+}",
+                                PLACES + "/registrations/activity/*/remaining",
+                                PLACES + "/reviews/facility/*", PLACES + "/reviews/facility/*/average",
+                                PLACES + "/reservations/{id:[0-9]+}", PLACES + "/reservations/citizen/*",
+                                PLACES + "/registrations/{id:[0-9]+}", PLACES + "/registrations/citizen/*",
+                                PLACES + "/reviews/{id:[0-9]+}", PLACES + "/reviews/citizen/*")
+                                .hasAnyRole(PLACES_USERS)
+                        .pathMatchers(POST, PLACES + "/reservations", PLACES + "/registrations",
+                                PLACES + "/reviews").hasAnyRole(PLACES_USERS)
+                        .pathMatchers(PATCH, PLACES + "/reservations/*/cancel",
+                                PLACES + "/registrations/*/cancel").hasAnyRole(PLACES_USERS)
+                        .pathMatchers(PUT, PLACES + "/reviews/{id:[0-9]+}").hasAnyRole(PLACES_USERS)
+                        .pathMatchers(DELETE, PLACES + "/reviews/{id:[0-9]+}").hasAnyRole(PLACES_USERS)
+                        .pathMatchers(PLACES, PLACES + "/**").hasAnyRole(STAFF)
                         .pathMatchers(POST, "/api/events/*/registrations", "/api/municipal/applications",
                                 "/api/incidents", "/api/incidents/*/support", "/api/incidents/*/photos",
-                                "/api/confirmations", "/api/smartPlaces/*/reservations").hasAnyRole(PUBLIC_USERS)
+                                "/api/confirmations").hasAnyRole(PUBLIC_USERS)
                         .pathMatchers(GET, "/api/events/*/registrations", "/api/events/students/**",
                                 "/api/incidents/queue/agent", "/api/incidents/stats").hasAnyRole(STAFF)
                         .pathMatchers("/api/incidents/queue/admin").hasRole("ADMIN")
@@ -49,7 +69,7 @@ public class SecurityConfig {
                         .pathMatchers(POST, "/api/mobility/navigation", "/api/mobility/feedbacks").hasAnyRole(MEMBERS)
                         .pathMatchers(GET, "/api/**").hasAnyRole(MEMBERS)
                         .pathMatchers(DELETE, "/api/ecocity/**").hasRole("ADMIN")
-                        .pathMatchers("/api/incidents/**", "/api/ecocity/**", "/api/smartPlaces/**", "/api/mobility/**").hasAnyRole(STAFF)
+                        .pathMatchers("/api/incidents/**", "/api/ecocity/**", "/api/mobility/**").hasAnyRole(STAFF)
                         .pathMatchers("/api/**").hasAnyRole(MEMBERS)
                         .anyExchange().authenticated())
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))

@@ -1,0 +1,84 @@
+@if (auth.staff()) {
+  <a routerLink="/smart-places/manage/activities">← Manage activities</a>
+  <header class="row">
+    <div class="spacer">
+      <p class="eyebrow">Staff workspace</p>
+      <h1>Activity participants</h1>
+    </div>
+    <button
+      class="btn outline"
+      [disabled]="saving() || data.isLoading()"
+      (click)="resetMessages(); data.reload()"
+    >
+      Refresh
+    </button>
+  </header>
+  @if (notice()) {
+    <p class="alert success" role="status">{{ notice() }}</p>
+  }
+  @if (error()) {
+    <p class="alert error" role="alert">{{ error() }}</p>
+  }
+  @if (data.isLoading()) {
+    <sp-load-state [loading]="true" message="Loading activity and registrations…" />
+  } @else if (missing()) {
+    <sp-load-state message="Activity not found." />
+  } @else if (data.error()) {
+    <sp-load-state
+      [error]="true"
+      message="Could not load the activity and its registrations."
+      (retry)="data.reload()"
+    />
+  } @else if (data.value(); as result) {
+    @let a = result.activity;
+    <section class="activity">
+      <div class="row">
+        <h2>{{ a.title }}</h2>
+        <sp-status-badge [status]="a.status" />
+      </div>
+      <p>
+        {{ a.facilityName }} · {{ a.startTime | date: 'medium' }} – {{ a.endTime | date: 'medium' }}
+      </p>
+    </section>
+    <sp-registration-statistics [activity]="a" [rows]="result.rows" />
+    @if (result.rows.length) {
+      <sp-registration-filters [(filters)]="filters" />
+      <h2 aria-live="polite">
+        Registrations <small>{{ visible().length }} of {{ result.rows.length }}</small>
+      </h2>
+      @if (visible().length) {
+        <sp-registration-table
+          [activity]="a"
+          [rows]="visible()"
+          (selected)="resetMessages(); selection.set($event)"
+        />
+      } @else {
+        <sp-load-state message="No matching registrations. Try clearing the filters." />
+      }
+    } @else {
+      <sp-load-state message="No registrations for this activity yet." />
+    }
+    @if (selection(); as choice) {
+      <sp-reason-dialog
+        [title]="labels[choice.action] + ' · #' + choice.row.id + '?'"
+        [confirmLabel]="
+          choice.action === 'cancel' ? 'Confirm cancellation' : 'Confirm ' + choice.action
+        "
+        [reasonRequired]="false"
+        [busy]="saving()"
+        (dismissed)="selection.set(null)"
+        (confirmed)="confirm()"
+      >
+        <p>
+          <strong>{{ a.title }}</strong><br />{{ a.facilityName }} ·
+          {{ a.startTime | date: 'medium' }}
+        </p>
+        @if (choice.action === 'cancel') {
+          <p>This cancels the participant’s place in the activity.</p>
+        } @else {
+          <p>Attendance cannot be changed once recorded.</p>
+        }
+      </sp-reason-dialog>
+    }
+  }
+}

@@ -21,7 +21,8 @@ export const routes: Routes = [
   { path: 'mobility', canActivate: [requireLogin, allowRoles('ADMIN', 'CITIZEN', 'MUNICIPAL_AGENT', 'TECHNICIAN')], loadChildren: () => import('./features/smart-mobility/smart-mobility.routes').then(m => m.SMART_MOBILITY_ROUTES) },
   { path: 'ecocity', canActivate: [requireLogin, allowRoles('ADMIN', 'CITIZEN', 'MUNICIPAL_AGENT')],
     loadComponent: () => import('./features/ecocity/ecocity').then(m => m.EcoCity) },
-  {path:'smart-places',canActivate:[requireLogin,allowRoles('ADMIN','CITIZEN','MUNICIPAL_AGENT')],title:'Smart Places | SmartCity',loadComponent:()=>import('./features/smart-places/places').then(m=>m.SmartPlaces)},
+  { path: 'smart-places', canActivate: [requireLogin, allowRoles('ADMIN', 'CITIZEN', 'MUNICIPAL_AGENT')],
+    loadChildren: () => import('./features/smart-places/smart-places.routes').then(m => m.SMART_PLACES_ROUTES) },
   {path:'citizen-participation',canActivate:[requireLogin,allowRoles('ADMIN','CITIZEN','MUNICIPAL_AGENT','TECHNICIAN')],title:'Citizen participation | SmartCity',loadComponent:()=>import('./features/citizen-participation/profile').then(m=>m.CitizenProfile)},
   { path: '**', redirectTo: '' }
 ];

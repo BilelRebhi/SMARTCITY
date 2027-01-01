@@ -1,0 +1,36 @@
+<div class="card">
+  <table [attr.aria-label]="'Registrations for ' + activity().title">
+    <thead>
+      <tr>
+        <th>Registration</th>
+        <th>Registered on</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of rows(); track r.id) {
+        <tr>
+          <th scope="row"><span class="mobile">Registration </span>#{{ r.id }}</th>
+          <td data-label="Registered on">{{ r.registrationDate | date: 'medium' }}</td>
+          <td data-label="Status">
+            <div>
+              <sp-status-badge [status]="r.status" />
+              @if (r.cancelledAt) {
+                <small>{{ r.cancelledAt | date: 'medium' }}</small>
+              }
+            </div>
+          </td>
+          <td>
+            <sp-attendance-actions
+              [row]="r"
+              [activity]="activity()"
+              [now]="now()"
+              (selected)="selected.emit($event)"
+            />
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

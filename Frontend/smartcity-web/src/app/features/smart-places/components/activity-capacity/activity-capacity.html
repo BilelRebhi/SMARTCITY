@@ -1,0 +1,12 @@
+@let a = activity();
+<div>
+  <span>{{ a.registeredParticipants }} / {{ a.capacity }} participants</span>
+  @if (showRemaining()) {
+    <strong>{{ a.remainingPlaces === 0 ? 'Full' : a.remainingPlaces + ' places left' }}</strong>
+  }
+</div>
+<progress
+  [value]="a.registeredParticipants"
+  [max]="a.capacity"
+  [attr.aria-label]="'Occupancy for ' + a.title"
+></progress>

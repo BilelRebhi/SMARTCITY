@@ -1,5 +1,8 @@
 package com.urbanpulse.smartplacesservice.service.impl;
 
+import com.urbanpulse.smartplacesservice.config.PlacesAccess;
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import com.urbanpulse.smartplacesservice.dto.reservation.*;
 import com.urbanpulse.smartplacesservice.entity.*;
 import com.urbanpulse.smartplacesservice.enums.*;
@@ -9,25 +12,25 @@ import com.urbanpulse.smartplacesservice.service.FacilityReservationService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static com.urbanpulse.smartplacesservice.service.impl.SlotCapacity.ACTIVE_STATUSES;
+
 @Service
+@PreAuthorize(PlacesAccess.STAFF)
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class FacilityReservationServiceImpl
         implements FacilityReservationService {
 
+    // ID lookups can precede the parent lock. Read committed avoids a stale MySQL snapshot after waiting.
+    private final PublicFacilityRepository facilityRepository;
     private final FacilityReservationRepository repository;
     private final AvailabilitySlotRepository slotRepository;
-
-    private static final List<ReservationStatus> ACTIVE_STATUSES =
-            List.of(
-                    ReservationStatus.PENDING,
-                    ReservationStatus.APPROVED
-            );
 
     private FacilityReservation findReservation(Long id) {
         return repository.findById(id)
@@ -36,6 +39,8 @@ public class FacilityReservationServiceImpl
     }
 
     private AvailabilitySlot lockSlot(Long id) {
+        facilityRepository.lockForSlot(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Slot not found: " + id));
         return slotRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Slot not found: " + id));
@@ -90,20 +95,16 @@ public class FacilityReservationServiceImpl
         long participants = repository.sumParticipantsBySlotAndStatuses(
                 slot.getId(), ACTIVE_STATUSES);
 
-        boolean full = booked >= slot.getMaxReservations()
-                || participants >= slot.getFacility().getCapacity();
-
-        slot.setStatus(full
-                ? SlotStatus.BOOKED
-                : SlotStatus.AVAILABLE);
-
+        SlotCapacity.refresh(slot, booked, participants, slot.getFacility().getCapacity());
         slotRepository.save(slot);
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    @PreAuthorize(PlacesAccess.MEMBER)
     public FacilityReservationResponse createReservation(
             FacilityReservationRequest request) {
+        String citizenId = PlacesAccess.creator(request.citizenId());
 
         AvailabilitySlot slot = lockSlot(request.slotId());
 
@@ -119,7 +120,7 @@ public class FacilityReservationServiceImpl
 
         // Prevent duplicate active reservations
         if (repository.existsByCitizenIdAndSlot_IdAndStatusIn(
-                request.citizenId(),
+                citizenId,
                 request.slotId(),
                 ACTIVE_STATUSES)) {
 
@@ -145,7 +146,7 @@ public class FacilityReservationServiceImpl
         }
 
         FacilityReservation reservation = FacilityReservation.builder()
-                .citizenId(request.citizenId())
+                .citizenId(citizenId)
                 .slot(slot)
                 .reservationDate(slot.getStartTime())
                 .numberOfParticipants(request.numberOfParticipants())
@@ -159,8 +160,11 @@ public class FacilityReservationServiceImpl
     }
 
     @Override
+    @PreAuthorize(PlacesAccess.MEMBER)
     public FacilityReservationResponse getReservationById(Long id) {
-        return toResponse(findReservation(id));
+        FacilityReservation reservation = findReservation(id);
+        PlacesAccess.requireOwnerOrStaff(reservation.getCitizenId());
+        return toResponse(reservation);
     }
 
     @Override
@@ -170,11 +174,14 @@ public class FacilityReservationServiceImpl
     }
 
     @Override
+    @PreAuthorize(PlacesAccess.MEMBER)
     public List<FacilityReservationResponse> getReservationsByCitizen(
             String citizenId) {
 
+        PlacesAccess.requireOwnerOrStaff(citizenId);
         return repository.findByCitizenId(citizenId)
-                .stream().map(this::toResponse).toList();
+                .stream().filter(row -> citizenId.equals(row.getCitizenId()))
+                .map(this::toResponse).toList();
     }
 
     @Override
@@ -194,7 +201,7 @@ public class FacilityReservationServiceImpl
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public FacilityReservationResponse approveReservation(Long id) {
 
         FacilityReservation reservation = lockReservation(id);
@@ -219,7 +226,7 @@ public class FacilityReservationServiceImpl
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public FacilityReservationResponse rejectReservation(
             Long id, String reason) {
 
@@ -240,11 +247,13 @@ public class FacilityReservationServiceImpl
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    @PreAuthorize(PlacesAccess.MEMBER)
     public FacilityReservationResponse cancelReservation(
             Long id, String reason) {
 
         FacilityReservation reservation = lockReservation(id);
+        PlacesAccess.requireOwnerOrStaff(reservation.getCitizenId());
 
         if (!ACTIVE_STATUSES.contains(reservation.getStatus())) {
             throw new BookingConflictException(
@@ -269,7 +278,7 @@ public class FacilityReservationServiceImpl
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public FacilityReservationResponse completeReservation(Long id) {
 
         FacilityReservation reservation = lockReservation(id);

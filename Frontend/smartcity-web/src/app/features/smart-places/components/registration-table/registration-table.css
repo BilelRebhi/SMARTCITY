@@ -1,0 +1,74 @@
+:host .card {
+  padding: 0;
+  overflow: hidden;
+}
+table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+thead {
+  background: var(--bg);
+  font-size: 0.83rem;
+}
+th,
+td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+td:last-child {
+  width: 35%;
+}
+small {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--muted);
+}
+.mobile {
+  display: none;
+}
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+@media (max-width: 850px) {
+  thead {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .mobile {
+    display: inline;
+  }
+  tbody tr,
+  td,
+  th {
+    display: block;
+  }
+  tr {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  th,
+  td {
+    padding: 0.35rem 0;
+    border: 0;
+  }
+  td:last-child {
+    width: auto;
+  }
+  td[data-label] {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    text-align: right;
+  }
+  td[data-label]::before {
+    content: attr(data-label);
+    color: var(--muted);
+    text-align: left;
+  }
+}

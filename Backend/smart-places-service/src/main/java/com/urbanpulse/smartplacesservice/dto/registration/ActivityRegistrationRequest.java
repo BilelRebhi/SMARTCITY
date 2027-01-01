@@ -5,7 +5,6 @@ import jakarta.validation.constraints.*;
 
 public record ActivityRegistrationRequest(
 
-        @NotBlank
         @Size(max = 255)
         String citizenId,
 

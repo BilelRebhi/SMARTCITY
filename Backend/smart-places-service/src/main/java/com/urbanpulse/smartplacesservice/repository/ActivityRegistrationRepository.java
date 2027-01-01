@@ -17,6 +17,14 @@ import java.util.Collection;
 public interface ActivityRegistrationRepository
         extends JpaRepository<ActivityRegistration, Long> {
 
+    @Query("""
+        select r.citizenId from ActivityRegistration r
+        where r.citizenId = :subject and r.activity.facility.id = :facilityId and r.status = :status
+        """)
+    List<String> findUsageSubjects(@Param("subject") String subject,
+                                   @Param("facilityId") Long facilityId,
+                                   @Param("status") RegistrationStatus status);
+
     // Find all registrations of a citizen
     List<ActivityRegistration> findByCitizenId(String citizenId);
 

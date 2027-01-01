@@ -1,0 +1,30 @@
+dialog {
+  width: min(92vw, 460px);
+  border: 0;
+  border-radius: 16px;
+  padding: 1.5rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  box-shadow: 0 16px 60px #06273735;
+}
+dialog::backdrop {
+  background: #122e4266;
+}
+dialog.editor {
+  width: min(94vw, 760px);
+  padding: 0;
+}
+sp-facility-form {
+  margin: 0;
+}
+h2 {
+  margin-top: 0;
+}
+select {
+  margin-top: 0.4rem;
+  text-transform: capitalize;
+}
+.row {
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}

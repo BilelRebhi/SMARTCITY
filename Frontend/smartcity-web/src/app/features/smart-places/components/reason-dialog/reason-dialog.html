@@ -1,0 +1,35 @@
+<dialog #modal aria-labelledby="reason-title" (cancel)="$event.preventDefault(); dismiss()">
+  <form (ngSubmit)="submit()">
+    <h2 id="reason-title">{{ title() }}</h2>
+    <ng-content />
+    @if (reasonRequired()) {
+      <label
+        >Reason (required)<textarea
+          name="reason"
+          rows="4"
+          required
+          maxlength="1000"
+          [disabled]="busy()"
+          [(ngModel)]="reason"
+          (ngModelChange)="invalid.set(false)"
+          [attr.aria-invalid]="invalid()"
+        ></textarea>
+      </label>
+      <small>{{ reason.length }} / 1,000 characters</small>
+      @if (invalid()) {
+        <p role="alert">Enter a nonblank reason of at most 1,000 characters.</p>
+      }
+    }
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    <div class="row">
+      <button class="btn outline" type="button" [disabled]="busy()" (click)="dismiss()">
+        Go back
+      </button>
+      <button class="btn" [class.danger]="reasonRequired()" [disabled]="busy()">
+        {{ busy() ? 'Saving…' : confirmLabel() }}
+      </button>
+    </div>
+  </form>
+</dialog>

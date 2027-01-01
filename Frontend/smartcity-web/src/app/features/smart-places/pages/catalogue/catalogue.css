@@ -1,0 +1,24 @@
+header {
+  margin-bottom: 1.4rem;
+}
+h1 {
+  margin: 0;
+}
+.spacer {
+  min-width: 190px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 1.2rem;
+}
+.grid sp-load-state {
+  grid-column: 1/-1;
+}
+span {
+  background: #def4ec;
+  color: var(--primary-dark);
+  padding: 0.2rem 0.6rem;
+  border-radius: 2rem;
+  font-size: 0.85rem;
+}

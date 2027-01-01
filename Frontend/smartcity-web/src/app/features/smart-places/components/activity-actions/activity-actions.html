@@ -1,0 +1,15 @@
+@for (target of targets(); track target) {
+  <button
+    class="btn small"
+    [class.outline]="target === 'CANCELLED'"
+    [attr.aria-label]="labels[target] + ' ' + activity().title"
+    (click)="selected.emit({ activity: activity(), target })"
+  >
+    {{ labels[target] }}
+  </button>
+} @empty {
+  <span class="muted">No actions</span>
+}
+@if (activity().status === 'DRAFT' && !targets().includes('PUBLISHED')) {
+  <small>Publishing requires a future start and an active facility with enough capacity.</small>
+}

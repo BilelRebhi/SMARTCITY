@@ -1,0 +1,64 @@
+<a routerLink="/smart-places/activities">← Upcoming activities</a>
+@if (citizen()) {
+  <a routerLink="/smart-places/my-registrations">My activity registrations</a>
+  @if (feedback(); as result) {
+    @if (result.activityId === +id()) {
+      <p class="alert" [class.success]="!result.error" [attr.role]="result.error ? 'alert' : 'status'">
+        {{ result.message }}
+      </p>
+    }
+  }
+}
+@if (detail.isLoading()) {
+  <sp-load-state [loading]="true" message="Loading activity…" />
+} @else if (detail.error() && !missing()) {
+  <sp-load-state [error]="true" message="Could not load the activity." (retry)="detail.reload()" />
+} @else if (visible(); as record) {
+  @let a = record.activity;
+  <article class="card">
+    <sp-facility-image [url]="a.imageUrl" />
+    <div>
+      <sp-status-badge [status]="a.status" />
+      <h1>{{ a.title }}</h1>
+      <p>
+        <strong>{{ a.startTime | date: 'fullDate' }}</strong><br />{{ a.startTime | date: 'HH:mm' }}
+        –
+        @if (a.startTime.slice(0, 10) !== a.endTime.slice(0, 10)) {
+          {{ a.endTime | date: 'mediumDate' }}
+        }
+        {{ a.endTime | date: 'HH:mm' }} · {{ duration(a) }}
+      </p>
+      <p>
+        <a [routerLink]="['/smart-places/facilities', a.facilityId]">{{
+          a.facilityName
+        }}</a><br />{{ record.facility.address }}
+      </p>
+      <sp-activity-capacity [activity]="a" />
+      @if (record.unavailable) {
+        <sp-load-state [error]="true" message="Could not verify registration or availability."
+          (retry)="detail.reload()" />
+      } @else if (citizen()) {
+        @if (record.registration; as registration) {
+          <p>Your registration <sp-status-badge [status]="registration.status" /></p>
+        }
+        @if (record.registration?.status === 'CONFIRMED' || record.registration?.status === 'PENDING') {
+          <p>You are already registered.</p>
+        } @else if (a.remainingPlaces === 0) {
+          <p>No places are currently available.</p>
+        } @else if (!record.registration || record.registration.status === 'CANCELLED') {
+          <p>Registration is open.</p>
+        }
+        <sp-citizen-registration [activity]="a" [row]="record.registration" [now]="now()"
+          (changed)="refresh($event)" />
+      }
+    </div>
+    @if (a.description) {
+      <section>
+        <h2>About this activity</h2>
+        <p>{{ a.description }}</p>
+      </section>
+    }
+  </article>
+} @else {
+  <sp-load-state message="This activity is no longer available in the upcoming catalogue." />
+}

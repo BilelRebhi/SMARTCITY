@@ -26,6 +26,7 @@ describe('City workspaces',()=>{
  http.expectOne('/api/smartPlaces/facilities').flush([{id:2,name:'Centre',type:'LIBRARY'}]);
  http.expectOne('/api/smartPlaces/activities/upcoming').flush([]);
  harness.detectChanges();
+ http.expectOne('/api/smartPlaces/reviews/facility/2/average').flush({facilityId:2,averageRating:null,totalReviews:0});
  expect(harness.routeNativeElement?.textContent).toContain('Centre');
  harness.routeNativeElement?.querySelector('article button')?.dispatchEvent(new Event('click'));
  http.expectOne('/api/smartPlaces/slots/facility/2/available').flush([]);

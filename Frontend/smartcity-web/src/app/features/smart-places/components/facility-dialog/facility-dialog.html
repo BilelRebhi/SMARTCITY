@@ -1,0 +1,47 @@
+@let a = action();
+<dialog
+  #dialog
+  [attr.aria-label]="a.kind + ' facility'"
+  (cancel)="cancel($event)"
+  [class.editor]="a.kind === 'create' || a.kind === 'edit'"
+>
+  @if (a.kind === 'create' || a.kind === 'edit') {
+    <sp-facility-form [facility]="a.place" (saved)="saved.emit($event)" (cancelled)="cancel()" />
+  } @else {
+    <h2>{{ a.kind === 'deactivate' ? 'Deactivate facility?' : 'Change operational status' }}</h2>
+    <p>
+      <strong>{{ a.place.name }}</strong> · {{ a.place.address }}
+    </p>
+    @if (a.kind === 'status') {
+      <label
+        >Operational status<select [disabled]="saving()" [(ngModel)]="status">
+          @for (s of statuses; track s) {
+            <option [value]="s">{{ label(s) }}</option>
+          }
+        </select></label
+      >
+    }
+    @if (a.kind === 'deactivate' || status() === 'INACTIVE') {
+      <p>
+        Deactivation hides this facility from the citizen catalogue. Its record stays in management
+        and you can reactivate it later.
+      </p>
+    }
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    <div class="row">
+      <button class="btn outline" [disabled]="saving()" (click)="cancel()">Cancel</button>
+      <button
+        class="btn"
+        [class.danger]="a.kind === 'deactivate' || status() === 'INACTIVE'"
+        [disabled]="saving() || (a.kind === 'status' && status() === a.place.status)"
+        (click)="submit()"
+      >
+        {{
+          saving() ? 'Saving…' : a.kind === 'deactivate' ? 'Confirm deactivation' : 'Save status'
+        }}
+      </button>
+    </div>
+  }
+</dialog>

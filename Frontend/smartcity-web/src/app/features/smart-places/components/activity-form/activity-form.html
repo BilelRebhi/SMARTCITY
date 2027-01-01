@@ -1,0 +1,95 @@
+<form class="card" (ngSubmit)="save()">
+  @if (editing(); as activity) {
+    <h2>Edit community activity</h2>
+    <p class="muted">Saving keeps the current status and all registrations.</p>
+    @if (fixedSchedule()) {
+      <p>Facility and times are locked because {{ activity.registeredParticipants }} people are registered.</p>
+    }
+  } @else {
+    <h2>New community activity</h2>
+    <p class="muted">Save a draft first, then publish it from the activity list.</p>
+  }
+  @if (active().length) {
+    <fieldset class="city-fields" [disabled]="saving()">
+      <label>Title<input name="title" required maxlength="255" [(ngModel)]="title" /></label>
+      <label
+        >Hosting facility<select
+          name="facilityId"
+          [disabled]="fixedSchedule()"
+          required
+          [(ngModel)]="facilityId"
+          (ngModelChange)="error.set('')"
+        >
+          <option [ngValue]="null">Choose an active facility</option>
+          @for (f of active(); track f.id) {
+            <option [ngValue]="f.id">{{ f.name }} · Capacity {{ f.capacity }}</option>
+          }
+        </select></label
+      >
+      <label
+        >Participant capacity<input
+          type="number"
+          name="capacity"
+          [min]="editing()?.registeredParticipants || 1"
+          [max]="host()?.capacity ?? 2147483647"
+          required
+          [(ngModel)]="capacity"
+      /></label>
+      <label
+        >Start time<input type="datetime-local" name="startTime" step="any" [disabled]="fixedSchedule()" required [(ngModel)]="startTime"
+      /></label>
+      <label
+        >End time<input type="datetime-local" name="endTime" step="any" [disabled]="fixedSchedule()" required [(ngModel)]="endTime"
+      /></label>
+      <label
+        >Image URL (optional)<input
+          type="url"
+          name="imageUrl"
+          maxlength="2048"
+          [(ngModel)]="imageUrl"
+      /></label>
+      @if (editing()) {
+        <label>Organizer ID<input name="organizerId" required maxlength="255" [(ngModel)]="organizerId" /></label>
+      }
+      <label class="full"
+        >Description (optional)<textarea
+          name="description"
+          rows="3"
+          maxlength="2000"
+          [(ngModel)]="description"
+        ></textarea>
+      </label>
+    </fieldset>
+    @if (slots.isLoading()) {
+      <sp-load-state [loading]="true" message="Checking the facility schedule…" />
+    } @else if (slots.error()) {
+      <sp-load-state
+        [error]="true"
+        message="Could not check availability slots."
+        (retry)="slots.reload()"
+      />
+    }
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+  } @else {
+    <sp-load-state message="Activate a hosting facility before creating an activity." />
+  }
+  <div class="row">
+    @if (active().length) {
+      <button class="btn" [disabled]="saving() || slots.isLoading() || !!slots.error()">
+        {{ saving() ? 'Saving…' : editing() ? 'Save changes' : 'Save draft' }}
+      </button>
+    }
+    <button type="button" class="btn outline" [disabled]="saving()" (click)="dismissed.emit()">
+      Close
+    </button>
+  </div>
+</form>
+@if (confirming()) {
+  <sp-reason-dialog title="Save activity changes?" confirmLabel="Confirm changes"
+    [reasonRequired]="false" [busy]="saving()" (dismissed)="confirming.set(false)" (confirmed)="save(true)">
+    <p>{{ title }} at {{ host()?.name }} &middot; Capacity {{ capacity }}</p>
+    <p>{{ startTime }} to {{ endTime }}</p>
+  </sp-reason-dialog>
+}

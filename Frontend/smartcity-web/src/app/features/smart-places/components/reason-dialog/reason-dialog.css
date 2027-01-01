@@ -1,0 +1,26 @@
+dialog {
+  border: 0;
+  border-radius: 16px;
+  width: min(92vw, 480px);
+  color: var(--text);
+  padding: 1.5rem;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  background: #122e4266;
+}
+h2 {
+  margin-top: 0;
+}
+textarea {
+  display: block;
+  margin-top: 0.5rem;
+  resize: vertical;
+}
+small {
+  color: var(--muted);
+}
+.row {
+  margin-top: 1.25rem;
+  justify-content: flex-end;
+}

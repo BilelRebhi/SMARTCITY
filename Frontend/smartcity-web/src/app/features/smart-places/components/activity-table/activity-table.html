@@ -1,0 +1,48 @@
+<div class="card">
+  <table aria-label="Community activity management">
+    <thead>
+      <tr>
+        <th>Activity and facility</th>
+        <th>Schedule</th>
+        <th>Occupancy</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (a of activities(); track a.id) {
+        <tr>
+          <th scope="row">
+            {{ a.title }}<small>{{ a.facilityName }}</small>
+          </th>
+          <td data-label="Schedule">
+            <div>
+              {{ a.startTime | date: 'MMM d, y · HH:mm' }}<br />→
+              {{ a.endTime | date: 'MMM d, y · HH:mm' }}
+            </div>
+          </td>
+          <td><sp-activity-capacity [activity]="a" [showRemaining]="false" /></td>
+          <td data-label="Status"><sp-status-badge [status]="a.status" /></td>
+          <td>
+            <a
+              [routerLink]="['/smart-places/manage/activities', a.id, 'participants']"
+              [attr.aria-label]="'Participants for ' + a.title"
+              >Participants →</a
+            >
+            @if (a.status === 'DRAFT' || a.status === 'PUBLISHED') {
+              <button class="btn outline small" [disabled]="formOpen()" (click)="editing.emit(a)">Edit</button>
+            }
+            @if (!formOpen()) {
+            <sp-activity-actions
+              [activity]="a"
+              [facility]="facilities().get(a.facilityId)"
+              [now]="now()"
+              (selected)="selected.emit($event)"
+            />
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

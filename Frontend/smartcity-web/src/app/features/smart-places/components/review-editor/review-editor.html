@@ -1,0 +1,30 @@
+@if (error()) { <p role="alert">{{ error() }}</p> }
+@if (!review() || editing()) {
+  <form (ngSubmit)="save()">
+    <h3>{{ review() ? 'Edit your review' : 'Review this facility' }}</h3>
+    <sp-star-rating [rating]="rating" [interactive]="true" [disabled]="busy()" (chosen)="rating = $event" />
+    <label>Comment (optional)
+      <textarea name="comment" rows="4" maxlength="2000" [(ngModel)]="comment" [disabled]="busy()"></textarea>
+    </label>
+    <small>{{ comment.length }} / 2,000 characters</small>
+    <div class="row">
+      <button class="btn" type="submit" [disabled]="busy() || !rating || comment.length > 2000">
+        {{ busy() ? 'Saving...' : review() ? 'Save review' : 'Submit review' }}
+      </button>
+      @if (review()) {
+        <button class="btn outline" type="button" [disabled]="busy()" (click)="editing.set(false); error.set('')">Cancel</button>
+      }
+    </div>
+  </form>
+} @else {
+  <div class="row">
+    <button class="btn outline small" (click)="edit()" [disabled]="busy()">Edit review</button>
+    <button class="btn outline small remove" (click)="deleting.set(true)" [disabled]="busy()">Delete review</button>
+  </div>
+}
+@if (deleting()) {
+  <sp-reason-dialog title="Delete your review?" confirmLabel="Confirm deletion"
+    [reasonRequired]="false" [busy]="busy()" (dismissed)="deleting.set(false)" (confirmed)="remove()">
+    <p>Your rating and comment will be removed. This cannot be undone.</p>
+  </sp-reason-dialog>
+}

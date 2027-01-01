@@ -1,0 +1,8 @@
+@if (rating.error()) {
+  <span role="alert">Rating unavailable</span>
+  <button class="btn outline small" type="button" (click)="rating.reload()">Retry rating</button>
+} @else if (rating.hasValue()) {
+  <sp-rating-summary [summary]="rating.value()" />
+} @else {
+  <span role="status" class="muted">Loading rating…</span>
+}

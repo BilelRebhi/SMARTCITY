@@ -1,0 +1,82 @@
+@if (auth.staff()) {
+  <a routerLink="/smart-places">← Smart Places</a>
+  <header class="row">
+    <div class="spacer">
+      <p class="eyebrow">Staff workspace</p>
+      <h1>Manage reservations</h1>
+    </div>
+    <a class="btn outline" routerLink="/smart-places/manage/facilities">Manage facilities</a>
+    <button class="btn" [disabled]="data.isLoading() || saving()" (click)="refresh()">
+      Refresh
+    </button>
+  </header>
+  @if (notice()) {
+    <div class="alert success row" role="status">
+      {{ notice() }}
+      @if (updatedSlot.isLoading()) {
+        <span>Checking slot…</span>
+      } @else if (updatedSlot.hasValue() && updatedSlot.value(); as slot) {
+        <span>Slot #{{ slot.id }}</span
+        ><sp-status-badge [status]="slot.status" />
+      }
+    </div>
+  }
+  @if (updatedSlot.error() || updatedSlot.value() === null) {
+    <sp-load-state
+      [error]="true"
+      message="Could not verify the updated slot."
+      (retry)="updatedSlot.reload()"
+    />
+  }
+  @if (error()) {
+    <p class="alert error" role="alert">{{ error() }}</p>
+  }
+  @if (data.isLoading()) {
+    <sp-load-state [loading]="true" message="Loading reservations…" />
+  } @else if (data.error()) {
+    <sp-load-state
+      [error]="true"
+      message="Could not load reservations and facility statuses."
+      (retry)="data.reload()"
+    />
+  } @else if (data.value(); as result) {
+    <sp-reservation-filters [reservations]="result.rows" [(filters)]="filters" />
+    <h2 aria-live="polite">
+      Reservations <small>{{ visible().length }} of {{ result.rows.length }}</small>
+    </h2>
+    @if (visible().length) {
+      <sp-reservation-table
+        [rows]="visible()"
+        [activeIds]="result.activeIds"
+        (selected)="open($event)"
+      />
+    } @else {
+      <sp-load-state
+        [message]="
+          result.rows.length
+            ? 'No matching reservations. Try clearing the filters.'
+            : 'No reservations yet.'
+        "
+      />
+    }
+  }
+  @if (selected(); as choice) {
+    @let r = choice.reservation;
+    <sp-reason-dialog
+      [title]="labels[choice.action] + ' reservation #' + r.id + '?'"
+      [confirmLabel]="'Confirm ' + choice.action"
+      [reasonRequired]="needsReason(choice.action)"
+      [busy]="saving()"
+      [error]="dialogError()"
+      (dismissed)="selected.set(null)"
+      (confirmed)="confirm($event)"
+    >
+      <p>
+        <strong>{{ r.facilityName }}</strong> · {{ r.numberOfParticipants }} participants<br />{{
+          r.startTime | date: 'medium'
+        }}
+        – {{ r.endTime | date: 'medium' }}
+      </p>
+    </sp-reason-dialog>
+  }
+}

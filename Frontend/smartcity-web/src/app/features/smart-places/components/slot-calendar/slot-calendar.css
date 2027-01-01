@@ -1,0 +1,50 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.row {
+  align-items: flex-end;
+}
+label {
+  min-width: 0;
+  margin: 0;
+}
+input {
+  display: block;
+  margin-top: 0.25rem;
+  min-width: 0;
+}
+.dates {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.5rem 0.2rem;
+  margin-top: 0.5rem;
+}
+.dates button {
+  white-space: nowrap;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--primary-dark);
+  cursor: pointer;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.85rem;
+}
+.dates button[aria-pressed='true'] {
+  background: var(--primary);
+  color: white;
+}
+h3 {
+  font-size: 0.93rem;
+  margin: 1.25rem 0 0.55rem;
+}
+.times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.staff {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}

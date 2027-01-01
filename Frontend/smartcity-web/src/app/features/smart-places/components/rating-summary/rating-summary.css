@@ -1,0 +1,11 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+}
+strong {
+  font-size: 1.1em;
+  font-variant-numeric: tabular-nums;
+}

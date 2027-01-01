@@ -1,0 +1,15 @@
+@if (canCancel(now())) {
+  <button class="btn outline small" [disabled]="busy()" (click)="confirming.set(true)">
+    Cancel registration
+  </button>
+} @else if (activity() && (!row() || row()?.status === 'CANCELLED')) {
+  <button class="btn" [disabled]="busy() || !canJoin(now())" (click)="submit(false)">
+    {{ busy() ? 'Registering...' : row() ? 'Register again' : 'Register' }}
+  </button>
+}
+@if (confirming() && row(); as registration) {
+  <sp-reason-dialog title="Cancel registration?" confirmLabel="Confirm cancellation"
+    [reasonRequired]="false" [busy]="busy()" (dismissed)="confirming.set(false)" (confirmed)="submit(true)">
+    <p>You will release your place in {{ registration.activityTitle }}. You can register again only if places remain.</p>
+  </sp-reason-dialog>
+}

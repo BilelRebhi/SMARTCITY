@@ -4,6 +4,8 @@ import com.urbanpulse.smartplacesservice.dto.activity.*;
 import com.urbanpulse.smartplacesservice.enums.ActivityStatus;
 import com.urbanpulse.smartplacesservice.service.CommunityActivityService;
 
+import com.urbanpulse.smartplacesservice.exception.BookingConflictException;
+import org.springframework.http.ProblemDetail;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,6 +19,18 @@ import java.util.List;
 public class CommunityActivityController {
 
     private final CommunityActivityService service;
+
+    @ExceptionHandler(BookingConflictException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ProblemDetail conflict(BookingConflictException error) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, error.getMessage());
+    }
+
+    @PutMapping("/{id}")
+    public CommunityActivityResponse update(
+            @PathVariable Long id, @Valid @RequestBody CommunityActivityRequest request) {
+        return service.updateActivity(id, request);
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

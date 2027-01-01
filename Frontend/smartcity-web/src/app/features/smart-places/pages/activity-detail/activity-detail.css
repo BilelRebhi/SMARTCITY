@@ -1,0 +1,28 @@
+a {
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+:host > a { display: inline-block; margin: 0 1rem .5rem 0; }
+[role='alert'] { color: var(--danger); }
+article {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+  gap: 1.5rem;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+sp-facility-image {
+  border-radius: 12px;
+  aspect-ratio: 16/10;
+}
+h1 {
+  margin-top: 0.8rem;
+}
+section {
+  grid-column: 1/-1;
+  border-top: 1px solid var(--border);
+}
+section p {
+  white-space: pre-wrap;
+  max-width: 75ch;
+}

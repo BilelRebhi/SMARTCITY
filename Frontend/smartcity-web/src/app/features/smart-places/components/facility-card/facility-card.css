@@ -1,0 +1,62 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+article.card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  transition: box-shadow 0.2s;
+}
+article:hover {
+  box-shadow: 0 8px 26px #143c5014;
+}
+.body {
+  padding: 1.1rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.row {
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.eyebrow {
+  margin: 0;
+}
+h3 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  margin: 0.9rem 0 0.3rem;
+}
+h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+h3 a:hover {
+  text-decoration: underline;
+}
+p {
+  margin: 0 0 1rem;
+}
+dl {
+  margin: auto 0 1rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem;
+  font-size: 0.89rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+dd {
+  text-align: right;
+  margin: 0;
+  font-weight: 600;
+}
+.actions > * {
+  text-align: center;
+  flex: auto;
+  padding-inline: 0.6rem;
+}

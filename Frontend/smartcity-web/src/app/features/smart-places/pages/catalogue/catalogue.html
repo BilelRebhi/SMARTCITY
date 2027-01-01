@@ -1,0 +1,57 @@
+<header class="row">
+  <div class="spacer">
+    <p class="eyebrow">Community</p>
+    <h1>Smart Places</h1>
+  </div>
+  <button class="btn outline" (click)="refresh(); upcoming.activities.reload()">Refresh</button>
+  @if (auth.roles().includes('CITIZEN')) {
+    <a class="btn outline" routerLink="/smart-places/my-registrations">My activity registrations</a>
+    <a class="btn outline" routerLink="my-reviews">My reviews</a>
+    <a class="btn outline" routerLink="my-reservations">My reservations</a>
+  }
+  <a class="btn outline" routerLink="activities">Activities</a>
+  @if (auth.staff()) {
+    <a class="btn outline" routerLink="manage/statistics">Statistics</a>
+    <a class="btn outline" routerLink="manage/activities">Manage activities</a>
+    <a class="btn outline" routerLink="manage/facilities">Manage facilities</a>
+    <a class="btn outline" routerLink="manage/reservations">Manage reservations</a>
+    <button
+      class="btn"
+      [attr.aria-expanded]="adding()"
+      (click)="adding.set(true); saved.set(false)"
+      [disabled]="adding()"
+    >
+      + Add facility
+    </button>
+  }
+</header>
+@if (adding() && auth.staff()) {
+  <sp-facility-form (saved)="created()" (cancelled)="adding.set(false)" />
+}
+@if (saved()) {
+  <p class="alert success" role="status">Facility added.</p>
+}
+<sp-search-filters [(filters)]="filters" [staff]="auth.staff()" />
+@if (places.isLoading()) {
+  <sp-load-state [loading]="true" message="Loading facilities…" />
+} @else if (places.error()) {
+  <sp-load-state [error]="true" message="Could not load facilities." (retry)="places.reload()" />
+} @else {
+  <h2 aria-live="polite">
+    {{ auth.staff() ? 'Public' : 'Active' }} facilities <span>{{ filtered().length }}</span>
+  </h2>
+  <div class="grid">
+    @for (p of filtered(); track p.id) {
+      <sp-facility-card [facility]="p" />
+    } @empty {
+      <sp-load-state
+        [message]="
+          places.value().length
+            ? 'No matching facilities. Try clearing the filters.'
+            : 'No facilities available.'
+        "
+      />
+    }
+  </div>
+}
+<sp-upcoming-activities #upcoming />

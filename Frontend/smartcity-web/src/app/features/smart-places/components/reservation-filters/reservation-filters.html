@@ -1,0 +1,39 @@
+<div class="card city-toolbar" role="search">
+  <label
+    >Search<input
+      type="search"
+      placeholder="Facility or reservation #"
+      [ngModel]="filters().query"
+      (ngModelChange)="change({ query: $event })"
+  /></label>
+  <label
+    >Facility<select
+      [ngModel]="filters().facilityId"
+      (ngModelChange)="change({ facilityId: $event })"
+    >
+      <option [ngValue]="null">All facilities</option>
+      @for (f of facilities(); track f[0]) {
+        <option [ngValue]="f[0]">{{ f[1] }} · #{{ f[0] }}</option>
+      }
+    </select></label
+  >
+  <label
+    >Slot start date<input
+      type="date"
+      [ngModel]="filters().date"
+      (ngModelChange)="change({ date: $event })"
+  /></label>
+  <label
+    >Status<select
+      class="status"
+      [ngModel]="filters().status"
+      (ngModelChange)="change({ status: $event })"
+    >
+      <option value="">All statuses</option>
+      @for (s of statuses; track s) {
+        <option [value]="s">{{ label(s) }}</option>
+      }
+    </select></label
+  >
+  <button class="btn outline" (click)="filters.set(reset)">Clear filters</button>
+</div>

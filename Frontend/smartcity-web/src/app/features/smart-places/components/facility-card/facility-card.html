@@ -1,0 +1,33 @@
+@let p = facility();
+<article class="card">
+  <sp-facility-image [url]="p.imageUrl" />
+  <div class="body">
+    <div class="row">
+      <span class="eyebrow">{{ label(p.type) }}</span><sp-status-badge [status]="p.status" />
+    </div>
+    <h3>
+      <a [routerLink]="['facilities', p.id]">{{ p.name }}</a>
+    </h3>
+    <sp-facility-rating [facilityId]="p.id" />
+    <p class="muted">{{ p.address }}</p>
+    <dl>
+      <dt>Capacity</dt>
+      <dd>{{ p.capacity }}</dd>
+      <dt>Opening hours</dt>
+      <dd>{{ p.openingHours || 'Not listed' }}</dd>
+    </dl>
+    <div class="row actions">
+      <a class="btn" [routerLink]="['facilities', p.id]">Details →</a>
+      @if (!p.status || p.status === 'ACTIVE') {
+        <button
+          class="btn outline"
+          [attr.aria-expanded]="expanded()"
+          (click)="expanded.set(!expanded()); expanded() && times.slots.reload()"
+        >
+          {{ expanded() ? 'Hide times' : 'Available times' }}
+        </button>
+      }
+    </div>
+    <sp-available-times #times [hidden]="!expanded()" [lazy]="true" [facilityId]="p.id" />
+  </div>
+</article>

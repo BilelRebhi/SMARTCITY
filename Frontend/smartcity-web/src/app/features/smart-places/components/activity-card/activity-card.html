@@ -1,0 +1,20 @@
+@let a = activity();
+<article class="card">
+  <sp-facility-image [url]="a.imageUrl" />
+  <div class="body">
+    <p class="eyebrow">
+      {{ a.startTime | date: 'EEE, MMM d, y' }} · {{ a.startTime | date: 'HH:mm' }}
+    </p>
+    <h3>
+      <a [routerLink]="['/smart-places/activities', a.id]">{{ a.title }}</a>
+    </h3>
+    <p class="muted">{{ a.facilityName }} · {{ duration(a) }}</p>
+    <sp-activity-capacity [activity]="a" />
+    <a
+      class="btn outline"
+      [routerLink]="['/smart-places/activities', a.id]"
+      [attr.aria-label]="'View details for ' + a.title"
+      >View activity →</a
+    >
+  </div>
+</article>

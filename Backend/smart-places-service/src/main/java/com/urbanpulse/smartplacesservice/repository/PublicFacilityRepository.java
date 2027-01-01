@@ -17,6 +17,11 @@ import java.util.List;
 public interface PublicFacilityRepository
         extends JpaRepository<PublicFacility, Long> {
 
+    // Lock only the parent before accessing any mutable schedule rows.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select f from PublicFacility f where f.id = (select s.facility.id from AvailabilitySlot s where s.id = :id)")
+    Optional<PublicFacility> lockForSlot(@Param("id") Long id);
+
     // Find facilities by type
     List<PublicFacility> findByType(FacilityType type);
 

@@ -1,0 +1,24 @@
+@let a = activity();
+<section class="card" aria-label="Activity capacity and registration totals">
+  <div class="summary">
+    <div>
+      <h2>Capacity · {{ a.capacity }}</h2>
+      <sp-activity-capacity [activity]="a" [showRemaining]="false" />
+    </div>
+    <div class="remaining">
+      <strong>{{ a.remainingPlaces }}</strong> remaining places
+    </div>
+  </div>
+  <dl>
+    <div>
+      <dt>Total registrations</dt>
+      <dd>{{ rows().length }}</dd>
+    </div>
+    @for (status of statuses; track status) {
+      <div>
+        <dt>{{ label(status) }}</dt>
+        <dd>{{ counts()[status] }}</dd>
+      </div>
+    }
+  </dl>
+</section>

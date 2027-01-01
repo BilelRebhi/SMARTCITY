@@ -1,0 +1,29 @@
+@let s = slot();
+<div class="interval" [class.staff]="staff()">
+  <div>
+    <strong
+      >{{ s.startTime | date: 'HH:mm' }} –
+      @if (s.startTime.slice(0, 10) !== s.endTime.slice(0, 10)) {
+        {{ s.endTime | date: 'mediumDate' }}
+      }
+      {{ s.endTime | date: 'HH:mm' }}</strong
+    >
+    @if (staff()) {
+      <small>Max. reservations · {{ s.maxReservations }}</small>
+    }
+  </div>
+  @if (staff()) {
+    <sp-status-badge [status]="s.status" />
+    @if (s.status === 'BOOKED') {
+      <small>Managed automatically</small>
+    } @else {
+      @let kind = s.status === 'BLOCKED' ? 'Unblock' : 'Block';
+      <div class="row">
+        <button class="btn outline small" (click)="action.emit({ kind, slot: s })">
+          {{ kind }}
+        </button>
+        <button class="delete" (click)="action.emit({ kind: 'Delete', slot: s })">Delete</button>
+      </div>
+    }
+  }
+</div>

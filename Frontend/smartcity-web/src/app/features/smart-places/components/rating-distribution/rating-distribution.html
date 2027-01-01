@@ -1,0 +1,15 @@
+<figure>
+  <figcaption>Rating distribution</figcaption>
+  @for (bucket of distribution(); track bucket.stars) {
+    <div>
+      <span>{{ bucket.stars }} {{ bucket.stars === 1 ? 'star' : 'stars' }}</span>
+      <progress
+        [value]="bucket.count"
+        [max]="reviews().length || 1"
+        [attr.aria-label]="bucket.stars + ' star reviews'"
+        [attr.aria-valuetext]="bucket.count + ' of ' + reviews().length"
+      ></progress>
+      <strong>{{ bucket.count }}</strong>
+    </div>
+  }
+</figure>

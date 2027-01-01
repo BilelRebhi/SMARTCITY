@@ -1,5 +1,8 @@
 package com.urbanpulse.smartplacesservice.service.impl;
 
+import com.urbanpulse.smartplacesservice.config.PlacesAccess;
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import com.urbanpulse.smartplacesservice.dto.registration.*;
 import com.urbanpulse.smartplacesservice.entity.*;
 import com.urbanpulse.smartplacesservice.enums.*;
@@ -9,17 +12,21 @@ import com.urbanpulse.smartplacesservice.service.ActivityRegistrationService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@PreAuthorize(PlacesAccess.STAFF)
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ActivityRegistrationServiceImpl
         implements ActivityRegistrationService {
 
+    // ID lookups can precede the parent lock. Read committed avoids a stale MySQL snapshot after waiting.
+    private final ActivityLocks locks;
     private final ActivityRegistrationRepository repository;
     private final CommunityActivityRepository activityRepository;
 
@@ -35,19 +42,13 @@ public class ActivityRegistrationServiceImpl
                         "Registration not found: " + id));
     }
 
-    private CommunityActivity lockActivity(Long id) {
-        return activityRepository.findByIdForUpdate(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Activity not found: " + id));
-    }
-
     private ActivityRegistration lockRegistration(Long id) {
 
         Long activityId = repository.findActivityIdByRegistrationId(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Registration not found: " + id));
 
-        lockActivity(activityId);
+        locks.current(activityId);
 
         return repository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -75,11 +76,13 @@ public class ActivityRegistrationServiceImpl
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    @PreAuthorize(PlacesAccess.MEMBER)
     public ActivityRegistrationResponse register(
             ActivityRegistrationRequest request) {
+        String citizenId = PlacesAccess.creator(request.citizenId());
 
-        CommunityActivity activity = lockActivity(request.activityId());
+        CommunityActivity activity = locks.current(request.activityId());
 
         if (activity.getStatus() != ActivityStatus.PUBLISHED
                 || !activity.getStartTime().isAfter(LocalDateTime.now())
@@ -92,7 +95,7 @@ public class ActivityRegistrationServiceImpl
 
         ActivityRegistration existing =
                 repository.findByCitizenIdAndActivity_Id(
-                                request.citizenId(),
+                                citizenId,
                                 request.activityId())
                         .orElse(null);
 
@@ -113,6 +116,7 @@ public class ActivityRegistrationServiceImpl
         ActivityRegistration registration;
 
         if (existing != null) {
+            PlacesAccess.requireOwnerOrStaff(existing.getCitizenId());
 
             // Reactivate a previously cancelled registration
             registration = existing;
@@ -121,7 +125,7 @@ public class ActivityRegistrationServiceImpl
         } else {
 
             registration = ActivityRegistration.builder()
-                    .citizenId(request.citizenId())
+                    .citizenId(citizenId)
                     .activity(activity)
                     .build();
         }
@@ -132,8 +136,11 @@ public class ActivityRegistrationServiceImpl
     }
 
     @Override
+    @PreAuthorize(PlacesAccess.MEMBER)
     public ActivityRegistrationResponse getRegistrationById(Long id) {
-        return toResponse(findRegistration(id));
+        ActivityRegistration registration = findRegistration(id);
+        PlacesAccess.requireOwnerOrStaff(registration.getCitizenId());
+        return toResponse(registration);
     }
 
     @Override
@@ -143,11 +150,14 @@ public class ActivityRegistrationServiceImpl
     }
 
     @Override
+    @PreAuthorize(PlacesAccess.MEMBER)
     public List<ActivityRegistrationResponse> getRegistrationsByCitizen(
             String citizenId) {
 
+        PlacesAccess.requireOwnerOrStaff(citizenId);
         return repository.findByCitizenId(citizenId)
-                .stream().map(this::toResponse).toList();
+                .stream().filter(row -> citizenId.equals(row.getCitizenId()))
+                .map(this::toResponse).toList();
     }
 
     @Override
@@ -159,10 +169,12 @@ public class ActivityRegistrationServiceImpl
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    @PreAuthorize(PlacesAccess.MEMBER)
     public ActivityRegistrationResponse cancelRegistration(Long id) {
 
         ActivityRegistration registration = lockRegistration(id);
+        PlacesAccess.requireOwnerOrStaff(registration.getCitizenId());
 
         if (!ACTIVE_STATUSES.contains(registration.getStatus())
                 || !registration.getActivity().getStartTime()
@@ -179,7 +191,7 @@ public class ActivityRegistrationServiceImpl
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public ActivityRegistrationResponse markAttendance(
             Long id, boolean attended) {
 
@@ -212,6 +224,7 @@ public class ActivityRegistrationServiceImpl
     }
 
     @Override
+    @PreAuthorize(PlacesAccess.MEMBER)
     public long getRemainingPlaces(Long activityId) {
 
         CommunityActivity activity = activityRepository.findById(activityId)

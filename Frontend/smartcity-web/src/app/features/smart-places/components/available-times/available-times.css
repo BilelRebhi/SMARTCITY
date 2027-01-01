@@ -1,0 +1,14 @@
+form {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+h3 { margin-top: 0; }
+input { display: block; width: min(100%, 12rem); margin-top: .4rem; }
+[role='alert'] { color: var(--danger); }
+:host {
+  display: block;
+  margin-top: 1rem;
+  min-width: 0;
+}

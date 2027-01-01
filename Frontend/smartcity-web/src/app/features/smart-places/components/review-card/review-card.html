@@ -1,0 +1,13 @@
+@let r = review();
+<article>
+  <header class="row">
+    <sp-star-rating [rating]="r.rating" /><time [attr.datetime]="r.createdAt">{{
+      r.createdAt | date: 'longDate'
+    }}</time>
+  </header>
+  @if (r.comment?.trim()) {
+    <p>{{ r.comment }}</p>
+  } @else {
+    <p class="muted">Rating only</p>
+  }
+</article>

@@ -2,13 +2,15 @@
 package com.urbanpulse.smartplacesservice.dto.review;
 
 import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
 
 public record FacilityReviewUpdateRequest(
 
         @NotNull
         @Min(1)
         @Max(5)
-        Integer rating,
+        @Digits(integer = 1, fraction = 0)
+        BigDecimal rating,
 
         @Size(max = 2000)
         String comment

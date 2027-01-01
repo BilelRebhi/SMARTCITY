@@ -126,6 +126,46 @@ class ApiGatewayApplicationTests {
     }
 
     @Test
+    void smartPlacesSeparatesOwnerCheckedRoutesFromStaffOperations() throws Exception {
+        String base = "/api/smartPlaces/";
+        assertEquals(401, get(base + "reservations", null));
+        when(decoder.decode("invalid")).thenReturn(Mono.error(
+                new org.springframework.security.oauth2.jwt.BadJwtException("Invalid token")));
+        assertEquals(401, get(base + "reviews/facility/1", "invalid"));
+        for (String role : List.of("ADMIN", "MUNICIPAL_AGENT", "CITIZEN", "TECHNICIAN", "unknown")) {
+            when(decoder.decode("valid")).thenReturn(Mono.just(Jwt.withTokenValue("valid")
+                    .header("alg","RS256").subject("owner")
+                    .claim("realm_access", Map.of("roles", List.of(role))).build()));
+            boolean staff = role.equals("ADMIN") || role.equals("MUNICIPAL_AGENT");
+            int member = staff || role.equals("CITIZEN") ? 200 : 403;
+            for (String resource : List.of("reservations", "registrations", "reviews")) {
+                assertEquals(member, request(base + resource, "valid", "POST").statusCode());
+                assertEquals(member, get(base + resource + "/1", "valid"));
+                assertEquals(member, get(base + resource + "/citizen/owner", "valid"));
+                assertEquals(staff ? 200 : 403, get(base + resource, "valid"));
+            }
+            for (String path : List.of("reservations/1/cancel", "registrations/1/cancel")) {
+                assertEquals(member, request(base + path, "valid", "PATCH").statusCode());
+            }
+            for (String method : List.of("DELETE", "PUT")) {
+                assertEquals(member, request(base + "reviews/1", "valid", method).statusCode());
+            }
+            for (String path : List.of("facilities/status/ACTIVE", "activities/upcoming",
+                    "slots/facility/1/available", "reviews/facility/1", "reviews/facility/1/average")) {
+                assertEquals(member, get(base + path, "valid"), path);
+            }
+            for (String path : List.of("reservations/1/approve", "reservations/1/reject",
+                    "reservations/1/complete", "registrations/1/attendance?attended=true")) {
+                assertEquals(staff ? 200 : 403, request(base + path, "valid", "PATCH").statusCode());
+            }
+            for (String path : List.of("registrations/activity/1", "reservations/facility/1",
+                    "reservations/status/PENDING", "activities", "slots")) {
+                assertEquals(staff ? 200 : 403, get(base + path, "valid"));
+            }
+        }
+    }
+
+    @Test
     void protectsRoutesAndLeavesEurekaPublic() throws Exception {
         assertEquals(401, get("/api/smartPlaces", null));
         assertEquals(404, get("/eureka/unmapped", null));

@@ -1,0 +1,41 @@
+<div class="row">
+  <label
+    >Start date<input type="date" [disabled]="busy()" [value]="date()" (input)="changeDate($any($event.target).value)"
+  /></label>
+  <button class="btn outline small" [disabled]="busy() || !date()" (click)="changeDate('')">All dates</button>
+</div>
+@if (days().length > 1) {
+  <div class="dates" aria-label="Dates with slots">
+    @for (day of days(); track day.date) {
+      <button [disabled]="busy()" [attr.aria-pressed]="date() === day.date" (click)="changeDate(day.date)">
+        {{ day.date | date: 'EEE, MMM d' }} · {{ day.items.length }}
+      </button>
+    }
+  </div>
+}
+@for (day of visible(); track day.date) {
+  <section>
+    <h3>{{ day.date | date: 'fullDate' }}</h3>
+    <div class="times" [class.staff]="staff()">
+      @for (slot of day.items; track slot.id) {
+        @if (selectable() && !staff()) {
+          <div class="row">
+            <sp-slot-card [slot]="slot" />
+            <button type="button" class="btn outline small" [disabled]="busy()"
+              [attr.aria-pressed]="selectedId() === slot.id"
+              [attr.aria-label]="'Select ' + (slot.startTime | date: 'medium')"
+              (click)="choose.emit(slot)">
+              {{ selectedId() === slot.id ? 'Selected' : 'Select' }}
+            </button>
+          </div>
+        } @else {
+          <sp-slot-card [slot]="slot" [staff]="staff()" (action)="action.emit($event)" />
+        }
+      }
+    </div>
+  </section>
+} @empty {
+  <sp-load-state
+    [message]="date() ? 'No slots start on this date. Try another date.' : 'No matching slots.'"
+  />
+}

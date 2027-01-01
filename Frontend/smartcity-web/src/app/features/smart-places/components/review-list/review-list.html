@@ -1,0 +1,32 @@
+<div class="city-toolbar">
+  <label
+    >Star rating<select [(ngModel)]="stars">
+      <option [ngValue]="null">All ratings</option>
+      @for (level of levels; track level) {
+        <option [ngValue]="level">{{ level }} {{ level === 1 ? 'star' : 'stars' }}</option>
+      }
+    </select></label
+  >
+  <label
+    >Sort by<select [(ngModel)]="order">
+      <option value="newest">Newest first</option>
+      <option value="oldest">Oldest first</option>
+      <option value="highest">Highest rating</option>
+      <option value="lowest">Lowest rating</option>
+    </select></label
+  >
+  <span class="muted" aria-live="polite"
+    >Showing {{ visible().length }} of {{ reviews().length }}</span
+  >
+</div>
+@for (r of visible(); track r.id) {
+  <sp-review-card [review]="r" />
+} @empty {
+  <sp-load-state message="No reviews match this rating." /><button
+    type="button"
+    class="btn outline small"
+    (click)="stars.set(null)"
+  >
+    Show all ratings
+  </button>
+}

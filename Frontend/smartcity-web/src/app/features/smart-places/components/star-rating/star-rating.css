@@ -1,0 +1,30 @@
+.picker { display: flex; align-items: center; flex-wrap: wrap; }
+.picker button {
+  padding: .2rem; background: transparent; border: 0; cursor: pointer;
+  color: #677688; font-size: 1.8rem; min-width: 2.5rem; min-height: 2.75rem;
+}
+.picker button.filled { color: #b76c00; }
+.picker button:focus-visible { outline: 2px solid var(--primary); border-radius: .4rem; }
+.picker strong { margin-left: .6rem; font-size: .9rem; }
+.stars {
+  display: inline-flex;
+  gap: 0.08em;
+  vertical-align: middle;
+}
+.stars > span {
+  width: 1.15em;
+  height: 1.15em;
+  background: linear-gradient(to right, #c47a00 var(--fill), #dce2e8 var(--fill));
+  clip-path: polygon(
+    50% 6.25%,
+    63.75% 34.6%,
+    95% 39.2%,
+    72.5% 61.25%,
+    78% 91.7%,
+    50% 77%,
+    22% 91.7%,
+    27.5% 61.25%,
+    5% 39.2%,
+    36.25% 34.6%
+  );
+}

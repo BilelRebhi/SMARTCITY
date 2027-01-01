@@ -1,0 +1,24 @@
+:host { display: block; min-width: 0; padding-bottom: 2rem; }
+header, form, .metrics, .charts, details { margin-block: 1rem; }
+header { flex-wrap: wrap; gap: 1rem; }
+.spacer { flex: 1; }
+h1, .eyebrow { margin: 0; }
+h2 { margin-top: 2rem; font-size: 1.35rem; }
+a, summary { color: var(--primary-dark); font-weight: 600; }
+summary { cursor: pointer; }
+details p { max-width: 85ch; line-height: 1.55; }
+.scope { color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+[role='alert'] { color: var(--danger); }
+.metrics, .charts { display: grid; gap: 1rem; }
+.metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.charts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.breakdown { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+caption { text-align: left; font-weight: 700; padding-bottom: .75rem; }
+th, td { padding: .8rem; border-top: 1px solid var(--border); text-align: right; }
+th:first-child { text-align: left; min-width: 10rem; overflow-wrap: anywhere; }
+label, select, input { min-width: 0; max-width: 100%; }
+@media (max-width: 600px) {
+  form.city-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .metrics, .charts { gap: .7rem; }
+}

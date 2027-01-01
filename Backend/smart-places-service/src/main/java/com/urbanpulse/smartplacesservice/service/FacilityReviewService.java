@@ -6,6 +6,8 @@ import java.util.List;
 
 public interface FacilityReviewService {
 
+    ReviewEligibilityResponse eligibility(Long facilityId);
+
     FacilityReviewResponse createReview(FacilityReviewRequest request);
 
     FacilityReviewResponse updateReview(

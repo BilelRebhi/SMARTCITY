@@ -1,0 +1,52 @@
+@let r = reservation();
+<section>
+  <h3>Reservation #{{ r.id }} · {{ r.facilityName }}</h3>
+  <dl>
+    <div>
+      <dt>Slot</dt>
+      <dd>
+        @if (personal()) {
+          #{{ r.slotId }} &middot; <a [routerLink]="['/smart-places/facilities', r.facilityId]">View facility</a>
+        } @else {
+        <a [routerLink]="['/smart-places/manage/facilities', r.facilityId, 'slots']"
+          >#{{ r.slotId }} · View schedule</a
+        >
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>Participants</dt>
+      <dd>{{ r.numberOfParticipants }}</dd>
+    </div>
+    <div>
+      <dt>Created</dt>
+      <dd>{{ r.createdAt | date: 'medium' }}</dd>
+    </div>
+    <div>
+      <dt>Starts</dt>
+      <dd>{{ r.startTime | date: 'medium' }}</dd>
+    </div>
+    <div>
+      <dt>Ends</dt>
+      <dd>{{ r.endTime | date: 'medium' }}</dd>
+    </div>
+    @if (r.cancelledAt) {
+      <div>
+        <dt>Cancelled</dt>
+        <dd>{{ r.cancelledAt | date: 'medium' }}</dd>
+      </div>
+    }
+    @if (r.rejectionReason) {
+      <div class="reason">
+        <dt>Rejection reason</dt>
+        <dd>{{ r.rejectionReason }}</dd>
+      </div>
+    }
+    @if (r.cancellationReason) {
+      <div class="reason">
+        <dt>Cancellation reason</dt>
+        <dd>{{ r.cancellationReason }}</dd>
+      </div>
+    }
+  </dl>
+</section>

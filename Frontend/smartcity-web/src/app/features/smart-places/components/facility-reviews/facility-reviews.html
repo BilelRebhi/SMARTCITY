@@ -1,0 +1,49 @@
+<section class="card" aria-labelledby="ratings-title">
+  <h2 id="ratings-title">Ratings and reviews</h2>
+  @if (feedback(); as result) {
+    <p class="alert" [class.success]="!result.error" [attr.role]="result.error ? 'alert' : 'status'">
+      {{ result.message }}
+    </p>
+  }
+  @if (reviews.isLoading()) {
+    <sp-load-state [loading]="true" message="Loading reviews…" />
+  } @else if (reviews.error()) {
+    <sp-load-state
+      [error]="true"
+      message="Could not load facility reviews."
+      (retry)="reviews.reload()"
+    />
+  } @else if (reviews.value(); as data) {
+    @if (citizen()) {
+      @if (eligibility.isLoading()) {
+        <sp-load-state [loading]="true" message="Checking review eligibility..." />
+      } @else if (eligibility.error()) {
+        <sp-load-state [error]="true" [message]="errorMessage()" (retry)="refresh()" />
+      } @else if (eligibility.value(); as access) {
+        @if (access.alreadyReviewed) {
+          @if (own(); as personal) {
+            <p>You rated this facility {{ personal.rating }} out of 5.</p>
+            <sp-review-editor [facilityId]="facilityId()" [review]="personal" (changed)="refresh($event)" />
+          } @else {
+            <sp-load-state [error]="true" message="Your review has changed." (retry)="refresh()" />
+          }
+        } @else if (access.eligible) {
+          <sp-review-editor [facilityId]="facilityId()" (changed)="refresh($event)" />
+        } @else {
+          <p>{{ access.reason }}</p>
+        }
+      }
+    }
+    @if (data.rows.length) {
+      <div class="overview">
+        <div class="overall">
+          <span class="eyebrow">Overall rating</span><sp-rating-summary [summary]="data.summary" />
+        </div>
+        <sp-rating-distribution [reviews]="data.rows" />
+      </div>
+      <sp-review-list [reviews]="data.rows" />
+    } @else {
+      <sp-load-state message="No reviews yet for this facility." />
+    }
+  }
+</section>

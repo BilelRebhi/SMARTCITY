@@ -1,0 +1,16 @@
+label {
+  min-width: 0;
+  flex: 1 1 160px;
+  margin: 0;
+}
+label:first-child {
+  flex: 2 1 240px;
+}
+select {
+  padding: 10px;
+  font-weight: 400;
+  text-transform: capitalize;
+}
+button {
+  min-height: 43px;
+}

@@ -1,5 +1,8 @@
 package com.urbanpulse.smartplacesservice.service.impl;
 
+import com.urbanpulse.smartplacesservice.config.PlacesAccess;
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import com.urbanpulse.smartplacesservice.dto.slot.*;
 import com.urbanpulse.smartplacesservice.entity.*;
 import com.urbanpulse.smartplacesservice.enums.*;
@@ -9,6 +12,7 @@ import com.urbanpulse.smartplacesservice.service.AvailabilitySlotService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
@@ -17,6 +21,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@PreAuthorize(PlacesAccess.STAFF)
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class AvailabilitySlotServiceImpl implements AvailabilitySlotService {
@@ -45,7 +50,7 @@ public class AvailabilitySlotServiceImpl implements AvailabilitySlotService {
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public AvailabilitySlotResponse createSlot(
             AvailabilitySlotRequest request) {
 
@@ -117,6 +122,7 @@ public class AvailabilitySlotServiceImpl implements AvailabilitySlotService {
     }
 
     @Override
+    @PreAuthorize(PlacesAccess.MEMBER)
     public List<AvailabilitySlotResponse> getAvailableSlots(
             Long facilityId) {
 
@@ -133,10 +139,12 @@ public class AvailabilitySlotServiceImpl implements AvailabilitySlotService {
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public AvailabilitySlotResponse updateStatus(
             Long id, SlotStatus status) {
 
+        facilityRepository.lockForSlot(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Slot not found: " + id));
         AvailabilitySlot slot = repository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Slot not found: " + id));
@@ -164,9 +172,11 @@ public class AvailabilitySlotServiceImpl implements AvailabilitySlotService {
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void deleteSlot(Long id) {
 
+        facilityRepository.lockForSlot(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Slot not found: " + id));
         AvailabilitySlot slot = repository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Slot not found: " + id));

@@ -1,0 +1,49 @@
+<a routerLink="/smart-places/manage/facilities">← Manage facilities</a>
+@if (schedule.isLoading()) {
+  <sp-load-state [loading]="true" message="Loading schedule…" />
+} @else if (missing()) {
+  <sp-load-state message="Facility not found." />
+} @else if (schedule.error()) {
+  <sp-load-state
+    [error]="true"
+    message="Could not load this schedule."
+    (retry)="schedule.reload()"
+  />
+} @else if (schedule.value(); as data) {
+  <header class="row">
+    <div class="spacer">
+      <p class="eyebrow">Availability slots</p>
+      <h1>{{ data.facility.name }}</h1>
+      <sp-status-badge [status]="data.facility.status" />
+    </div>
+    <button class="btn outline" [disabled]="adding()" (click)="notice.set(''); schedule.reload()">
+      Refresh
+    </button>
+    @if (data.facility.status === 'ACTIVE') {
+      <button class="btn" [disabled]="adding()" (click)="adding.set(true); notice.set('')">
+        + Add slot
+      </button>
+    }
+  </header>
+  @if (data.facility.status !== 'ACTIVE') {
+    <p class="card">
+      Activate this facility to add new slots. Its schedule is hidden from citizens.
+    </p>
+  }
+  @if (adding()) {
+    <sp-slot-form
+      [facility]="data.facility"
+      [slots]="data.slots"
+      (created)="created($event)"
+      (cancelled)="adding.set(false)"
+    />
+  }
+  @if (notice()) {
+    <p role="status" class="alert success">{{ notice() }}</p>
+  }
+  @if (data.slots.length) {
+    <sp-slot-management-list [slots]="data.slots" (changed)="changed($event)" />
+  } @else {
+    <sp-load-state message="No slots for this facility yet." />
+  }
+}

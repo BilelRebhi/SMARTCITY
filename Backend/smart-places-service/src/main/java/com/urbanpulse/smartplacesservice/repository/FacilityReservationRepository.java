@@ -18,6 +18,26 @@ import java.util.Collection;
 public interface FacilityReservationRepository
         extends JpaRepository<FacilityReservation, Long> {
 
+    @Query("""
+        select r.citizenId from FacilityReservation r
+        where r.citizenId = :subject and r.slot.facility.id = :facilityId and r.status = :status
+        """)
+    List<String> findUsageSubjects(@Param("subject") String subject,
+                                   @Param("facilityId") Long facilityId,
+                                   @Param("status") ReservationStatus status);
+
+    @Query("""
+        select r from FacilityReservation r join fetch r.slot
+        where r.slot.facility.id = :facilityId and r.slot.endTime > :now
+          and r.status in :statuses
+        """)
+    List<FacilityReservation> findActiveForFacility(
+            @Param("facilityId") Long facilityId, @Param("now") LocalDateTime now,
+            @Param("statuses") List<ReservationStatus> statuses);
+
+    boolean existsBySlot_Facility_IdAndSlot_EndTimeAfterAndStatusIn(
+            Long facilityId, LocalDateTime now, List<ReservationStatus> statuses);
+
     // Find reservations made by a citizen
     List<FacilityReservation> findByCitizenId(String citizenId);
 

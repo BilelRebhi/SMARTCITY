@@ -1,0 +1,42 @@
+<a routerLink="/smart-places">← All facilities</a>
+@if (place.isLoading()) {
+  <sp-load-state [loading]="true" message="Loading facility…" />
+} @else if (place.error() && !missing()) {
+  <sp-load-state [error]="true" message="Could not load facility." (retry)="place.reload()" />
+} @else if (place.hasValue() && api.visible(place.value())) {
+  @let p = place.value();
+  <article class="card">
+    <sp-facility-image [url]="p.imageUrl" />
+    <div>
+      <div class="row">
+        <span class="eyebrow">{{ label(p.type) }}</span><sp-status-badge [status]="p.status" />
+      </div>
+      <h1>{{ p.name }}</h1>
+      <p>{{ p.address }}</p>
+      @if (p.description) {
+        <p class="description">{{ p.description }}</p>
+      }
+      <strong>Capacity</strong> {{ p.capacity }}<br /><strong>Opening hours</strong>
+      {{ p.openingHours || 'Not listed' }}
+      @if (p.latitude != null && p.longitude != null) {
+        <p>Coordinates {{ p.latitude }}, {{ p.longitude }}</p>
+      }
+    </div>
+  </article>
+  @if (p.status === 'ACTIVE') {
+    <section class="card">
+      <h2>Available times</h2>
+      @if (auth.roles().includes('CITIZEN')) {
+        <a routerLink="/smart-places/my-reservations">My reservations</a>
+      }
+      <sp-available-times [facilityId]="p.id"
+        [now]="now()" [bookingCapacity]="auth.roles().includes('CITIZEN') ? p.capacity : null" />
+    </section>
+  }
+  @if (auth.roles().includes('CITIZEN')) {
+    <a routerLink="/smart-places/my-reviews">My reviews</a>
+  }
+  <sp-facility-reviews [facilityId]="p.id" />
+} @else {
+  <sp-load-state message="This facility is unavailable." />
+}

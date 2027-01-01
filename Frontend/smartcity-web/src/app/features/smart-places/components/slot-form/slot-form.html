@@ -1,0 +1,33 @@
+<form class="card" (ngSubmit)="save()">
+  <h2>New availability slot</h2>
+  <fieldset class="city-fields" [disabled]="saving()">
+    <label
+      >Start time<input name="startTime" type="datetime-local" required [(ngModel)]="startTime"
+    /></label>
+    <label
+      >End time<input name="endTime" type="datetime-local" required [(ngModel)]="endTime"
+    /></label>
+    <label
+      >Maximum reservations<input
+        name="maxReservations"
+        type="number"
+        min="1"
+        required
+        [(ngModel)]="maxReservations"
+    /></label>
+  </fieldset>
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  <div class="row">
+    <button class="btn" [disabled]="saving()">
+      {{ saving() ? 'Saving…' : 'Create slot' }}</button><button
+      type="button"
+      class="btn outline"
+      [disabled]="saving()"
+      (click)="cancelled.emit()"
+    >
+      Cancel
+    </button>
+  </div>
+</form>

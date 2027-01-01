@@ -1,0 +1,23 @@
+:host {
+  display: block;
+  margin-bottom: 1rem;
+}
+select {
+  text-transform: capitalize;
+}
+small {
+  color: var(--danger);
+}
+.full {
+  grid-column: 1/-1;
+}
+textarea {
+  resize: vertical;
+}
+label {
+  align-content: start;
+  min-width: 0;
+}
+input.ng-invalid.ng-touched {
+  border-color: var(--danger);
+}

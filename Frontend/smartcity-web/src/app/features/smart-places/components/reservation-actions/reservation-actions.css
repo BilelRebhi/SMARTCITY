@@ -1,0 +1,11 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+:host:empty {
+  display: none;
+}
+button.btn {
+  padding: 0.3rem 0.55rem;
+}

@@ -1,0 +1,21 @@
+<div class="city-toolbar" role="search">
+  <label
+    >{{ personal() ? 'Search' : 'Registration number' }}<input
+      type="search"
+      [placeholder]="personal() ? 'Activity, facility or number' : 'Search by registration number'"
+      [ngModel]="filters().query"
+      (ngModelChange)="change({ query: $event })"
+  /></label>
+  <label
+    >Registration status<select
+      [ngModel]="filters().status"
+      (ngModelChange)="change({ status: $event })"
+    >
+      <option value="">All statuses</option>
+      @for (s of statuses; track s) {
+        <option [value]="s">{{ label(s) }}</option>
+      }
+    </select></label
+  >
+  <button class="btn outline" (click)="filters.set(reset)">Clear filters</button>
+</div>

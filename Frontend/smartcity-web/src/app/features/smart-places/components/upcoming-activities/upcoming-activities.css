@@ -1,0 +1,27 @@
+:host {
+  display: block;
+  margin-top: 1.5rem;
+}
+.heading {
+  border-top: 1px solid var(--border);
+  margin: 2rem 0 1rem;
+  padding-top: 1rem;
+}
+h2 {
+  margin: 0 0 1rem;
+}
+.heading h2 {
+  margin: 0;
+}
+a {
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(295px, 100%), 1fr));
+  gap: 1.15rem;
+}
+sp-load-state {
+  grid-column: 1/-1;
+}
