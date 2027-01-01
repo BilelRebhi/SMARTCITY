@@ -1,12 +1,19 @@
-import {AuthService} from '../../auth';
-import { Component, inject } from '@angular/core';
+import { AuthService } from '../../auth';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { MunicipalServiceApi } from './services/municipal.service';
 
 @Component({
   selector: 'app-municipal-layout',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     <div class="municipal-shell">
+      @if (welcomeMessage) {
+        <div class="config-banner card">
+          <span><strong>Config Server:</strong> {{ welcomeMessage }}</span>
+          <button type="button" class="btn outline small" (click)="loadWelcome()">Refresh</button>
+        </div>
+      }
       <nav class="subnav card">
         <a routerLink="/municipal" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
           Service Catalogue
@@ -31,6 +38,16 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
     </div>
   `,
   styles: `
+    .config-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.55rem 1rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.88rem;
+      border-left: 4px solid var(--primary);
+    }
     .subnav {
       display: flex;
       gap: 0.5rem;
@@ -56,4 +73,27 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
     }
   `
 })
-export class MunicipalLayoutComponent {readonly auth=inject(AuthService);}
+export class MunicipalLayoutComponent implements OnInit {
+  readonly auth = inject(AuthService);
+  private readonly api = inject(MunicipalServiceApi);
+  private readonly cd = inject(ChangeDetectorRef);
+
+  welcomeMessage = '';
+
+  ngOnInit(): void {
+    this.loadWelcome();
+  }
+
+  loadWelcome(): void {
+    this.api.getWelcomeMessage().subscribe({
+      next: (msg) => {
+        this.welcomeMessage = msg;
+        this.cd.markForCheck();
+      },
+      error: () => {
+        this.welcomeMessage = '';
+        this.cd.markForCheck();
+      }
+    });
+  }
+}

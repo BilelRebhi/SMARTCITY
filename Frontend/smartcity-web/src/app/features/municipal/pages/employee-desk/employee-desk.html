@@ -91,7 +91,7 @@
             @for (doc of selectedDocs; track doc.id) {
               <div class="doc-pill">
                 <span>📄 {{ doc.fileName }}</span>
-                <a [href]="getDownloadUrl(doc.id)" target="_blank" class="btn outline small">Download</a>
+                <button type="button" (click)="downloadDoc(doc)" class="btn outline small">Download</button>
               </div>
             }
           }

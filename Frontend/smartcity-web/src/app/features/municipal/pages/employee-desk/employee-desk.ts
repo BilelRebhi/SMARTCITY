@@ -64,8 +64,11 @@ export class EmployeeDeskComponent implements OnInit {
     });
   }
 
-  getDownloadUrl(docId: string): string {
-    return this.api.getDocumentDownloadUrl(docId);
+  downloadDoc(doc: SupportingDocument): void {
+    this.api.downloadDocument(doc).subscribe({
+      next: (blob) => this.api.triggerBlobDownload(blob, doc.fileName),
+      error: (err) => (this.errorMessage = err.message)
+    });
   }
 
   validate(complete: boolean): void {

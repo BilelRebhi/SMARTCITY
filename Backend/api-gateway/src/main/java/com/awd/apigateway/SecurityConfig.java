@@ -34,8 +34,11 @@ public class SecurityConfig {
                 .authorizeExchange(exchange -> exchange
                         .pathMatchers("/eureka/**").permitAll()
                         .pathMatchers(POST, "/api/events/*/registrations", "/api/municipal/applications",
+                                "/api/municipal/applications/*/documents", "/api/municipal/appointments",
                                 "/api/incidents", "/api/incidents/*/support", "/api/incidents/*/photos",
                                 "/api/confirmations", "/api/smartPlaces/*/reservations").hasAnyRole(PUBLIC_USERS)
+                        .pathMatchers(PATCH, "/api/municipal/appointments/*/cancel",
+                                "/api/municipal/notifications/*/read").hasAnyRole(PUBLIC_USERS)
                         .pathMatchers(GET, "/api/events/*/registrations", "/api/events/students/**",
                                 "/api/incidents/queue/agent", "/api/incidents/stats").hasAnyRole(STAFF)
                         .pathMatchers("/api/incidents/queue/admin").hasRole("ADMIN")

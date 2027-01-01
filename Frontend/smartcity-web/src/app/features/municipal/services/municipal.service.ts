@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, throwError } from 'rxjs';
+import { AuthService } from '../../../auth';
 import {
   ApplicationRequest,
   Appointment,
@@ -18,10 +19,20 @@ import {
 @Injectable({ providedIn: 'root' })
 export class MunicipalServiceApi {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
   private readonly baseUrl = '/api/municipal';
   private readonly citizenStorageKey = 'campusverse_municipal_citizen_id';
 
+  getWelcomeMessage(): Observable<string> {
+    return this.http.get(`${this.baseUrl}/welcome`, { responseType: 'text' }).pipe(
+      catchError(this.handleError)
+    );
+  }
+
   getOrCreateCitizenId(): string {
+    if (this.auth.subject) {
+      return this.auth.subject;
+    }
     let id = localStorage.getItem(this.citizenStorageKey);
     if (!id) {
       id = crypto.randomUUID();
@@ -102,6 +113,21 @@ export class MunicipalServiceApi {
     return `${this.baseUrl}/documents/${docId}/download`;
   }
 
+  downloadDocument(doc: SupportingDocument): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/documents/${doc.id}/download`, { responseType: 'blob' }).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  triggerBlobDownload(blob: Blob, fileName: string): void {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   // ---------------------- 4 & 5. Validation & Processing ----------------------
 
   validateApplication(id: string, complete: boolean, comment?: string): Observable<ApplicationRequest> {
@@ -169,7 +195,11 @@ export class MunicipalServiceApi {
   private handleError(err: HttpErrorResponse): Observable<never> {
     let msg = 'An unexpected error occurred';
     if (err.status === 0) {
-      msg = 'Cannot reach Municipal Service backend. Is it running (8085) or via Gateway (8087)?';
+      msg = 'Cannot reach Municipal Service backend via API Gateway (8087).';
+    } else if (err.status === 401) {
+      msg = 'Unauthorized (401): Please sign in with Keycloak to access this resource.';
+    } else if (err.status === 403) {
+      msg = 'Forbidden (403): Your role does not have permission for this action.';
     } else if (err.error?.message) {
       msg = err.error.message;
     } else if (err.statusText) {

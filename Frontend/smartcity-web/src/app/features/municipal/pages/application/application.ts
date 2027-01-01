@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { ApplicationRequest, MunicipalService } from '../../models/municipal.model';
 import { MunicipalServiceApi } from '../../services/municipal.service';
+import { AuthService } from '../../../../auth';
 
 @Component({
   selector: 'app-application',
@@ -14,6 +15,7 @@ import { MunicipalServiceApi } from '../../services/municipal.service';
 export class ApplicationComponent implements OnInit {
   private readonly api = inject(MunicipalServiceApi);
   private readonly route = inject(ActivatedRoute);
+  private readonly auth = inject(AuthService);
 
   services: MunicipalService[] = [];
   selectedServiceId = '';
@@ -46,6 +48,12 @@ export class ApplicationComponent implements OnInit {
     });
 
     this.citizenId = this.api.getOrCreateCitizenId();
+    if (!this.citizenName && this.auth.fullName) {
+      this.citizenName = this.auth.fullName;
+    }
+    if (!this.citizenEmail && this.auth.email) {
+      this.citizenEmail = this.auth.email;
+    }
   }
 
   onServiceChange(): void {

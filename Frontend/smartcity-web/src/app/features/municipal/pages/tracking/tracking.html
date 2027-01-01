@@ -113,7 +113,7 @@
           @for (doc of documents; track doc.id) {
             <div class="doc-item">
               <span>📄 {{ doc.fileName }} <small class="muted">({{ (doc.fileSize / 1024).toFixed(1) }} KB)</small></span>
-              <a [href]="getDownloadUrl(doc.id)" target="_blank" class="btn outline small">Download</a>
+              <button type="button" (click)="downloadDoc(doc)" class="btn outline small">Download</button>
             </div>
           }
         }
