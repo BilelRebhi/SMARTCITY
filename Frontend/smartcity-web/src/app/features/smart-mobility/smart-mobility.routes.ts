@@ -10,7 +10,7 @@ import { CitizenTraffic }      from './pages/citizen/citizen-traffic';
 import { CitizenPlaces }       from './pages/citizen/citizen-places';
 import { AgentDashboard }      from './pages/agent/agent-dashboard';
 import { AdminDashboard }      from './pages/admin/admin-dashboard';
-import { TechnicianDashboard } from './pages/technician/technician-dashboard';
+import { TechnicianMissions } from './issues';
 import { Roads }               from './pages/roads/roads';
 import { Traffic }             from './pages/traffic/traffic';
 import { Places }              from './pages/places/places';
@@ -41,8 +41,9 @@ export const SMART_MOBILITY_ROUTES: Routes = [
         { path: 'routes',    label: 'Plan Route',        icon: '🗺️' },
         { path: 'inclusive', label: 'Inclusive Mode', icon: '♿' },
         { path: 'traffic',   label: 'Traffic Info',      icon: '🚦' },
-        { path: 'places',    label: 'Accessible Places', icon: '♿' },
+        { path: 'places',    label: 'Accessible Places', icon: '📍' },
         { path: 'feedbacks', label: 'My Feedbacks', icon: '⭐' },
+        { path: 'report', label: 'Report issue', icon: '📝' },
         { path: 'notifications', label: 'Notifications', icon: '🔔' },
       ]
     },
@@ -126,16 +127,15 @@ export const SMART_MOBILITY_ROUTES: Routes = [
       basePath: '/mobility/technician',
       accent: 'linear-gradient(135deg,#ff8a3d,#ffb020)',
       nav: [
-        { path: 'dashboard', label: 'Dashboard',         icon: '🔧' },
-        { path: 'traffic',   label: 'Traffic Conditions',icon: '🚦' },
-        { path: 'roads',     label: 'Road Status',       icon: '🛣️' },
+        { path: 'dashboard', label: 'My missions', icon: '🔧' },
+        { path: 'traffic', label: 'Roads & traffic', icon: '🚦' },
       ]
     },
     children: [
       { path: '',          redirectTo: 'dashboard', pathMatch: 'full' },
-      { path: 'dashboard', component: TechnicianDashboard, title: 'Dashboard | Technician' },
-      { path: 'traffic',   component: Traffic,            title: 'Traffic | Technician' },
-      { path: 'roads',     component: Roads,              title: 'Roads | Technician' },
+      { path: 'dashboard', component: TechnicianMissions, title: 'Missions | Technician' },
+      { path: 'traffic', component: CitizenTraffic, title: 'Traffic | Technician' },
+      { path: 'roads', redirectTo: 'traffic', pathMatch: 'full' },
     ]
   },
 

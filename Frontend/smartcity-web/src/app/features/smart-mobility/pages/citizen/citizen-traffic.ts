@@ -1,8 +1,8 @@
-import { latest } from './traffic-data';
+﻿import { latest } from './traffic-data';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, catchError, exhaustMap, forkJoin, timer } from 'rxjs';
 import { RoadSegment } from '../../models/mobility.model';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { MobilityService } from '../../services/mobility.service';
 import { TrafficCondition } from '../../models/mobility.model';
@@ -11,7 +11,7 @@ import { TrafficCondition } from '../../models/mobility.model';
   selector: 'app-citizen-traffic',
   imports: [DatePipe],
   templateUrl: './citizen-traffic.html',
-  styleUrls: ['../../shared/mobility-shared.css']
+  styleUrls: ['./citizen-traffic.css']
 })
 export class CitizenTraffic implements OnInit {
   private readonly svc = inject(MobilityService);
@@ -29,15 +29,38 @@ export class CitizenTraffic implements OnInit {
       this.loading.set(false); this.error.set(MobilityService.errorMessage(e));
       return EMPTY;
     }))), this.untilDestroyed).subscribe({
-      next: d => { this.error.set(null); this.roads.set(d.roads); this.conditions.set(latest(d.traffic)); this.loading.set(false); },
+      next: d => { this.updated.set(new Date()); this.error.set(null); this.roads.set(d.roads); this.conditions.set(latest(d.traffic)); this.loading.set(false); },
       error: err => { this.error.set(MobilityService.errorMessage(err)); this.loading.set(false); }
     });
   }
 
-  levelColor(l: string): string {
-    return ({ LOW:'#10b981', MODERATE:'#c48a00', HIGH:'#f26500', SEVERE:'#e02950' } as any)[l] ?? '#888';
-  }
-
+  readonly updated = signal<Date|null>(null);
+  readonly filter = signal('All roads');
+  readonly query = signal('');
+  readonly labels = { OPEN:'Open', CLOSED:'Closed', UNDER_MAINTENANCE:'Roadworks', RESTRICTED:'Restricted' };
+  readonly ranks: Record<string,number> = {LOW:1, MODERATE:2, HIGH:3, SEVERE:4};
+  readonly rows = computed(() => {
+    const reports = new Map(this.conditions().map(c => [c.roadSegmentId,c]));
+    return this.roads().map(road => {
+      const report = reports.get(road.id);
+      const rank = this.ranks[report?.congestionLevel ?? ''] ?? 0;
+      const score = road.status === 'CLOSED' ? 6 : road.status !== 'OPEN' ? 5 : rank;
+      return {...road, report, rank, score};
+    }).sort((a,b) => b.score-a.score || a.name.localeCompare(b.name));
+  });
+  readonly groups = computed(() => {
+    const all = this.rows();
+    return [
+      {label:'All roads', rows:all},
+      {label:'Closures', rows:all.filter(r=>r.status==='CLOSED')},
+      {label:'Works & restrictions', rows:all.filter(r=>r.score===5)},
+      {label:'Heavy traffic', rows:all.filter(r=>r.rank>=3)}
+    ];
+  });
+  readonly visible = computed(() => {
+    const search = this.query().trim().toLowerCase();
+    return this.groups().find(g=>g.label===this.filter())!.rows.filter(r=>r.name.toLowerCase().includes(search));
+  });
   levelAdvice(l: string): string {
     return ({
       LOW:      'Traffic is flowing normally. No delays expected.',
@@ -46,6 +69,4 @@ export class CitizenTraffic implements OnInit {
       SEVERE:   'Major disruption. Avoid this area if possible.'
     } as any)[l] ?? '';
   }
-
-  count(level: string): number { return this.conditions().filter(c => c.congestionLevel === level).length; }
 }

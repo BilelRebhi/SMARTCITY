@@ -1,3 +1,5 @@
+import { Issues, Issue, reportsUrl, active } from '../../issues';
+import { HttpClient } from '@angular/common/http';
 import { RouteMap } from './route-map';
 import { Component, ViewChild, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -11,7 +13,7 @@ import { CitizenPreferences } from './preferences';
 import { disruptions, recommendations, normalize } from './traffic-data';
 
 @Component({
-  imports: [FormsModule, RouterLink, RouteMap],
+  imports: [Issues, FormsModule, RouterLink, RouteMap],
   templateUrl: './journey.html',
   styleUrls: ['../../shared/mobility-shared.css'],
   styles: [`
@@ -25,6 +27,8 @@ import { disruptions, recommendations, normalize } from './traffic-data';
   `]
 })
 export class CitizenJourney {
+  readonly roadIcons = { OPEN: '🚦', CLOSED: '⛔', UNDER_MAINTENANCE: '🚧', RESTRICTED: '⚠️' };
+  readonly roadLabels = { OPEN: 'Heavy traffic', CLOSED: 'Closed', UNDER_MAINTENANCE: 'Roadworks', RESTRICTED: 'Restricted access' };
   @ViewChild(RouteMap) planner?: RouteMap;
   prefs = inject(CitizenPreferences);
   private api = inject(MobilityService);
@@ -38,6 +42,8 @@ export class CitizenJourney {
   destination = '';
   search?: [string,string];
 
+  readonly reports = signal<Issue[]>([]);
+  private http = inject(HttpClient);
   constructor() {
     if (this.page === 'inclusive') return;
     if (this.page === 'feedbacks') {
@@ -53,14 +59,18 @@ export class CitizenJourney {
     }
     timer(0,30000).pipe(
       exhaustMap(() => forkJoin({
+        reports:this.http.get<Issue[]>(reportsUrl, {params:{role:'CITIZEN'}}),
         roads:this.api.getRoads(), traffic:this.api.getTraffic(), routes:this.api.getRoutes()
       }).pipe(catchError(e => {
         this.error.set(MobilityService.errorMessage(e));
         return EMPTY;
       }))),
       takeUntilDestroyed()
-    ).subscribe(({roads,traffic,routes}) => {
-      this.alerts.set(disruptions(roads,traffic));
+    ).subscribe(({reports,roads,traffic,routes}) => {
+      this.reports.set(reports);
+      const avoid = new Set(reports.filter(i=>active(i) && i.kind!=='BUS_DELAY').map(i=>i.roadId));
+      const problems = disruptions(roads,traffic);
+      this.alerts.set(roads.filter(r=>avoid.has(r.id) || problems.includes(r)));
       this.routes.set(routes);
       this.busy.set(false);
       this.error.set('');

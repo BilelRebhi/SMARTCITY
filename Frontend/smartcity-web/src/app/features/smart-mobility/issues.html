@@ -1,0 +1,62 @@
+<section>
+  <header>
+    <h2>{{tech ? 'My field missions' : agent ? 'Citizen reports' : own() ? 'My reports' : 'Community updates'}}</h2>
+    @if (agent || tech) {
+      <button (click)="history.set(!history())">{{history() ? 'Show active' : 'View history'}}</button>
+    } @else { <a routerLink="../report">＋ Report an issue</a> }
+  </header>
+  @if (loadError() || error()) { <p role="alert">{{loadError() || error()}}</p> }
+  @if(tech && !history()){<p>Start an assigned mission and record the work completed before closing it.</p>}
+  @for(i of items(); track i.id) {
+    <article>
+      <div class="meta">
+        <b>{{states[i.state]}}</b>
+        @if(i.priority==='CRITICAL' && i.state!=='RESOLVED' && i.state!=='REJECTED'){<b class="critical">Critical</b>}
+        <small>#{{i.id}} · {{i.updated | date:'dd MMM, HH:mm'}}</small>
+      </div>
+      <h3>{{i.kind.replaceAll('_',' ').toLowerCase()}} · {{i.road || i.location || 'Mobility network'}}</h3>
+      @if(!i.road && !i.location && i.lat!==null){<p>📍 {{i.lat.toFixed(5)}}, {{i.lon?.toFixed(5)}}</p>}
+      @if(i.location && i.road){<p>{{i.location}}</p>}
+      @if(condition(i.roadId); as road){
+        <p>Road status · {{road.status.replaceAll('_',' ')}} &nbsp; Traffic · {{road.level || 'No report'}}</p>
+      }
+      @if(i.description){<p>{{i.description}}</p>}
+      @if(i.lat!==null && i.lon!==null){
+        <a [href]="'https://www.openstreetmap.org/?mlat='+i.lat+'&mlon='+i.lon+'#map=18/'+i.lat+'/'+i.lon" target="_blank" rel="noopener noreferrer">📍 View on map ↗</a>
+      }
+      @if(i.reportPhoto || i.beforePhoto || i.afterPhoto){
+        <div class="photos">
+          @if(i.reportPhoto){<app-evidence label="View report photo" [url]="photoUrl(i.id,i.reportPhoto)" />}
+          @if(i.beforePhoto){<app-evidence label="View before photo" [url]="photoUrl(i.id,i.beforePhoto)" />}
+          @if(i.afterPhoto){<app-evidence label="View after photo" [url]="photoUrl(i.id,i.afterPhoto)" />}
+        </div>
+      }
+      @if(i.technician && agent){<p>Assigned to {{i.technician}}</p>}
+      @if(i.note){<p>{{i.state==='REJECTED'?'Reason':'Field report'}} · {{i.note}}</p>}
+      @if(agent && i.state==='PENDING'){
+        <fieldset [disabled]="busy()">
+          <label>Priority<select [(ngModel)]="draft[i.id].priority"><option value="NORMAL">Normal</option><option value="CRITICAL">Critical</option></select></label>
+          <label>Technician<select [(ngModel)]="draft[i.id].technician"><option value="">Choose technician</option>
+            @for(name of roster();track name){<option [value]="name">{{name}}</option>}
+          </select></label>
+          <button class="primary" [disabled]="!draft[i.id].technician" (click)="change(i,'ASSIGNED')">Approve, assign &amp; notify</button>
+          <details><summary>Reject report</summary>
+            <textarea placeholder="Reason shared with the reporter" aria-label="Rejection reason" maxlength="1500" [(ngModel)]="draft[i.id].note"></textarea>
+            <button (click)="change(i,'REJECTED')">Confirm rejection</button>
+          </details>
+        </fieldset>
+      }
+      @if(tech && i.state==='ASSIGNED'){
+        <app-photo-picker #photo label="Before intervention" [disabled]="busy()" />
+        <button class="primary" [disabled]="busy() || photo.pending()" (click)="change(i,'IN_PROGRESS',photo.value())">Start intervention</button>
+      }
+      @if(tech && i.state==='IN_PROGRESS'){
+        <textarea maxlength="1500" aria-label="Intervention report" placeholder="Describe the work completed" [(ngModel)]="draft[i.id].note"></textarea>
+        <app-photo-picker #photo label="After intervention" [disabled]="busy()" />
+        <button class="primary" [disabled]="busy() || photo.pending()" (click)="change(i,'RESOLVED',photo.value())">Resolve &amp; notify</button>
+      }
+    </article>
+  } @empty {
+    @if(!loadError()){<p>{{!ready() && !supplied() ? 'Loading…' : history() ? 'No completed reports.' : tech ? 'No assigned missions.' : 'No reports to display.'}}</p>}
+  }
+</section>

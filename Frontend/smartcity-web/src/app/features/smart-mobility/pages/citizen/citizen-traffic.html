@@ -1,64 +1,51 @@
-<div class="u-page">
-  <div class="u-head">
-    <div>
-      <div class="u-eyebrow">Citizen &#8250; Traffic</div>
-      <h1>Live Traffic Conditions</h1>
-      <p>Real-time congestion levels across the city. Refreshed every 30 seconds.</p>
-    </div>
-  </div>
-
-  @if (error()) { <div class="alert error">{{ error() }}</div> }
-
-  <section class="u-card">
-    <h3>Road status</h3>
-    @for (road of roads(); track road.id) {
-      <p>{{ road.name }} · <strong>{{ road.status }}</strong></p>
-    } @empty { @if (!loading()) { <p>No road data available.</p> } }
-  </section>
-  <div class="u-stats-grid">
-    <div class="u-stat" style="--accent:#0ea5e9">
-      <span class="s-icon">&#128680;</span>
-      <div class="s-num">{{ conditions().length }}</div>
-      <div class="s-lbl">Active Reports</div>
-    </div>
-    <div class="u-stat" style="--accent:#10b981">
-      <span class="s-icon">&#128994;</span>
-      <div class="s-num">{{ count('LOW') }}</div>
-      <div class="s-lbl">Low</div>
-    </div>
-    <div class="u-stat" style="--accent:#c48a00">
-      <span class="s-icon">&#128993;</span>
-      <div class="s-num">{{ count('MODERATE') }}</div>
-      <div class="s-lbl">Moderate</div>
-    </div>
-    <div class="u-stat" style="--accent:#e02950">
-      <span class="s-icon">&#128308;</span>
-      <div class="s-num">{{ count('SEVERE') + count('HIGH') }}</div>
-      <div class="s-lbl">High / Severe</div>
-    </div>
-  </div>
-
-  @if (loading()) {
-    <div class="u-empty"><span class="big">&#9203;</span>Loading traffic data...</div>
-  } @else if (conditions().length === 0) {
-    <div class="u-empty"><span class="big">&#128994;</span>No congestion readings available. Check road status above.</div>
-  } @else {
-    <div class="u-list">
-      @for (c of conditions(); track c.id) {
-        <div class="u-item traffic-item">
-          <div class="level-bar" [style.background]="levelColor(c.congestionLevel)"></div>
-          <div class="traffic-content">
-            <div class="u-item-top">
-              <div>
-                <h4>{{ c.roadSegmentName }}</h4>
-                <div class="meta">Last updated: {{ c.updatedAt | date:'dd MMM, HH:mm' }}</div>
-                <div class="advice">{{ levelAdvice(c.congestionLevel) }}</div>
-              </div>
-              <span class="u-chip" [style.background]="levelColor(c.congestionLevel)">{{ c.congestionLevel }}</span>
-            </div>
-          </div>
-        </div>
-      }
-    </div>
+﻿<header>
+  <div><small>MOBILITY / TRAFFIC</small><h1>Roads &amp; traffic</h1></div>
+  @if(updated(); as time){
+    <span class="sync">{{error() ? 'Last successful update' : 'Updated'}} {{time | date:'HH:mm:ss'}} · Every 30s</span>
   }
-</div>
+</header>
+@if(error()){ <p role="alert">{{error()}}</p> }
+@if(loading()){ <p role="status">Loading roads…</p> }
+@if(updated()){
+  <nav aria-label="Filter roads">
+    @for(group of groups(); track group.label){
+      <button [attr.aria-pressed]="filter()===group.label" (click)="filter.set(group.label)">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          @switch($index){
+            @case(0){<path d="M7 3 3 21M17 3l4 18M12 4v3m0 4v3m0 4v3"/>}
+            @case(1){<circle cx="12" cy="12" r="9"/><path d="M7 12h10"/>}
+            @case(2){<path d="M3 8h18v7H3zM6 15v5m12-5v5M4 14l5-6m1 7 6-7m0 7 5-6"/>}
+            @default{<path d="M4 19v-4m5 4v-8m6 8V7m5 12V3"/>}
+          }
+        </svg>
+        <span>{{group.label}}<strong>{{group.rows.length}}</strong></span>
+      </button>
+    }
+  </nav>
+  <section>
+    <div class="tools">
+      <h2>{{filter()}} <span aria-live="polite">{{visible().length}}</span></h2>
+      <label>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" aria-label="Search roads" placeholder="Search roads" [value]="query()" (input)="query.set($any($event.target).value)">
+      </label>
+    </div>
+    <div class="row titles"><span>Road segment</span><span>Access</span><span>Traffic</span><span>Latest report</span></div>
+    @for(r of visible(); track r.id){
+      <article class="row">
+        <div class="name">
+          <b>{{r.name}}</b>
+          @if(r.report){<div class="advice">{{levelAdvice(r.report.congestionLevel)}}</div>}
+        </div>
+        <span class="badge" [attr.data-status]="r.status">{{labels[r.status]}}</span>
+        @if(r.report; as report){
+          <span class="level" [attr.data-level]="r.rank">
+            <span class="meter" aria-hidden="true">@for(n of [1,2,3,4];track n){<i [class.on]="r.rank>=n"></i>}</span>
+            {{report.congestionLevel.toLowerCase()}}
+          </span>
+          <time>{{report.updatedAt | date:'dd MMM, HH:mm'}}</time>
+        } @else { <span class="muted">No report</span><time>—</time> }
+      </article>
+    } @empty { <p>{{roads().length ? 'No roads match these filters.' : 'No roads available yet.'}}</p> }
+  </section>
+}

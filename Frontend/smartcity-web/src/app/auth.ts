@@ -12,10 +12,23 @@ export const roleNames = Object.keys(profiles) as Role[];
 
 const sessionHint = 'smartcity.signedIn';
 
+function keycloakUrl() {
+  if (location.hostname === 'localhost') {
+    const mode = new URLSearchParams(location.search).get('keycloak');
+    if (mode === 'personal' || mode === 'default') {
+      localStorage.setItem('smartcity.keycloak', mode);
+    }
+    if (localStorage.getItem('smartcity.keycloak') === 'personal') {
+      return 'http://localhost:8099';
+    }
+  }
+  return 'http://localhost:8089';
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly client = new Keycloak({
-    url: 'http://localhost:8089',
+    url: keycloakUrl(),
     realm: 'smart-city',
     clientId: 'smartcity-web'
   });

@@ -1,1 +1,4 @@
 :host{display:block;min-width:0}
+.city-tabs { flex-wrap:wrap; max-width:100% }
+.city-tabs a { display:inline-flex; align-items:center; gap:.45rem }
+.city-tabs span { line-height:1 }

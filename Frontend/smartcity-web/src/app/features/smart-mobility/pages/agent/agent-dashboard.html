@@ -1,78 +1,36 @@
 <div class="u-page">
-  <div class="u-head">
-    <div>
-      <div class="u-eyebrow">Agent Dashboard</div>
-      <h1>Road & Traffic Management</h1>
-      <p>Monitor road segments and update real-time traffic conditions.</p>
+  <header class="u-head">
+    <div><div class="u-eyebrow">Municipal agent · Mobility</div>
+      <h1>Roads &amp; traffic</h1>
+      @if (updated()) { <p>Last updated {{ updated() }} · Refreshes every 30 seconds</p> }
     </div>
-  </div>
-
-  @if (error()) { <div class="alert error">{{ error() }}</div> }
-
-  <div class="u-stats-grid">
-    <div class="u-stat" style="--accent:#0ea5e9">
-      <span class="s-icon">&#128739;</span>
-      <div class="s-num">{{ roads().length }}</div>
-      <div class="s-lbl">Road Segments</div>
-    </div>
-    <div class="u-stat" style="--accent:#10b981">
-      <span class="s-icon">&#9989;</span>
-      <div class="s-num">{{ count(roads(), 'status', 'OPEN') }}</div>
-      <div class="s-lbl">Open</div>
-    </div>
-    <div class="u-stat" style="--accent:#f26500">
-      <span class="s-icon">&#128296;</span>
-      <div class="s-num">{{ count(roads(), 'status', 'UNDER_MAINTENANCE') }}</div>
-      <div class="s-lbl">Maintenance</div>
-    </div>
-    <div class="u-stat" style="--accent:#0ea5e9">
-      <span class="s-icon">&#128680;</span>
-      <div class="s-num">{{ traffic().length }}</div>
-      <div class="s-lbl">Traffic Reports</div>
-    </div>
-  </div>
-
-  <div class="u-two">
-    <div class="u-card">
-      <h3>&#128739; Road Segments
-        <a class="u-btn u-btn-primary" style="margin-left:auto;padding:.4rem .8rem;font-size:.82rem" routerLink="/mobility/agent/roads">Manage</a>
-      </h3>
-      @if (loading()) {
-        <div class="u-empty" style="margin:0"><span class="big">&#9203;</span>Loading...</div>
-      } @else if (roads().length === 0) {
-        <div class="u-empty" style="margin:0"><span class="big">&#128739;</span>No road segments yet.</div>
-      } @else {
-        <div class="u-list">
-          @for (r of roads(); track r.id) {
-            <div class="u-item">
-              <div class="u-item-top">
-                <div><h4>{{ r.name }}</h4><div class="meta">#{{ r.id }}</div></div>
-                <span class="u-chip" [style.background]="statusColor(r.status)">{{ r.status }}</span>
-              </div>
-            </div>
-          }
-        </div>
+    <nav aria-label="Manage mobility">
+      <a routerLink="../roads">Manage roads</a>
+      <a class="primary" routerLink="../traffic">Update traffic ↗</a>
+    </nav>
+  </header>
+  <app-issues [context]="rows()" />
+  @if (error()) { <p role="alert">{{error()}}</p> }
+  @if (updated()) {
+    <div class="filters" role="group" aria-label="Filter roads">
+      @for (group of groups(); track group.name) {
+        <button type="button" [attr.aria-pressed]="filter() === group.name" (click)="filter.set(group.name)">
+          {{group.name}}<b>{{group.rows.length}}</b>
+        </button>
       }
     </div>
-
-    <div class="u-card">
-      <h3>&#128680; Traffic Conditions
-        <a class="u-btn u-btn-primary" style="margin-left:auto;padding:.4rem .8rem;font-size:.82rem" routerLink="/mobility/agent/traffic">Manage</a>
-      </h3>
-      @if (traffic().length === 0) {
-        <div class="u-empty" style="margin:0"><span class="big">&#128994;</span>No conditions recorded.</div>
-      } @else {
-        <div class="u-list">
-          @for (t of traffic(); track t.id) {
-            <div class="u-item">
-              <div class="u-item-top">
-                <div><h4>{{ t.roadSegmentName }}</h4><div class="meta">{{ t.updatedAt }}</div></div>
-                <span class="u-chip" [style.background]="levelColor(t.congestionLevel)">{{ t.congestionLevel }}</span>
-              </div>
-            </div>
-          }
+    <section>
+      <h2>{{filter()}} <small>Highest priority first</small></h2>
+      @for (r of visible(); track r.id) {
+        <div class="road" [attr.data-priority]="r.priority">
+          <strong><i aria-hidden="true"></i>{{r.name}}</strong>
+          <span>{{labels[r.status]}}</span>
+          <span class="level">{{r.level ? r.level.toLowerCase() + ' traffic' : 'No traffic report'}}</span>
+          @if (r.status !== 'OPEN' || !r.level) {
+            <a routerLink="../roads">Roads →</a>
+          } @else { <a routerLink="../traffic">Traffic →</a> }
         </div>
-      }
-    </div>
-  </div>
+      } @empty { <p class="empty">No roads in this category.</p> }
+    </section>
+  } @else if (!error()) { <p role="status">Loading roads and traffic…</p> }
 </div>

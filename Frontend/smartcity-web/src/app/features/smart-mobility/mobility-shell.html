@@ -1,4 +1,6 @@
 <div class="city-toolbar"><nav class="city-tabs">
 @for(item of data().nav;track item.path){
-<a [routerLink]="[data().basePath,item.path]" routerLinkActive="active">{{item.label}}</a>
+<a [routerLink]="[data().basePath,item.path]" routerLinkActive="active" ariaCurrentWhenActive="page">
+  <span aria-hidden="true">{{ item.icon }}</span>{{ item.label }}
+</a>
 }</nav></div><router-outlet/>

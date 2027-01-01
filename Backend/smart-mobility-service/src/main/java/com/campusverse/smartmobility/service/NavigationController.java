@@ -16,9 +16,11 @@ public class NavigationController {
     private final RoadSegmentService roads;
     private final TrafficConditionService traffic;
     private final IncidentStore incidents;
+    private final IssueStore issues;
     private final RestClient client;
 
-    public NavigationController(RoadSegmentService roads, TrafficConditionService traffic, IncidentStore incidents) {
+    public NavigationController(RoadSegmentService roads, TrafficConditionService traffic, IncidentStore incidents, IssueStore issues) {
+        this.issues = issues;
         this.roads = roads;
         this.traffic = traffic;
         this.incidents = incidents;
@@ -61,10 +63,14 @@ public class NavigationController {
             t -> t, (a,b) -> a.getUpdatedAt().isAfter(b.getUpdatedAt()) ? a : b));
         latest.values().stream().filter(t -> Set.of("HIGH","SEVERE").contains(t.getCongestionLevel()))
             .forEach(t -> avoid.add(normalize(t.getRoadSegmentName())));
+        var active = issues.findByStateIn(List.of("ASSIGNED","IN_PROGRESS")).stream()
+            .filter(i -> !i.kind.equals("BUS_DELAY")).toList();
+        active.stream().filter(i -> i.road != null).forEach(i -> avoid.add(normalize(i.road)));
         avoid.remove("");
         var points = incidents.findAll().stream().map(i -> new Point(i.longitude, i.latitude)).toList();
         var safe = candidates.stream().filter(p -> p.legs.stream().flatMap(l -> l.steps.stream())
                 .noneMatch(s -> avoid.contains(normalize(s.name))))
+            .filter(p -> active.stream().noneMatch(i -> i.lat != null && near(new Point(i.lon,i.lat), p.geometry.coordinates)))
             .filter(p -> points.stream().noneMatch(i -> near(i, p.geometry.coordinates)))
             .sorted(Comparator.comparingDouble(Path::duration)).toList();
         return new Result(safe, points, candidates.size() - safe.size());
@@ -80,7 +86,7 @@ public class NavigationController {
     private List<Path> accessible(Trip trip) {
         String key = System.getenv("ORS_API_KEY");
         if (key == null || key.isBlank()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
-        var response = client.post().uri("https://api.openrouteservice.org/v2/directions/wheelchair/geojson")
+        var response = client.post().uri("https://api.heigit.org/openrouteservice/v2/directions/wheelchair/geojson")
             .header("Authorization", key).contentType(MediaType.APPLICATION_JSON)
             .body(Map.of("coordinates", List.of(trip.from.pair(), trip.to.pair())))
             .retrieve().body(Wheelchair.class);

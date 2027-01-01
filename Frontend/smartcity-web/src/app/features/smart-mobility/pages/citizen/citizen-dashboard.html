@@ -8,6 +8,7 @@
     <a class="u-btn u-btn-primary" routerLink="/mobility/citizen/routes">&#128506; Plan my route</a>
   </div>
 
+  <app-issues [own]="true" [supplied]="reports()" />
   @if (error()) { <div class="alert error">{{ error() }}</div> }
 
   @if (!error() && !loading()) {

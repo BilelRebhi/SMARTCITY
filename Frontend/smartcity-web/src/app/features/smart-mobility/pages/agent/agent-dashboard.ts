@@ -1,34 +1,58 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Issues } from '../../issues';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, EMPTY, exhaustMap, forkJoin, timer } from 'rxjs';
 import { MobilityService } from '../../services/mobility.service';
 import { RoadSegment, TrafficCondition } from '../../models/mobility.model';
+import { latest } from '../citizen/traffic-data';
 
 @Component({
   selector: 'app-agent-dashboard',
-  imports: [RouterLink],
+  imports: [RouterLink, Issues],
   templateUrl: './agent-dashboard.html',
-  styleUrls: ['./agent-dashboard.css', '../../shared/mobility-shared.css']
+  styleUrls: ['../../shared/mobility-shared.css', './agent-dashboard.css']
 })
-export class AgentDashboard implements OnInit {
+export class AgentDashboard {
   private readonly svc = inject(MobilityService);
-
-  readonly roads   = signal<RoadSegment[]>([]);
+  readonly roads = signal<RoadSegment[]>([]);
   readonly traffic = signal<TrafficCondition[]>([]);
-  readonly loading = signal(true);
-  readonly error   = signal<string | null>(null);
+  readonly updated = signal('');
+  readonly error = signal('');
+  readonly labels = {OPEN:'Open', CLOSED:'Closed', UNDER_MAINTENANCE:'Roadworks', RESTRICTED:'Restricted'};
+  readonly rows = computed(() => {
+    const reports = new Map(latest(this.traffic()).map(t => [t.roadSegmentId,t]));
+    return this.roads().map(road => {
+      const level = reports.get(road.id)?.congestionLevel;
+      const urgent = road.status === 'CLOSED' || level === 'SEVERE';
+      const affected = urgent || road.status !== 'OPEN' || level === 'HIGH';
+      return { ...road, level, priority: urgent ? 2 : affected ? 1 : 0 };
+    }).sort((a,b) => b.priority - a.priority || a.name.localeCompare(b.name));
+  });
 
-  ngOnInit(): void {
-    this.svc.getRoads().subscribe({ next: d => { this.roads.set(d); this.loading.set(false); }, error: err => { this.error.set(MobilityService.errorMessage(err)); this.loading.set(false); } });
-    this.svc.getTraffic().subscribe({ next: d => this.traffic.set(d) });
-  }
-
-  statusColor(s: string): string {
-    return ({ OPEN:'#10b981', CLOSED:'#e02950', UNDER_MAINTENANCE:'#f26500', RESTRICTED:'#c48a00' } as any)[s] ?? '#888';
-  }
-
-  count(arr: any[], key: string, val: string): number { return arr.filter(x => x[key] === val).length; }
-
-  levelColor(l: string): string {
-    return ({ LOW:'#10b981', MODERATE:'#c48a00', HIGH:'#f26500', SEVERE:'#e02950' } as any)[l] ?? '#888';
+  readonly filter = signal('Alerts');
+  readonly groups = computed(() => {
+    const all = this.rows();
+    return [
+      {name:'Alerts', rows:all.filter(r => r.priority > 0)},
+      {name:'All roads', rows:all},
+      {name:'Closed', rows:all.filter(r => r.status === 'CLOSED')},
+      {name:'Roadworks', rows:all.filter(r => r.status === 'UNDER_MAINTENANCE')},
+      {name:'Heavy traffic', rows:all.filter(r => r.level === 'HIGH' || r.level === 'SEVERE')}
+    ];
+  });
+  readonly visible = computed(() => this.groups().find(g => g.name === this.filter())!.rows);
+  constructor() {
+    timer(0,30000).pipe(
+      exhaustMap(() => forkJoin({roads:this.svc.getRoads(), traffic:this.svc.getTraffic()}).pipe(
+        catchError(err => { this.error.set(MobilityService.errorMessage(err)); return EMPTY; })
+      )),
+      takeUntilDestroyed()
+    ).subscribe(({roads,traffic}) => {
+      this.roads.set(roads);
+      this.traffic.set(traffic);
+      this.updated.set(new Date().toLocaleTimeString());
+      this.error.set('');
+    });
   }
 }

@@ -40,17 +40,21 @@
     }
   }
   @else if (page === 'notifications') {
-    <p>Road disruptions and alternatives · Refreshed every 30 seconds</p>
+    <app-issues [supplied]="reports()" />
+    <p><span aria-hidden="true">🔄</span> Road disruptions and alternatives · Refreshed every 30 seconds</p>
     @for (road of alerts(); track road.id) {
       <article class="u-card">
-        <h3>{{ road.name }} · {{ road.status === 'OPEN' ? 'Heavy traffic' : road.status }}</h3>
+        <h3>
+          <span aria-hidden="true">{{ roadIcons[road.status] }}</span>
+          {{ road.name }} · {{ road.status === 'OPEN' ? 'Disruption' : roadLabels[road.status] }}
+        </h3>
         @for (trip of affected(road.id); track trip.id) {
           <strong>{{ trip.origin }} → {{ trip.destination }}</strong>
           @for (alt of options(trip.origin,trip.destination); track alt.id) {
-            <p>Alternative · {{ alt.distanceKm }} km via @for (s of alt.roadSegments; track $index) { {{ s.name }}{{ $last ? '' : ' · ' }} }</p>
+            <p><span aria-hidden="true">↪️</span> Alternative · {{ alt.distanceKm }} km via @for (s of alt.roadSegments; track $index) { {{ s.name }}{{ $last ? '' : ' · ' }} }</p>
           } @empty { <p>No suitable alternative available.</p> }
         }
       </article>
-    } @empty { <p>No active disruptions.</p> }
+    } @empty { <p><span aria-hidden="true">✅</span> No additional road alerts.</p> }
   }
 </div>
