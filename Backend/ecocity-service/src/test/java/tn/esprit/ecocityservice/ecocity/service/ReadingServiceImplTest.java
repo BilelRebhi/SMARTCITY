@@ -8,6 +8,7 @@ import tn.esprit.ecocityservice.ecocity.entity.Threshold;
 import tn.esprit.ecocityservice.ecocity.enums.AlertStatus;
 import tn.esprit.ecocityservice.ecocity.enums.AlertSeverity;
 import tn.esprit.ecocityservice.ecocity.enums.Indicator;
+import tn.esprit.ecocityservice.ecocity.enums.ThresholdDirection;
 import tn.esprit.ecocityservice.ecocity.mapper.ReadingMapper;
 import tn.esprit.ecocityservice.ecocity.repository.MeasurementRepository;
 import tn.esprit.ecocityservice.ecocity.repository.MonitoringStationRepository;
@@ -94,6 +95,30 @@ class ReadingServiceImplTest {
                 .thenReturn(Optional.of(threshold));
 
         readingService.create(new ReadingRequest(4L, Indicator.PM10, 42.0, null, null, null));
+
+        verify(alertService, never()).create(any(AlertRequest.class));
+    }
+
+    @Test
+    void createRaisesAlertWhenReadingFallsBelowLowerBoundThreshold() {
+        threshold.setDirection(ThresholdDirection.BELOW);
+        when(thresholdRepository.findByIndicatorAndActiveTrue(Indicator.PM10))
+                .thenReturn(Optional.of(threshold));
+        when(alertRepository.existsByMeasurementStationIdAndIndicatorAndStatus(
+                4L, Indicator.PM10, AlertStatus.OPEN)).thenReturn(false);
+
+        readingService.create(new ReadingRequest(4L, Indicator.PM10, 42.0, null, null, null));
+
+        verify(alertService).create(new AlertRequest(12L, 8L));
+    }
+
+    @Test
+    void createDoesNotRaiseAlertWhenReadingIsAboveLowerBoundThreshold() {
+        threshold.setDirection(ThresholdDirection.BELOW);
+        when(thresholdRepository.findByIndicatorAndActiveTrue(Indicator.PM10))
+                .thenReturn(Optional.of(threshold));
+
+        readingService.create(new ReadingRequest(4L, Indicator.PM10, 72.5, null, null, null));
 
         verify(alertService, never()).create(any(AlertRequest.class));
     }

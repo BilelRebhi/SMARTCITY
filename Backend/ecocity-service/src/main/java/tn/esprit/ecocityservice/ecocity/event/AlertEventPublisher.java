@@ -27,7 +27,7 @@ public class AlertEventPublisher {
                 alert.getMeasurement().getStation().getZone().getId(),
                 alert.getIndicator(),
                 alert.getValue(),
-                alert.getThreshold().getMaxValue(),
+                alert.limitWhenRaised(),
                 alert.getThreshold().getUnit(),
                 alert.getSeverity(),
                 alert.getTriggeredAt());

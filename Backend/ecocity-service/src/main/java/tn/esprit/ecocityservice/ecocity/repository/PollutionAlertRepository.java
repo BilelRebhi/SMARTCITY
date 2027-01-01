@@ -15,4 +15,6 @@ public interface PollutionAlertRepository extends JpaRepository<PollutionAlert, 
     boolean existsByMeasurementStationIdAndIndicatorAndStatus(Long stationId, Indicator indicator, AlertStatus status);
 
     long countByStatusAndMeasurementStationZoneId(AlertStatus status, Long zoneId);
+
+    long countByStatusAndIndicatorAndMeasurementStationZoneId(AlertStatus status, Indicator indicator, Long zoneId);
 }

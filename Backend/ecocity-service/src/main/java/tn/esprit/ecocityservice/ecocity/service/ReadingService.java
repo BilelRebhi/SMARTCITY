@@ -12,6 +12,9 @@ public interface ReadingService {
 
     List<ReadingResponse> findAll(Long stationId, Indicator indicator, LocalDateTime from, LocalDateTime to);
 
+    /** The newest reading of each station and indicator, newest first: what the dashboard displays. */
+    List<ReadingResponse> findLatest();
+
     ReadingResponse findById(Long id);
 
     ReadingResponse create(ReadingRequest request);

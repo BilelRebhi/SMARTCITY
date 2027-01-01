@@ -42,6 +42,12 @@ class SecurityConfigTest {
     }
 
     @Test
+    void allowsSwaggerDocumentationToLoadWithoutAuthentication() throws Exception {
+        mockMvc.perform(get("/swagger-ui/test"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void citizenAndTechnicianCanReadButCannotWrite() throws Exception {
         for (String role : new String[]{"CITIZEN", "TECHNICIAN"}) {
             mockMvc.perform(get("/api/security-test").with(jwtWithRoles(role)))
@@ -91,6 +97,11 @@ class SecurityConfigTest {
 
     @RestController
     public static class TestController {
+        @GetMapping("/swagger-ui/test")
+        String swaggerDocumentation() {
+            return "swagger";
+        }
+
         @GetMapping("/api/security-test")
         String read() {
             return "read";

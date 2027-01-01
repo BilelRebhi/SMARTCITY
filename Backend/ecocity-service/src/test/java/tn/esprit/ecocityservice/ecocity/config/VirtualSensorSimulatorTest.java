@@ -13,6 +13,7 @@ import tn.esprit.ecocityservice.ecocity.entity.Threshold;
 import tn.esprit.ecocityservice.ecocity.enums.AlertSeverity;
 import tn.esprit.ecocityservice.ecocity.enums.Indicator;
 import tn.esprit.ecocityservice.ecocity.enums.StationStatus;
+import tn.esprit.ecocityservice.ecocity.enums.ThresholdDirection;
 import tn.esprit.ecocityservice.ecocity.repository.MonitoringStationRepository;
 import tn.esprit.ecocityservice.ecocity.repository.ThresholdRepository;
 import tn.esprit.ecocityservice.ecocity.service.ReadingService;
@@ -86,5 +87,20 @@ class VirtualSensorSimulatorTest {
         simulator.generateDueReadings(LocalDateTime.now());
 
         verify(readingService, never()).create(org.mockito.ArgumentMatchers.any(ReadingRequest.class));
+    }
+
+    @Test
+    void generatesReadingsAroundLowerBoundAndEventuallyTriggersAlert() {
+        threshold.setDirection(ThresholdDirection.BELOW);
+        LocalDateTime start = LocalDateTime.of(2026, 12, 25, 12, 0);
+
+        simulator.generateDueReadings(start);
+        simulator.generateDueReadings(start.plusSeconds(10));
+        simulator.generateDueReadings(start.plusSeconds(20));
+
+        ArgumentCaptor<ReadingRequest> captor = ArgumentCaptor.forClass(ReadingRequest.class);
+        verify(readingService, org.mockito.Mockito.times(3)).create(captor.capture());
+        assertEquals(List.of(72.5, 55.0, 42.5),
+                captor.getAllValues().stream().map(ReadingRequest::value).toList());
     }
 }

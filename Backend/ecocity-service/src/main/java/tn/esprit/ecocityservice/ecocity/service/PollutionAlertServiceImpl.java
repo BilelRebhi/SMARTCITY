@@ -6,6 +6,7 @@ import tn.esprit.ecocityservice.ecocity.entity.Measurement;
 import tn.esprit.ecocityservice.ecocity.entity.PollutionAlert;
 import tn.esprit.ecocityservice.ecocity.entity.Threshold;
 import tn.esprit.ecocityservice.ecocity.enums.AlertStatus;
+import tn.esprit.ecocityservice.ecocity.enums.ThresholdDirection;
 import tn.esprit.ecocityservice.ecocity.event.AlertEventPublisher;
 import tn.esprit.ecocityservice.ecocity.exception.BusinessRuleException;
 import tn.esprit.ecocityservice.ecocity.exception.InvalidRequestException;
@@ -35,9 +36,9 @@ public class PollutionAlertServiceImpl implements PollutionAlertService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<AlertResponse> findAll(AlertStatus status, Long zoneId) {
+    public List<AlertResponse> findAll(List<AlertStatus> statuses, Long zoneId) {
         return alertRepository.findAll(Sort.by(Sort.Direction.DESC, "triggeredAt")).stream()
-                .filter(a -> status == null || a.getStatus() == status)
+                .filter(a -> statuses == null || statuses.isEmpty() || statuses.contains(a.getStatus()))
                 .filter(a -> zoneId == null || a.getMeasurement().getStation().getZone().getId().equals(zoneId))
                 .map(alertMapper::toResponse)
                 .toList();
@@ -60,9 +61,12 @@ public class PollutionAlertServiceImpl implements PollutionAlertService {
             throw new InvalidRequestException("The reading is " + measurement.getIndicator()
                     + " but the threshold is for " + threshold.getIndicator());
         }
-        if (measurement.getValue() <= threshold.getMaxValue()) {
+        if (!threshold.isBreached(measurement.getValue())) {
+            ThresholdDirection direction = threshold.getDirection() == null
+                    ? ThresholdDirection.ABOVE
+                    : threshold.getDirection();
             throw new InvalidRequestException("The reading value " + measurement.getValue()
-                    + " does not exceed the threshold " + threshold.getMaxValue());
+                    + " does not breach the " + direction + " threshold " + threshold.getMaxValue());
         }
         if (alertRepository.existsByMeasurementId(measurement.getId())) {
             throw new BusinessRuleException("Reading " + measurement.getId() + " already has an alert");
@@ -76,6 +80,10 @@ public class PollutionAlertServiceImpl implements PollutionAlertService {
         PollutionAlert alert = new PollutionAlert();
         alert.setMeasurement(measurement);
         alert.setThreshold(threshold);
+        alert.setThresholdValue(threshold.getMaxValue());
+        alert.setThresholdDirection(threshold.getDirection() == null
+                ? ThresholdDirection.ABOVE
+                : threshold.getDirection());
         alert.setIndicator(measurement.getIndicator());
         alert.setValue(measurement.getValue());
         alert.setSeverity(threshold.getSeverity());

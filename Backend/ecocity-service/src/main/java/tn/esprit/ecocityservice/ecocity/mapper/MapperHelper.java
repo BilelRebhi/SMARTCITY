@@ -23,7 +23,8 @@ public final class MapperHelper {
         Geometry geometry;
         try {
             geometry = new WKTReader().read(wkt);
-        } catch (ParseException e) {
+        } catch (ParseException | IllegalArgumentException e) {
+            // JTS throws IllegalArgumentException for a shape it cannot build, such as a ring that is not closed.
             throw new InvalidRequestException("boundary is not valid WKT: " + e.getMessage());
         }
         if (!(geometry instanceof Polygon polygon) || !polygon.isValid()) {

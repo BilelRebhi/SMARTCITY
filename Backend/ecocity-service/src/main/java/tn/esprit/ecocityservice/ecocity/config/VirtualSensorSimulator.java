@@ -11,6 +11,7 @@ import tn.esprit.ecocityservice.ecocity.entity.Threshold;
 import tn.esprit.ecocityservice.ecocity.enums.Indicator;
 import tn.esprit.ecocityservice.ecocity.enums.MeasurementQuality;
 import tn.esprit.ecocityservice.ecocity.enums.StationStatus;
+import tn.esprit.ecocityservice.ecocity.enums.ThresholdDirection;
 import tn.esprit.ecocityservice.ecocity.repository.MonitoringStationRepository;
 import tn.esprit.ecocityservice.ecocity.repository.ThresholdRepository;
 import tn.esprit.ecocityservice.ecocity.service.ReadingService;
@@ -27,7 +28,8 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class VirtualSensorSimulator {
 
-    private static final double[] THRESHOLD_FACTORS = {0.55, 0.9, 1.15};
+    private static final double[] ABOVE_THRESHOLD_FACTORS = {0.55, 0.9, 1.15};
+    private static final double[] BELOW_THRESHOLD_FACTORS = {1.45, 1.1, 0.85};
 
     private final MonitoringStationRepository stationRepository;
     private final ThresholdRepository thresholdRepository;
@@ -59,8 +61,14 @@ public class VirtualSensorSimulator {
                 }
 
                 int sequence = readingSequence.getOrDefault(key, 0);
+                ThresholdDirection direction = threshold.getDirection() == null
+                        ? ThresholdDirection.ABOVE
+                        : threshold.getDirection();
+                double[] factors = direction == ThresholdDirection.BELOW
+                        ? BELOW_THRESHOLD_FACTORS
+                        : ABOVE_THRESHOLD_FACTORS;
                 double value = Math.round(threshold.getMaxValue()
-                        * THRESHOLD_FACTORS[sequence] * 10.0) / 10.0;
+                        * factors[sequence] * 10.0) / 10.0;
                 readingService.create(new ReadingRequest(
                         station.getId(),
                         threshold.getIndicator(),
@@ -69,7 +77,7 @@ public class VirtualSensorSimulator {
                         now,
                         MeasurementQuality.VALID));
                 lastReadings.put(key, now);
-                readingSequence.put(key, (sequence + 1) % THRESHOLD_FACTORS.length);
+                readingSequence.put(key, (sequence + 1) % factors.length);
             }
         }
 

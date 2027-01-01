@@ -20,11 +20,16 @@ import tn.esprit.ecocityservice.ecocity.repository.PollutionAlertRepository;
 import tn.esprit.ecocityservice.ecocity.repository.ThresholdRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -44,11 +49,37 @@ public class ReadingServiceImpl implements ReadingService {
         if (from != null && to != null && from.isAfter(to)) {
             throw new InvalidRequestException("'from' must be before 'to'");
         }
-        return measurementRepository.findAll(Sort.by(Sort.Direction.DESC, "recordedAt")).stream()
-                .filter(m -> stationId == null || m.getStation().getId().equals(stationId))
-                .filter(m -> indicator == null || m.getIndicator() == indicator)
-                .filter(m -> from == null || !m.getRecordedAt().isBefore(from))
-                .filter(m -> to == null || !m.getRecordedAt().isAfter(to))
+        // The filters run in the database, not in memory: the table grows with every simulated reading.
+        List<Specification<Measurement>> filters = new ArrayList<>();
+        if (stationId != null) {
+            filters.add((root, query, cb) -> cb.equal(root.get("station").get("id"), stationId));
+        }
+        if (indicator != null) {
+            filters.add((root, query, cb) -> cb.equal(root.get("indicator"), indicator));
+        }
+        if (from != null) {
+            filters.add((root, query, cb) -> cb.greaterThanOrEqualTo(root.<LocalDateTime>get("recordedAt"), from));
+        }
+        if (to != null) {
+            filters.add((root, query, cb) -> cb.lessThanOrEqualTo(root.<LocalDateTime>get("recordedAt"), to));
+        }
+        return measurementRepository.findAll(Specification.allOf(filters), Sort.by(Sort.Direction.DESC, "recordedAt"))
+                .stream()
+                .map(readingMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReadingResponse> findLatest() {
+        // Two readings of the same station and indicator can share a timestamp: keep the last one recorded.
+        Map<String, Measurement> latest = new LinkedHashMap<>();
+        for (Measurement measurement : measurementRepository.findLatestPerStationAndIndicator()) {
+            latest.merge(measurement.getStation().getId() + "-" + measurement.getIndicator(), measurement,
+                    (kept, other) -> other.getId() > kept.getId() ? other : kept);
+        }
+        return latest.values().stream()
+                .sorted(Comparator.comparing(Measurement::getRecordedAt).reversed())
                 .map(readingMapper::toResponse)
                 .toList();
     }
@@ -66,7 +97,7 @@ public class ReadingServiceImpl implements ReadingService {
         Measurement saved = measurementRepository.save(measurement);
 
         thresholdRepository.findByIndicatorAndActiveTrue(saved.getIndicator())
-                .filter(threshold -> saved.getValue() > threshold.getMaxValue())
+                .filter(threshold -> threshold.isBreached(saved.getValue()))
                 .filter(threshold -> !alertRepository.existsByMeasurementStationIdAndIndicatorAndStatus(
                         saved.getStation().getId(), saved.getIndicator(), AlertStatus.OPEN))
                 .ifPresent(threshold -> alertService.create(new AlertRequest(saved.getId(), threshold.getId())));

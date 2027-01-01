@@ -11,7 +11,9 @@ import java.time.LocalDateTime;
 
 /** One reading of a pollutant or of the noise level. Exposed by the API as a "reading". */
 @Entity
-@Table(name = "measurements")
+@Table(name = "measurements", indexes = @Index(
+        name = "idx_measurements_station_indicator_time",
+        columnList = "station_id, indicator, recorded_at"))
 @Getter
 @Setter
 @NoArgsConstructor

@@ -1,5 +1,6 @@
 package tn.esprit.ecocityservice.ecocity.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 
 /**
@@ -9,9 +10,11 @@ import jakarta.validation.constraints.NotNull;
 public record AlertRequest(
 
         @NotNull(message = "measurementId is required")
+        @Schema(example = "1")
         Long measurementId,
 
         @NotNull(message = "thresholdId is required")
+        @Schema(example = "1")
         Long thresholdId
 ) {
 }

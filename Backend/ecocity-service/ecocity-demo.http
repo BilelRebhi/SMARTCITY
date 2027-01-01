@@ -54,6 +54,7 @@ Authorization: Bearer {{accessToken}}
   "indicator": "{{indicator}}",
   "maxValue": 50,
   "severity": "HIGH",
+  "direction": "ABOVE",
   "active": true
 }
 
@@ -112,3 +113,70 @@ Authorization: Bearer {{accessToken}}
 {
   "status": "RESOLVED"
 }
+
+### 8. Create a second zone to compare with
+POST {{baseUrl}}/zones
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "name": "Demo EcoCity Zone 2"
+}
+
+> {%
+  client.global.set("secondZoneId", response.body.id);
+%}
+
+### 9. Compare the two neighborhoods (any role; last 7 days when no dates are given)
+GET {{baseUrl}}/zones/compare?zoneIds={{zoneId}},{{secondZoneId}}&indicator={{indicator}}
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+
+> {%
+  client.test("zones compared", function () {
+    client.assert(response.status === 200, "Expected 200 OK");
+    client.assert(response.body.zones.length === 2, "Expected one row per zone");
+  });
+%}
+
+### 10. Compare with a single zone: 400 Problem Details
+GET {{baseUrl}}/zones/compare?zoneIds={{zoneId}}&indicator={{indicator}}
+Accept: application/problem+json
+Authorization: Bearer {{accessToken}}
+
+### 11. Conditions in my zone (MS4 -> MS1 with OpenFeign; 503 when MS1 is down)
+# Use a CITIZEN token and the id of that citizen's profile in MS1.
+GET {{baseUrl}}/zones/my-zone/conditions
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+X-Citizen-Id: 1
+
+### 12a. What the dashboard polls: one reading per station and indicator
+GET {{baseUrl}}/readings/latest
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+
+### 12b. Alerts still to handle (OPEN and ACKNOWLEDGED)
+GET {{baseUrl}}/pollution-alerts?status=OPEN,ACKNOWLEDGED
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+
+### 12c. Generate a PM10 report for the demo zone
+POST {{baseUrl}}/environmental-reports
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "zoneId": {{zoneId}},
+  "indicator": "{{indicator}}",
+  "periodStart": "2026-12-26",
+  "periodEnd": "2027-01-01"
+}
+
+### 12. Without a token: 401 from the Gateway
+GET {{baseUrl}}/zones
+Accept: application/json
+
+### 13. OpenAPI document of MS4 through the Gateway (public; Swagger UI at http://localhost:8087/swagger-ui.html)
+GET http://localhost:8087/ecocity/v3/api-docs
+Accept: application/json

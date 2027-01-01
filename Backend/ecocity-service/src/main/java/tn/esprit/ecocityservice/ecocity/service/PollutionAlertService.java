@@ -8,7 +8,8 @@ import java.util.List;
 
 public interface PollutionAlertService {
 
-    List<AlertResponse> findAll(AlertStatus status, Long zoneId);
+    /** Alerts with one of the given statuses (all statuses when none is given), optionally in one zone. */
+    List<AlertResponse> findAll(List<AlertStatus> statuses, Long zoneId);
 
     AlertResponse findById(Long id);
 

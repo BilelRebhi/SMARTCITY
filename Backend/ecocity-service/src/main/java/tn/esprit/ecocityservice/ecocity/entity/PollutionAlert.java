@@ -3,6 +3,7 @@ package tn.esprit.ecocityservice.ecocity.entity;
 import tn.esprit.ecocityservice.ecocity.enums.AlertSeverity;
 import tn.esprit.ecocityservice.ecocity.enums.AlertStatus;
 import tn.esprit.ecocityservice.ecocity.enums.Indicator;
+import tn.esprit.ecocityservice.ecocity.enums.ThresholdDirection;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,7 +11,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-/** Raised when a measurement goes over a threshold. Lifecycle: OPEN -> ACKNOWLEDGED -> RESOLVED. */
+/** Raised when a measurement violates its threshold direction. Lifecycle: OPEN -> ACKNOWLEDGED -> RESOLVED. */
 @Entity
 @Table(name = "pollution_alerts")
 @Getter
@@ -48,6 +49,28 @@ public class PollutionAlert {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "threshold_id", nullable = false)
     private Threshold threshold;
+
+    /** Limit of the threshold when the alert was raised: the threshold can be edited afterwards. */
+    @Column(name = "threshold_value")
+    private Double thresholdValue;
+
+    /** Direction of the threshold when the alert was raised. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "threshold_direction", length = 20)
+    private ThresholdDirection thresholdDirection;
+
+    /** The limit that was breached. Alerts created before this field existed use the current threshold. */
+    public Double limitWhenRaised() {
+        return thresholdValue != null ? thresholdValue : threshold.getMaxValue();
+    }
+
+    /** The direction that was breached. Alerts created before this field existed use the current threshold. */
+    public ThresholdDirection directionWhenRaised() {
+        if (thresholdDirection != null) {
+            return thresholdDirection;
+        }
+        return threshold.getDirection() != null ? threshold.getDirection() : ThresholdDirection.ABOVE;
+    }
 
     /** OPEN -> ACKNOWLEDGED. Returns false if the alert is not OPEN. */
     public boolean acknowledge() {

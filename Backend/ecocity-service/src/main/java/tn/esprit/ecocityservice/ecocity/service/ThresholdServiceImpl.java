@@ -65,7 +65,7 @@ public class ThresholdServiceImpl implements ThresholdService {
                 && thresholdRepository.existsByIndicatorAndActiveTrueAndIdNot(threshold.getIndicator(), id)) {
             throw activeExists(threshold.getIndicator());
         }
-        return thresholdMapper.toResponse(threshold);
+        return thresholdMapper.toResponse(thresholdRepository.save(threshold));
     }
 
     @Override
