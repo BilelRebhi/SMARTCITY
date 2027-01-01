@@ -1,0 +1,5 @@
+/* roads-specific chips */
+.u-chip.OPEN              { background:#10b981; }
+.u-chip.CLOSED            { background:#e02950; }
+.u-chip.UNDER_MAINTENANCE { background:#f26500; }
+.u-chip.RESTRICTED        { background:#c48a00; }

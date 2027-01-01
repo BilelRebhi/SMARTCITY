@@ -1,0 +1,76 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Admin Dashboard</div>
+      <h1>Inclusive Navigation Admin</h1>
+      <p>Manage accessible places, mobility routes and city-wide navigation settings.</p>
+    </div>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+
+  <div class="u-stats-grid">
+    <div class="u-stat" style="--accent:#6a3fe0">
+      <span class="s-icon">&#9855;</span>
+      <div class="s-num">{{ places().length }}</div>
+      <div class="s-lbl">Accessible Places</div>
+    </div>
+    <div class="u-stat" style="--accent:#0ea5e9">
+      <span class="s-icon">&#128506;</span>
+      <div class="s-num">{{ routes().length }}</div>
+      <div class="s-lbl">Mobility Routes</div>
+    </div>
+    <div class="u-stat" style="--accent:#10b981">
+      <span class="s-icon">&#11088;</span>
+      <div class="s-num">{{ places().length }}</div>
+      <div class="s-lbl">With Feedbacks</div>
+    </div>
+  </div>
+
+  <div class="u-two">
+    <div class="u-card">
+      <h3>&#9855; Accessible Places
+        <a class="u-btn u-btn-primary" style="margin-left:auto;padding:.4rem .8rem;font-size:.82rem" routerLink="/mobility/admin/places">Manage</a>
+      </h3>
+      @if (loading()) {
+        <div class="u-empty" style="margin:0"><span class="big">&#9203;</span>Loading...</div>
+      } @else if (places().length === 0) {
+        <div class="u-empty" style="margin:0"><span class="big">&#9855;</span>No places registered.</div>
+      } @else {
+        <div class="u-list">
+          @for (p of places(); track p.id) {
+            <div class="u-item">
+              <div class="u-item-top">
+                <div><h4>{{ p.name }}</h4><div class="meta">{{ p.accessibilityType }}</div></div>
+                <span class="u-chip" style="background:#6a3fe0">{{ p.accessibilityType }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="u-card">
+      <h3>&#128506; Mobility Routes
+        <a class="u-btn u-btn-primary" style="margin-left:auto;padding:.4rem .8rem;font-size:.82rem" routerLink="/mobility/admin/routes">Manage</a>
+      </h3>
+      @if (routes().length === 0) {
+        <div class="u-empty" style="margin:0"><span class="big">&#128506;</span>No routes planned.</div>
+      } @else {
+        <div class="u-list">
+          @for (r of routes(); track r.id) {
+            <div class="u-item">
+              <div class="u-item-top">
+                <div>
+                  <h4>{{ r.origin }} &#8594; {{ r.destination }}</h4>
+                  <div class="meta">{{ r.distanceKm }} km</div>
+                </div>
+                <span class="u-chip" style="background:#6a3fe0">{{ r.distanceKm }} km</span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

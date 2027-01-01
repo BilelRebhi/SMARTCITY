@@ -1,0 +1,43 @@
+<div class="login-shell">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg viewBox="0 0 48 48" fill="none" width="52" height="52" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="24" cy="24" r="22" fill="url(#lg-grad)"/>
+        <path d="M8 32 Q14 20 24 20 Q34 20 40 32" stroke="white" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <circle cx="24" cy="14" r="4" fill="white"/>
+        <path d="M24 18 L24 22" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="16" cy="34" r="2.5" stroke="white" stroke-width="1.8" fill="none"/>
+        <path d="M16 31 L16 27 L19 25" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <rect x="28" y="28" width="10" height="7" rx="2" fill="white" fill-opacity="0.9"/>
+        <defs>
+          <linearGradient id="lg-grad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#0ea5e9"/>
+            <stop offset="100%" stop-color="#38d9e0"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div>
+        <h1>Smart<span>Move</span></h1>
+        <p>Smart City &middot; Mobility MS3</p>
+      </div>
+    </div>
+
+    <h2>Select your workspace</h2>
+    <p class="login-sub">Each actor accesses their own dashboard and features.</p>
+
+    <div class="role-grid">
+      @for (acc of accounts; track acc.role) {
+        <button type="button" class="role-card" (click)="select(acc)">
+          <div class="role-avatar" [style.background]="roleAccent(acc.role)">
+            {{ roleIcon(acc.role) }}
+          </div>
+          <div class="role-info">
+            <span class="role-name">{{ acc.roleLabel }}</span>
+            <span class="role-email">{{ acc.email }}</span>
+          </div>
+          <span class="role-arrow">&#8250;</span>
+        </button>
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,182 @@
+### EcoCity demo
+# Start Keycloak, PostgreSQL/PostGIS, Eureka, the API Gateway, and ecocity-service first.
+# Use an ADMIN or MUNICIPAL_AGENT token for the write requests below.
+# Replace the placeholder with a valid access token from the smart-city realm.
+
+@baseUrl = http://localhost:8087/api/ecocity
+@indicator = PM10
+@accessToken = REPLACE_WITH_KEYCLOAK_ACCESS_TOKEN
+
+### 1. Create a zone
+POST {{baseUrl}}/zones
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "name": "Demo EcoCity Zone",
+  "district": "Demo District"
+}
+
+> {%
+  client.test("zone created", function () {
+    client.assert(response.status === 201, "Expected 201 Created");
+  });
+  client.global.set("zoneId", response.body.id);
+%}
+
+### 2. Create a monitoring station in that zone
+POST {{baseUrl}}/monitoring-stations
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "code": "DEMO-01",
+  "name": "Demo monitoring station",
+  "latitude": 36.8065,
+  "longitude": 10.1815,
+  "zoneId": {{zoneId}},
+  "samplingIntervalSec": 10
+}
+
+> {%
+  client.test("station created", function () {
+    client.assert(response.status === 201, "Expected 201 Created");
+  });
+  client.global.set("stationId", response.body.id);
+%}
+
+### 3. Create an active PM10 threshold
+POST {{baseUrl}}/thresholds
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "indicator": "{{indicator}}",
+  "maxValue": 50,
+  "severity": "HIGH",
+  "direction": "ABOVE",
+  "active": true
+}
+
+> {%
+  client.test("threshold created", function () {
+    client.assert(response.status === 201, "Expected 201 Created");
+  });
+  client.global.set("thresholdId", response.body.id);
+%}
+
+### 4. Record a reading above the threshold
+POST {{baseUrl}}/readings
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "stationId": {{stationId}},
+  "indicator": "{{indicator}}",
+  "value": 72.5
+}
+
+> {%
+  client.test("reading created", function () {
+    client.assert(response.status === 201, "Expected 201 Created");
+  });
+  client.global.set("readingId", response.body.id);
+%}
+
+### 5. List alerts for this zone (the reading above the limit raised one)
+GET {{baseUrl}}/pollution-alerts?zoneId={{zoneId}}
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+
+> {%
+  client.test("alert was raised", function () {
+    client.assert(response.status === 200, "Expected 200 OK");
+    client.assert(response.body.length > 0, "Expected at least one pollution alert");
+  });
+  client.global.set("alertId", response.body[0].id);
+%}
+
+### 6. Acknowledge the alert
+PATCH {{baseUrl}}/pollution-alerts/{{alertId}}/status
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "status": "ACKNOWLEDGED"
+}
+
+### 7. Resolve the alert (publishes the resolved RabbitMQ event)
+PATCH {{baseUrl}}/pollution-alerts/{{alertId}}/status
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "status": "RESOLVED"
+}
+
+### 8. Create a second zone to compare with
+POST {{baseUrl}}/zones
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "name": "Demo EcoCity Zone 2"
+}
+
+> {%
+  client.global.set("secondZoneId", response.body.id);
+%}
+
+### 9. Compare the two neighborhoods (any role; last 7 days when no dates are given)
+GET {{baseUrl}}/zones/compare?zoneIds={{zoneId}},{{secondZoneId}}&indicator={{indicator}}
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+
+> {%
+  client.test("zones compared", function () {
+    client.assert(response.status === 200, "Expected 200 OK");
+    client.assert(response.body.zones.length === 2, "Expected one row per zone");
+  });
+%}
+
+### 10. Compare with a single zone: 400 Problem Details
+GET {{baseUrl}}/zones/compare?zoneIds={{zoneId}}&indicator={{indicator}}
+Accept: application/problem+json
+Authorization: Bearer {{accessToken}}
+
+### 11. Conditions in my zone (MS4 -> MS1 with OpenFeign; 503 when MS1 is down)
+# Use a CITIZEN token and the id of that citizen's profile in MS1.
+GET {{baseUrl}}/zones/my-zone/conditions
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+X-Citizen-Id: 1
+
+### 12a. What the dashboard polls: one reading per station and indicator
+GET {{baseUrl}}/readings/latest
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+
+### 12b. Alerts still to handle (OPEN and ACKNOWLEDGED)
+GET {{baseUrl}}/pollution-alerts?status=OPEN,ACKNOWLEDGED
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+
+### 12c. Generate a PM10 report for the demo zone
+POST {{baseUrl}}/environmental-reports
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "zoneId": {{zoneId}},
+  "indicator": "{{indicator}}",
+  "periodStart": "2026-12-26",
+  "periodEnd": "2027-01-01"
+}
+
+### 12. Without a token: 401 from the Gateway
+GET {{baseUrl}}/zones
+Accept: application/json
+
+### 13. OpenAPI document of MS4 through the Gateway (public; Swagger UI at http://localhost:8087/swagger-ui.html)
+GET http://localhost:8087/ecocity/v3/api-docs
+Accept: application/json

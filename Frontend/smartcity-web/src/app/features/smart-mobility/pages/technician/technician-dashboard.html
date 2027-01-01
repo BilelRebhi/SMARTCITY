@@ -1,0 +1,89 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Technician Dashboard</div>
+      <h1>Field Traffic Updates</h1>
+      <p>Report and update congestion levels directly from the field.</p>
+    </div>
+    <button class="u-btn u-btn-primary" (click)="openCreate()">+ Report Condition</button>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+  @if (success()) { <div class="alert success">{{ success() }}</div> }
+
+  <div class="u-stats-grid">
+    <div class="u-stat" style="--accent:#ff8a3d">
+      <span class="s-icon">&#128680;</span>
+      <div class="s-num">{{ traffic().length }}</div>
+      <div class="s-lbl">Conditions</div>
+    </div>
+    <div class="u-stat" style="--accent:#e02950">
+      <span class="s-icon">&#128308;</span>
+      <div class="s-num">{{ count('SEVERE') }}</div>
+      <div class="s-lbl">Severe</div>
+    </div>
+    <div class="u-stat" style="--accent:#f26500">
+      <span class="s-icon">&#128992;</span>
+      <div class="s-num">{{ count('HIGH') }}</div>
+      <div class="s-lbl">High</div>
+    </div>
+    <div class="u-stat" style="--accent:#10b981">
+      <span class="s-icon">&#128994;</span>
+      <div class="s-num">{{ count('LOW') }}</div>
+      <div class="s-lbl">Low</div>
+    </div>
+  </div>
+
+  @if (showForm) {
+    <div class="u-card form-card">
+      <h3>{{ editingId ? '&#9999; Edit' : '&#10133; New' }} Traffic Condition</h3>
+      <div class="form-grid">
+        <div>
+          <label>Congestion Level</label>
+          <div class="level-seg">
+            @for (l of LEVELS; track l) {
+              <button type="button" class="lvl-btn" [class.active]="form.congestionLevel === l"
+                [style.background]="form.congestionLevel === l ? levelColor(l) : ''"
+                [style.color]="form.congestionLevel === l ? '#fff' : ''"
+                (click)="form.congestionLevel = l">{{ l }}</button>
+            }
+          </div>
+        </div>
+        <div>
+          <label>Road Segment</label>
+          <select [(ngModel)]="form.roadSegmentId">
+            @for (r of roads(); track r.id) { <option [ngValue]="r.id">{{ r.name }}</option> }
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:1rem;gap:.6rem">
+        <button class="u-btn u-btn-primary" (click)="save()">Save & Notify Citizens</button>
+        <button class="u-btn u-btn-ghost" (click)="showForm = false">Cancel</button>
+      </div>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="u-empty"><span class="big">&#9203;</span>Loading...</div>
+  } @else if (traffic().length === 0) {
+    <div class="u-empty"><span class="big">&#128680;</span>No traffic conditions reported yet.</div>
+  } @else {
+    <div class="u-list">
+      @for (t of traffic(); track t.id) {
+        <div class="u-item">
+          <div class="u-item-top">
+            <div>
+              <h4>{{ t.roadSegmentName }}</h4>
+              <div class="meta">{{ t.updatedAt }}</div>
+            </div>
+            <div class="u-tags">
+              <span class="u-chip" [style.background]="levelColor(t.congestionLevel)">{{ t.congestionLevel }}</span>
+              <button class="u-btn u-btn-ghost" style="padding:.3rem .7rem;font-size:.8rem" (click)="openEdit(t)">Edit</button>
+              <button class="u-btn u-btn-red" style="padding:.3rem .7rem;font-size:.8rem" (click)="delete(t.id)">Delete</button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

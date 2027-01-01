@@ -1,0 +1,94 @@
+name: EcoCity CI/CD
+
+# CI: every push or pull request that touches EcoCity or the frontend runs the tests and the builds.
+# CD: each successful run publishes the deliverables (MS4 jar and Angular build) as downloadable artifacts.
+on:
+  push:
+    paths:
+      - 'Backend/ecocity-service/**'
+      - 'Frontend/smartcity-web/**'
+      - '.github/workflows/ecocity-ci.yml'
+  pull_request:
+    paths:
+      - 'Backend/ecocity-service/**'
+      - 'Frontend/smartcity-web/**'
+      - '.github/workflows/ecocity-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push on the same branch cancels the run that is still going.
+concurrency:
+  group: ecocity-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: EcoCity backend - tests and jar
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Backend/ecocity-service
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run EcoCity tests
+        run: bash ./mvnw -B test
+
+      - name: Build the jar
+        run: bash ./mvnw -B -DskipTests package
+
+      - name: Publish the test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ecocity-test-reports
+          path: Backend/ecocity-service/target/surefire-reports/
+          if-no-files-found: ignore
+
+      - name: Publish the jar (CD)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ecocity-service-jar
+          path: Backend/ecocity-service/target/ecocity-service-*.jar
+
+  frontend:
+    name: Frontend - tests and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Frontend/smartcity-web
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: Frontend/smartcity-web/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run frontend tests
+        run: npm test -- --watch=false
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Publish the frontend build (CD)
+        uses: actions/upload-artifact@v4
+        with:
+          name: smartcity-web-dist
+          path: Frontend/smartcity-web/dist/smartcity-web/browser/

@@ -1,0 +1,140 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Smart Mobility · MS3</div>
+      <h1>Accessible Places</h1>
+      <p>Locations equipped for people with reduced mobility. Leave feedback to help citizens.</p>
+    </div>
+    <button class="u-btn u-btn-primary" (click)="openCreate()">+ Add Place</button>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+  @if (success()) { <div class="alert success">{{ success() }}</div> }
+
+  <!-- Stats -->
+  <div class="u-stats-grid">
+    <div class="u-stat" style="--accent:#6a3fe0">
+      <span class="s-icon">♿</span>
+      <div class="s-num">{{ places().length }}</div>
+      <div class="s-lbl">Total Places</div>
+    </div>
+    @for (t of TYPES; track t) {
+      <div class="u-stat" style="--accent:#0ea5e9">
+        <div class="s-num">{{ countType(t) }}</div>
+        <div class="s-lbl">{{ t }}</div>
+      </div>
+    }
+  </div>
+
+  <!-- Filter + Form -->
+  <div class="filter-bar">
+    <span class="filter-label">Type:</span>
+    <button class="filter-chip" [class.active]="filterType === ''" (click)="filterType=''; load()">All</button>
+    @for (t of TYPES; track t) {
+      <button class="filter-chip" [class.active]="filterType === t" (click)="filterType=t; load()">{{ t }}</button>
+    }
+  </div>
+
+  @if (showPlaceForm) {
+    <div class="u-card form-card">
+      <h3>{{ editingId ? '✏️ Edit' : '➕ New' }} Accessible Place</h3>
+      <div class="form-grid">
+        <div>
+          <label>Name</label>
+          <input [(ngModel)]="placeForm.name" placeholder="e.g. Gare Centrale" />
+        </div>
+        <div>
+          <label>Accessibility Type</label>
+          <select [(ngModel)]="placeForm.accessibilityType">
+            @for (t of TYPES; track t) { <option [value]="t">{{ t }}</option> }
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:1rem;gap:.6rem">
+        <button class="u-btn u-btn-primary" (click)="savePlace()">Save</button>
+        <button class="u-btn u-btn-ghost" (click)="showPlaceForm = false">Cancel</button>
+      </div>
+    </div>
+  }
+
+  <!-- Two-column layout -->
+  <div class="u-two">
+    <!-- Left: places list -->
+    <div>
+      @if (loading()) {
+        <div class="u-empty"><span class="big">⏳</span>Loading…</div>
+      } @else if (places().length === 0) {
+        <div class="u-empty"><span class="big">♿</span>No accessible places found.</div>
+      } @else {
+        <div class="u-list">
+          @for (place of places(); track place.id) {
+            <div class="u-item clickable" [class.selected]="selectedPlaceId === place.id" (click)="viewFeedbacks(place)">
+              <div class="u-item-top">
+                <div>
+                  <h4>{{ place.name }}</h4>
+                  <div class="meta">#{{ place.id }} · Click to view feedbacks</div>
+                </div>
+                <div class="u-tags">
+                  <span class="u-chip" style="background:#6a3fe0">{{ place.accessibilityType }}</span>
+                  <button class="u-btn u-btn-ghost" style="padding:.3rem .7rem;font-size:.8rem" (click)="$event.stopPropagation(); openEdit(place)">Edit</button>
+                  <button class="u-btn u-btn-red" style="padding:.3rem .7rem;font-size:.8rem" (click)="$event.stopPropagation(); deletePlace(place.id)">Delete</button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Right: feedbacks panel -->
+    <div>
+      @if (selectedPlaceId !== null) {
+        <div class="u-card">
+          <h3>⭐ Feedbacks
+            <button class="u-btn u-btn-primary" style="margin-left:auto;padding:.4rem .8rem;font-size:.82rem" (click)="showFeedbackForm = !showFeedbackForm">+ Review</button>
+          </h3>
+
+          @if (showFeedbackForm) {
+            <div style="margin-bottom:1rem">
+              <label>Comment</label>
+              <textarea [(ngModel)]="feedbackForm.comment" rows="3" placeholder="Your experience…"></textarea>
+              <label style="margin-top:.6rem">Rating</label>
+              <div class="rating-row">
+                @for (n of [1,2,3,4,5]; track n) {
+                  <button type="button" class="star-btn" [class.on]="feedbackForm.rating >= n" (click)="feedbackForm.rating = n">★</button>
+                }
+                <span class="rating-val">{{ feedbackForm.rating }}/5</span>
+              </div>
+              <div class="row" style="margin-top:.8rem;gap:.6rem">
+                <button class="u-btn u-btn-primary" (click)="saveFeedback()">Submit</button>
+                <button class="u-btn u-btn-ghost" (click)="showFeedbackForm = false">Cancel</button>
+              </div>
+            </div>
+          }
+
+          @if (feedbacks().length === 0) {
+            <div class="u-empty" style="margin:0"><span class="big">💬</span>No feedbacks yet.</div>
+          } @else {
+            <div class="u-list">
+              @for (fb of feedbacks(); track fb.id) {
+                <div class="u-item">
+                  <div class="u-item-top">
+                    <div>
+                      <div class="stars-display">{{ stars(fb.rating) }}</div>
+                      <div class="desc">{{ fb.comment }}</div>
+                    </div>
+                    <button class="u-btn u-btn-red" style="padding:.3rem .7rem;font-size:.8rem" (click)="deleteFeedback(fb.id)">✕</button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="u-card">
+          <div class="u-empty" style="margin:0"><span class="big">👈</span>Select a place to view feedbacks.</div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

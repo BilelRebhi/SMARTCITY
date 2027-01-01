@@ -1,0 +1,4 @@
+.level-seg { display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.3rem; }
+.lvl-btn { flex:1; min-width:70px; border:1.5px solid #d0e4f2; background:#f7fafd; border-radius:10px; padding:.5rem .3rem; font-weight:800; font-size:.8rem; cursor:pointer; color:#6b92aa; transition:.2s; font-family:inherit; }
+.lvl-btn:hover { transform:translateY(-2px); }
+.lvl-btn.active { box-shadow:0 6px 16px -8px rgba(10,37,64,.4); }

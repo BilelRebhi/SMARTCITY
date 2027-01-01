@@ -1,0 +1,56 @@
+<div class="u-page">
+  <div class="u-head"><div>
+    <div class="u-eyebrow">Citizen › Mobility</div>
+    <h1>{{ page === 'routes' ? 'Plan Route' : page === 'inclusive' ? 'Inclusive Mode' : page === 'feedbacks' ? 'My Feedbacks' : 'Notifications' }}</h1>
+  </div></div>
+  @if (page === 'inclusive' || page === 'routes' || page === 'notifications') {
+    <section class="u-card">
+      <label><input type="checkbox" [(ngModel)]="prefs.inclusive" (ngModelChange)="planner?.reset()"> Inclusive Mode (PMR)</label>
+      <p>Use wheelchair routing on the map. Saved routes only verify the destination accessibility.</p>
+      @if (page === 'inclusive') { <a routerLink="../routes" class="u-btn u-btn-primary">Plan a route</a> }
+    </section>
+  }
+  @if (page === 'routes') { <app-route-map /> <h2>Saved routes</h2> }
+  @if (error()) { <p role="alert" class="alert error">{{ error() }}</p> }
+  @else if (page !== 'inclusive' && busy()) { <p>Loading…</p> }
+  @else if (page === 'feedbacks') {
+    <p>Reviews submitted from this profile on this browser.</p>
+    @for (f of reviews(); track f.id) {
+      <article class="u-card"><h3>{{ f.accessiblePlaceName }} · {{ f.rating }}/5</h3>{{ f.comment }}</article>
+    } @empty { <p>No reviews yet. <a routerLink="../places">Explore accessible places</a></p> }
+  }
+  @else if (page === 'routes') {
+    @if (!routes().length) { <p role="status">No routes have been published yet.</p> }
+    <form class="u-card" (ngSubmit)="plan()">
+      <label>Departure<input type="text" required name="from" list="starts" [(ngModel)]="origin" (ngModelChange)="search=undefined"></label>
+      <label>Destination<input type="text" required name="to" list="ends" [(ngModel)]="destination" (ngModelChange)="search=undefined"></label>
+      <datalist id="starts">@for (name of departures(); track name) { <option [value]="name"></option> }</datalist>
+      <datalist id="ends">@for (name of destinations(); track name) { <option [value]="name"></option> }</datalist>
+      <button class="u-btn u-btn-primary" [disabled]="!origin.trim() || !destination.trim()">Find routes</button>
+    </form>
+    <p>Choose a departure to see its listed destinations. Shortest first. Routes with missing segments, disruptions or heavy traffic are excluded.</p>
+    @if (search) {
+      @for (r of options(search[0],search[1]); track r.id) {
+        <article class="u-card">
+          <h3>{{ $first ? 'Recommended' : 'Alternative' }} · {{ r.distanceKm }} km</h3>
+          <strong>{{ r.origin }} → {{ r.destination }}</strong>
+          <p>@for (s of r.roadSegments; track $index) { {{ s.name }}{{ $last ? '' : ' · ' }} }</p>
+        </article>
+      } @empty { <p role="status">No matching route available. Check spelling, traffic and accessibility filters.</p> }
+    }
+  }
+  @else if (page === 'notifications') {
+    <p>Road disruptions and alternatives · Refreshed every 30 seconds</p>
+    @for (road of alerts(); track road.id) {
+      <article class="u-card">
+        <h3>{{ road.name }} · {{ road.status === 'OPEN' ? 'Heavy traffic' : road.status }}</h3>
+        @for (trip of affected(road.id); track trip.id) {
+          <strong>{{ trip.origin }} → {{ trip.destination }}</strong>
+          @for (alt of options(trip.origin,trip.destination); track alt.id) {
+            <p>Alternative · {{ alt.distanceKm }} km via @for (s of alt.roadSegments; track $index) { {{ s.name }}{{ $last ? '' : ' · ' }} }</p>
+          } @empty { <p>No suitable alternative available.</p> }
+        }
+      </article>
+    } @empty { <p>No active disruptions.</p> }
+  }
+</div>

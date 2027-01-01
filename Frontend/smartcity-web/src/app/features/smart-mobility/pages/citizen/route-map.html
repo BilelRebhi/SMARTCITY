@@ -1,0 +1,35 @@
+<section class="u-card">
+  <h3>{{ prefs.inclusive ? 'Wheelchair route' : 'Driving directions' }}</h3>
+  <div class="tools">
+    @for (field of fields; track field; let i = $index) {
+      <button class="option" [disabled]="busy()" [class.active]="target===i" [attr.aria-pressed]="target===i"
+        (click)="target=i">{{ i ? 'B' : 'A' }} · {{ names[i] || field }}</button>
+    }
+    <button class="u-btn u-btn-ghost" [disabled]="busy()" (click)="locate()">Use my location</button>
+  </div>
+  <small>Choose {{ fields[target].toLowerCase() }} on the map or search for an address or point of interest.</small>
+  <form class="tools" (ngSubmit)="search()">
+    <input name="address" aria-label="Address or point of interest" [(ngModel)]="query" [disabled]="busy()" placeholder="Address, hospital, museum…">
+    <button class="u-btn u-btn-ghost" [disabled]="busy() || !query.trim()">Search</button>
+    <button type="button" class="u-btn u-btn-primary" [disabled]="busy() || !points[0] || !points[1]" (click)="plan()">Calculate route</button>
+  </form>
+  <div class="tools">
+    @for (m of matches(); track $index) {
+      <button class="option" [disabled]="busy()" (click)="setPoint({lat:+m.lat,lon:+m.lon},m.display_name)">{{ m.display_name }}</button>
+    }
+  </div>
+  <div role="status">{{ busy() ? 'Working…' : message() }}</div>
+  @if (result(); as data) {
+    <div class="tools">
+      @for (path of data.routes; track $index) {
+        <button class="option" [class.active]="selected===$index" (click)="draw($index)">
+          {{ $first ? 'Recommended' : 'Alternative' }} · {{ (path.distance/1000).toFixed(2) }} km · {{ (path.duration/60).toFixed(0) }} min
+        </button>
+      }
+    </div>
+    @if (data.excluded) { <p>{{ data.excluded }} route(s) excluded due to reported disruptions.</p> }
+  }
+  <div #canvas class="map" aria-label="Interactive route map"></div>
+  <small>Search uses Nominatim. Calculation sends endpoints to {{ prefs.inclusive ? 'openrouteservice' : 'OSRM' }}.
+    Times are estimates. Check current conditions and accessibility before travelling.</small>
+</section>

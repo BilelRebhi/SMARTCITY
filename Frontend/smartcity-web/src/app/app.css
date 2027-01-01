@@ -1,0 +1,15 @@
+.mast,.brand,.account,nav a{display:flex;align-items:center}
+.mast{background:white;border-bottom:1px solid var(--border);padding:0 3%;height:72px;justify-content:space-between}
+.brand{font-size:21px;letter-spacing:-.7px;font-weight:800;color:var(--text);gap:10px;text-decoration:none}
+.brand svg{width:36px}
+.account{gap:16px;font-size:14px;font-weight:600}
+.account small{display:block;color:var(--muted);font-weight:400}
+.workspace{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:calc(100dvh - 72px)}
+nav{background:white;border-right:1px solid var(--border);padding:28px 14px}
+nav a{padding:13px 12px;gap:11px;color:#44566a;text-decoration:none;font-size:14px;font-weight:550;border-radius:9px;margin-bottom:4px;white-space:nowrap}
+nav svg{width:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+nav a:hover{background:#f2f6f8}
+nav a.active{background:#ddf4ec;color:#046351}
+.city-content{width:100%;min-width:0;max-width:1360px;margin:0 auto;padding:clamp(18px,3vw,44px)}
+@media(max-width:1000px){.workspace{display:block}nav{display:flex;overflow:auto;padding:8px;gap:4px;border-bottom:1px solid var(--border)}nav a{margin:0;padding:10px}}
+@media(max-width:520px){.account div{max-width:100px;overflow:hidden;text-overflow:ellipsis}.account small{font-size:10px}.brand{font-size:17px;gap:5px}.brand svg{width:26px}.account{gap:6px}.account button{padding:7px;font-size:13px}}
