@@ -1,0 +1,68 @@
+name: Municipal Service CI
+
+on:
+  push:
+    branches: [ main, integration-smartcity, feature/municipal-service ]
+    paths:
+      - 'Backend/new-backend/**'
+      - 'Backend/config-server/**'
+      - 'Frontend/smartcity-web/src/app/features/municipal/**'
+      - '.github/workflows/municipal-ci.yml'
+  pull_request:
+    branches: [ main, integration-smartcity ]
+    paths:
+      - 'Backend/new-backend/**'
+      - 'Backend/config-server/**'
+      - 'Frontend/smartcity-web/src/app/features/municipal/**'
+
+jobs:
+  backend-build:
+    name: Build Config Server & Municipal Service
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build config-server
+        working-directory: Backend/config-server
+        run: chmod +x mvnw && ./mvnw -B -DskipTests package
+
+      - name: Build municipal-service (new-backend)
+        working-directory: Backend/new-backend
+        run: chmod +x mvnw && ./mvnw -B -DskipTests package
+
+  frontend-build:
+    name: Build Angular Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: Frontend/smartcity-web/package-lock.json
+
+      - name: Install dependencies & build
+        working-directory: Frontend/smartcity-web
+        run: npm ci && npm run build
+
+  docker-build:
+    name: Verify Docker Images Build
+    runs-on: ubuntu-latest
+    needs: backend-build
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build config-server image
+        run: docker build -t smartcity/config-server:ci Backend/config-server
+
+      - name: Build municipal-service image
+        run: docker build -t smartcity/municipal-service:ci Backend/new-backend

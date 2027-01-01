@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: municipal-service-config
+data:
+  DB_HOST: "mysql-service"
+  DB_PORT: "3306"
+  DB_NAME: "municipal_db"
+  DB_USERNAME: "root"
+  EUREKA_URL: "http://eureka-service:8761/eureka/"
+  CONFIG_SERVER_URL: "http://config-server:8888"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: municipal-service
+  labels:
+    app: municipal-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: municipal-service
+  template:
+    metadata:
+      labels:
+        app: municipal-service
+    spec:
+      containers:
+        - name: municipal-service
+          image: smartcity/municipal-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8085
+          envFrom:
+            - configMapRef:
+                name: municipal-service-config
+          env:
+            - name: DB_PASSWORD
+              value: ""
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8085
+            initialDelaySeconds: 25
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8085
+            initialDelaySeconds: 45
+            periodSeconds: 15
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "200m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: municipal-service
+spec:
+  type: NodePort
+  selector:
+    app: municipal-service
+  ports:
+    - name: http
+      port: 8085
+      targetPort: 8085
+      nodePort: 30085
