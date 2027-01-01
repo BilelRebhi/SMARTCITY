@@ -212,6 +212,11 @@ export interface TriageResponse {
   suggestedCategory: string;
   suggestedSeverity: string;
   confidencePercent: number;
+  confidenceLabel?: string;
+  summary?: string;
+  textEvidence?: string[];
+  imageEvidence?: string[];
+  notes?: string[];
   reasons: string[];
 }
 

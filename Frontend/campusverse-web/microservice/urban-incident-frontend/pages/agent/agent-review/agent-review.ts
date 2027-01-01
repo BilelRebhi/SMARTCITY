@@ -76,6 +76,14 @@ export class AgentReview implements OnInit {
     this.severity = t.suggestedSeverity as Severity;
   }
 
+  confidenceClass(tr: TriageResponse): string {
+    return (tr.confidenceLabel || '').toLowerCase() || (tr.confidencePercent >= 75 ? 'high' : tr.confidencePercent >= 55 ? 'medium' : 'low');
+  }
+
+  humanCategory(cat: string): string {
+    return cat.replaceAll('_', ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  }
+
   submit(): void {
     const inc = this.incident();
     if (!inc) return;

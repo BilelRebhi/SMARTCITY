@@ -95,19 +95,54 @@
         </h3>
 
         @if (triage(); as tr) {
-          <div class="triage-box">
-            <div>
-              <b>Photo triage suggestion</b>
-              <p>
-                Category <b>{{ tr.suggestedCategory.replaceAll('_', ' ') }}</b> · Severity <b>{{ tr.suggestedSeverity }}</b>
-                · confidence {{ tr.confidencePercent }}%
-              </p>
-              <ul>
-                @for (r of tr.reasons; track $index) { <li>{{ r }}</li> }
-              </ul>
-              <small class="muted">Heuristic suggestion — you keep the final say.</small>
+          <div class="triage-box triage-v2">
+            <div class="triage-main">
+              <div class="triage-head">
+                <span class="triage-emoji" aria-hidden="true">✨</span>
+                <div>
+                  <b>AI suggestion — start here</b>
+                  <p class="triage-reco">
+                    <span class="triage-cat">{{ humanCategory(tr.suggestedCategory) }}</span>
+                    <span class="triage-sev sev-{{ tr.suggestedSeverity.toLowerCase() }}">{{ tr.suggestedSeverity }}</span>
+                    <span class="triage-conf conf-{{ confidenceClass(tr) }}">{{ tr.confidenceLabel || confidenceClass(tr) }} confidence · {{ tr.confidencePercent }}%</span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="conf-bar" aria-hidden="true"><span [style.width.%]="tr.confidencePercent"></span></div>
+              @if (tr.summary) { <p class="triage-summary">{{ tr.summary }}</p> }
+
+              @if ((tr.textEvidence?.length || 0) + (tr.imageEvidence?.length || 0) > 0) {
+                <div class="evidence-groups">
+                  @if (tr.textEvidence?.length) {
+                    <div class="ev-group">
+                      <span class="ev-group-title">💬 In the citizen’s words</span>
+                      <ul>
+                        @for (r of tr.textEvidence; track $index) { <li>{{ r }}</li> }
+                      </ul>
+                    </div>
+                  }
+                  @if (tr.imageEvidence?.length) {
+                    <div class="ev-group">
+                      <span class="ev-group-title">📷 What the photo shows</span>
+                      <ul>
+                        @for (r of tr.imageEvidence; track $index) { <li>{{ r }}</li> }
+                      </ul>
+                    </div>
+                  }
+                </div>
+              } @else if (tr.reasons?.length) {
+                <ul class="triage-reasons">
+                  @for (r of tr.reasons; track $index) { <li>{{ r }}</li> }
+                </ul>
+              }
+
+              @for (n of tr.notes || []; track $index) {
+                <p class="triage-note">ℹ️ {{ n }}</p>
+              }
+              <small class="muted">Suggestion only — you keep the final say. “Apply” fills the form below; you can still change everything before validating.</small>
             </div>
-            <button type="button" class="u-btn u-btn-ghost" (click)="applyTriage()">Apply suggestion</button>
+            <button type="button" class="u-btn u-btn-primary triage-apply" (click)="applyTriage()">Apply suggestion</button>
           </div>
         }
 

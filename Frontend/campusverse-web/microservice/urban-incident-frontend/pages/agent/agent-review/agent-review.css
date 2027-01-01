@@ -30,3 +30,24 @@
 .ev-note { color:#9a6a00 !important; }
 .similar-pct { flex:none; min-width:52px; text-align:center; font-weight:900; color:#fff; background:linear-gradient(140deg,#06b6d4,#14b8a6); border-radius:12px; padding:.45rem .4rem; font-size:.85rem; }
 .similar-lesson { color:#0d7a55 !important; font-style:italic; }
+
+/* -- Triage v2 : lisible, recommandation d'abord, preuves ensuite -- */
+.triage-box.triage-v2 { display:block; padding:1.05rem 1.15rem; }
+.triage-head { display:flex; gap:.75rem; align-items:flex-start; }
+.triage-emoji { font-size:1.35rem; line-height:1.2; animation:bobSoft 2.6s ease-in-out infinite; }
+@keyframes bobSoft { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.triage-reco { display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; margin:.35rem 0 0 !important; }
+.triage-cat { font-size:1.05rem; font-weight:900; color:#073763; background:#fff; border:2px solid #06b6d4; border-radius:999px; padding:.28rem .75rem; }
+.triage-sev { font-size:.72rem; font-weight:900; letter-spacing:.6px; padding:.32rem .65rem; border-radius:999px; background:#e6f9f1; color:#0d7a55; }
+.triage-sev.sev-major, .triage-sev.sev-severe { background:#ffd6dd; color:#b02a3f; }
+.triage-sev.sev-moderate { background:#fff3d6; color:#9a6a00; }
+.triage-conf { font-size:.78rem; font-weight:800; color:#41678a; }
+.triage-conf.conf-high { color:#0d7a55; } .triage-conf.conf-medium { color:#9a6a00; } .triage-conf.conf-low { color:#b02a3f; }
+.conf-bar { height:9px; border-radius:99px; background:#e2effa; overflow:hidden; margin:.7rem 0 .55rem; }
+.conf-bar span { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#06b6d4,#14b8a6); transition:width .8s cubic-bezier(.2,.8,.3,1); }
+.triage-summary { font-weight:800; color:#41678a; line-height:1.55; margin:.2rem 0 .4rem !important; }
+.evidence-groups { display:flex; flex-direction:column; gap:.7rem; margin-top:.5rem; }
+.ev-group-title { font-size:.74rem; font-weight:900; letter-spacing:.6px; text-transform:uppercase; color:#0b4f82; }
+.ev-group ul, .triage-reasons { margin:.35rem 0 0; padding-left:1.15rem; color:#41678a; font-size:.88rem; font-weight:700; line-height:1.55; }
+.triage-note { margin:.55rem 0 0 !important; font-size:.82rem; font-weight:700; color:#7a5510; background:#fff7e8; border:1.5px dashed #ffb020; border-radius:10px; padding:.45rem .65rem; }
+.triage-apply { margin-top:.85rem; }
