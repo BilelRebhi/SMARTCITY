@@ -26,7 +26,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(controllers = SecurityConfigTest.TestController.class)
+@WebMvcTest(controllers = {
+        SecurityConfigTest.TestController.class
+})
 @Import({SecurityConfig.class, SecurityConfigTest.TestController.class, SecurityConfigTest.JwtDecoderTestConfiguration.class})
 class SecurityConfigTest {
 
@@ -66,6 +68,18 @@ class SecurityConfigTest {
                 .andExpect(status().isNoContent());
     }
 
+    @Test
+    void citizenCanReadOwnZoneConditionsButTechnicianCannot() throws Exception {
+        mockMvc.perform(get("/api/zones/my-zone/conditions").with(jwtWithRoles("CITIZEN")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/zones/my-zone/conditions").with(jwtWithRoles("MUNICIPAL_AGENT")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/zones/my-zone/conditions").with(jwtWithRoles("TECHNICIAN")))
+                .andExpect(status().isForbidden());
+    }
+
     private SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor jwtWithRoles(String... roles) {
         List<GrantedAuthority> authorities = java.util.Arrays.stream(roles)
                 .map(role -> (GrantedAuthority) new SimpleGrantedAuthority("ROLE_" + role))
@@ -76,19 +90,23 @@ class SecurityConfigTest {
     }
 
     @RestController
-    @RequestMapping("/api/security-test")
     public static class TestController {
-        @GetMapping
+        @GetMapping("/api/security-test")
         String read() {
             return "read";
         }
 
-        @PostMapping
+        @GetMapping("/api/zones/my-zone/conditions")
+        String myZoneConditions() {
+            return "conditions";
+        }
+
+        @PostMapping("/api/security-test")
         String write() {
             return "write";
         }
 
-        @DeleteMapping
+        @DeleteMapping("/api/security-test")
         ResponseEntity<Void> delete() {
             return ResponseEntity.noContent().build();
         }

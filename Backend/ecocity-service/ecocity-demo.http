@@ -1,13 +1,16 @@
 ### EcoCity demo
-# Start PostgreSQL, Eureka, the API Gateway, and ecocity-service first.
-# Send these requests in order. They create persistent sample rows.
+# Start Keycloak, PostgreSQL/PostGIS, Eureka, the API Gateway, and ecocity-service first.
+# Use an ADMIN or MUNICIPAL_AGENT token for the write requests below.
+# Replace the placeholder with a valid access token from the smart-city realm.
 
-@baseUrl = http://localhost:8087
+@baseUrl = http://localhost:8087/api/ecocity
 @indicator = PM10
+@accessToken = REPLACE_WITH_KEYCLOAK_ACCESS_TOKEN
 
 ### 1. Create a zone
-POST {{baseUrl}}/api/zones
+POST {{baseUrl}}/zones
 Content-Type: application/json
+Authorization: Bearer {{accessToken}}
 
 {
   "name": "Demo EcoCity Zone",
@@ -22,8 +25,9 @@ Content-Type: application/json
 %}
 
 ### 2. Create a monitoring station in that zone
-POST {{baseUrl}}/api/monitoring-stations
+POST {{baseUrl}}/monitoring-stations
 Content-Type: application/json
+Authorization: Bearer {{accessToken}}
 
 {
   "code": "DEMO-01",
@@ -31,7 +35,7 @@ Content-Type: application/json
   "latitude": 36.8065,
   "longitude": 10.1815,
   "zoneId": {{zoneId}},
-  "samplingIntervalSec": 300
+  "samplingIntervalSec": 10
 }
 
 > {%
@@ -42,8 +46,9 @@ Content-Type: application/json
 %}
 
 ### 3. Create an active PM10 threshold
-POST {{baseUrl}}/api/thresholds
+POST {{baseUrl}}/thresholds
 Content-Type: application/json
+Authorization: Bearer {{accessToken}}
 
 {
   "indicator": "{{indicator}}",
@@ -60,8 +65,9 @@ Content-Type: application/json
 %}
 
 ### 4. Record a reading above the threshold
-POST {{baseUrl}}/api/readings
+POST {{baseUrl}}/readings
 Content-Type: application/json
+Authorization: Bearer {{accessToken}}
 
 {
   "stationId": {{stationId}},
@@ -77,8 +83,9 @@ Content-Type: application/json
 %}
 
 ### 5. List alerts for this zone (the reading above the limit raised one)
-GET {{baseUrl}}/api/pollution-alerts?zoneId={{zoneId}}
+GET {{baseUrl}}/pollution-alerts?zoneId={{zoneId}}
 Accept: application/json
+Authorization: Bearer {{accessToken}}
 
 > {%
   client.test("alert was raised", function () {
@@ -89,16 +96,18 @@ Accept: application/json
 %}
 
 ### 6. Acknowledge the alert
-PATCH {{baseUrl}}/api/pollution-alerts/{{alertId}}/status
+PATCH {{baseUrl}}/pollution-alerts/{{alertId}}/status
 Content-Type: application/json
+Authorization: Bearer {{accessToken}}
 
 {
   "status": "ACKNOWLEDGED"
 }
 
 ### 7. Resolve the alert (publishes the resolved RabbitMQ event)
-PATCH {{baseUrl}}/api/pollution-alerts/{{alertId}}/status
+PATCH {{baseUrl}}/pollution-alerts/{{alertId}}/status
 Content-Type: application/json
+Authorization: Bearer {{accessToken}}
 
 {
   "status": "RESOLVED"

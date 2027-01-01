@@ -12,6 +12,10 @@ export class ThresholdService {
 
   constructor(private http: HttpClient) {}
 
+  getActiveThresholds(): Observable<Threshold[]> {
+    return this.http.get<Threshold[]>(`${this.apiUrl}?active=true`);
+  }
+
   updateThreshold(id: number, threshold: Threshold): Observable<Threshold> {
     return this.http.put<Threshold>(`${this.apiUrl}/${id}`, threshold);
   }

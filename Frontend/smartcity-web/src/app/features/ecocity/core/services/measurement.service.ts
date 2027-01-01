@@ -12,6 +12,10 @@ export class MeasurementService {
 
   constructor(private http: HttpClient) {}
 
+  getReadings(): Observable<Measurement[]> {
+    return this.http.get<Measurement[]>(this.apiUrl);
+  }
+
   recordMeasurement(measurement: Measurement): Observable<Measurement> {
     return this.http.post<Measurement>(this.apiUrl, measurement);
   }

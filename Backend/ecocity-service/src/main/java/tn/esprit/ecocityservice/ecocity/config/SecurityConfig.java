@@ -22,6 +22,10 @@ public class SecurityConfig {
             "ADMIN", "MUNICIPAL_AGENT"
     };
 
+    private static final String[] MY_ZONE_ROLES = {
+            "CITIZEN", "ADMIN", "MUNICIPAL_AGENT"
+    };
+
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
@@ -41,7 +45,7 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/info").hasAnyRole(ENVIRONMENTAL_STAFF_ROLES)
                         .requestMatchers("/actuator/metrics/**").hasRole("ADMIN")
                         .requestMatchers("/actuator/**").denyAll()
-                        .requestMatchers("/api/zones/my-zone/conditions").hasAnyRole(ENVIRONMENTAL_STAFF_ROLES)
+                        .requestMatchers("/api/zones/my-zone/conditions").hasAnyRole(MY_ZONE_ROLES)
                         .requestMatchers(HttpMethod.OPTIONS, "/api/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole(CITY_ROLES)
                         .requestMatchers(HttpMethod.DELETE, "/api/**")
