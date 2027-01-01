@@ -35,6 +35,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -51,6 +52,8 @@ public class IncidentServiceImpl implements IncidentService {
     private final MobilityClient mobilityClient;
     private final IncidentProducer incidentProducer;
     private final MediaStorageService mediaStorageService;
+    private final EvidenceService evidenceService;
+    private final UrbanEventService urbanEventService;
 
     @Override
     public Incident createIncident(Incident incident) {
@@ -70,6 +73,7 @@ public class IncidentServiceImpl implements IncidentService {
         incident.setCitizenName(request.getCitizenName());
         incident.setPhotoUrls(request.getPhotoUrls() == null ? new ArrayList<>() : request.getPhotoUrls());
         incident.setDanger(request.isDanger());
+        incident.setStructuredDetails(request.getStructuredDetails());
         incident.setStatus(IncidentStatus.REPORTED);
         return IncidentResponse.from(reportEntity(incident));
     }
@@ -90,6 +94,26 @@ public class IncidentServiceImpl implements IncidentService {
                 saved.getId()
         ));
         notifyMobilityIfTrafficRelated(saved);
+        // Evidence fingerprints for every photo URL already attached.
+        if (saved.getPhotoUrls() != null) {
+            for (String url : saved.getPhotoUrls()) {
+                try {
+                    evidenceService.register(saved.getId(), url);
+                } catch (Exception ignored) {
+                    // Evidence is best-effort; never block a citizen report.
+                }
+            }
+        }
+        // Root Cause Detective: a new report may complete a common-cause cluster.
+        try {
+            urbanEventService.detectEvents();
+            Incident refreshed = incidentRepository.findById(saved.getId()).orElse(saved);
+            if (refreshed.getUrbanEventId() != null) {
+                saved.setUrbanEventId(refreshed.getUrbanEventId());
+            }
+        } catch (Exception ignored) {
+            // Detection is best-effort.
+        }
         return saved;
     }
 
@@ -100,7 +124,15 @@ public class IncidentServiceImpl implements IncidentService {
             incident.setPhotoUrls(new ArrayList<>());
         }
         incident.getPhotoUrls().addAll(photoUrls);
-        return IncidentResponse.from(incidentRepository.save(incident));
+        Incident saved = incidentRepository.save(incident);
+        for (String url : photoUrls) {
+            try {
+                evidenceService.register(id, url);
+            } catch (Exception ignored) {
+                // best-effort evidence registration
+            }
+        }
+        return IncidentResponse.from(saved);
     }
 
     @Override
@@ -491,62 +523,77 @@ public class IncidentServiceImpl implements IncidentService {
     @Transactional(readOnly = true)
     public com.smartcity.urbanincident.dto.TriageResponse triageIncident(Long id) {
         Incident incident = findIncident(id);
-        String text = ((incident.getTitle() == null ? "" : incident.getTitle()) + " "
-                + (incident.getDescription() == null ? "" : incident.getDescription()) + " "
-                + (incident.getPhotoUrls() == null ? "" : String.join(" ", incident.getPhotoUrls())))
-                .toLowerCase(Locale.ROOT);
+        String titleText = (incident.getTitle() == null ? "" : incident.getTitle()).toLowerCase(Locale.ROOT);
+        String descText = (incident.getDescription() == null ? "" : incident.getDescription()).toLowerCase(Locale.ROOT);
+        // File names are intentionally NOT scored: names like IMG_2041 are noise. Only citizen text + real pixels count.
+        String text = titleText + " " + descText;
+
+        // Human-readable category names for the agent UI.
+        Map<String, String> labels = Map.ofEntries(
+                Map.entry("STREET_LIGHT", "Street light"),
+                Map.entry("ROAD_DAMAGE", "Road damage"),
+                Map.entry("WATER_LEAK", "Water leak / flooding"),
+                Map.entry("WASTE_MANAGEMENT", "Waste management"),
+                Map.entry("PUBLIC_SAFETY", "Public safety"),
+                Map.entry("PARK_MAINTENANCE", "Park maintenance"),
+                Map.entry("TRAFFIC", "Traffic"),
+                Map.entry("VANDALISM", "Vandalism"),
+                Map.entry("NOISE_POLLUTION", "Noise pollution"),
+                Map.entry("OTHER", "Other"));
 
         java.util.Map<String, List<String>> keywords = new java.util.LinkedHashMap<>();
-        keywords.put("STREET_LIGHT", List.of("light", "lamp", "dark", "lampadaire", "éclairage", "ampoule"));
-        keywords.put("ROAD_DAMAGE", List.of("pothole", "road", "asphalt", "crater", "nid de poule", "chaussée"));
-        keywords.put("WATER_LEAK", List.of("water", "leak", "flood", "pipe", "eau", "fuite", "inondation"));
-        keywords.put("WASTE_MANAGEMENT", List.of("garbage", "waste", "bin", "trash", "déchet", "ordure", "poubelle"));
-        keywords.put("PUBLIC_SAFETY", List.of("danger", "accident", "glass", "electric", "fire", "dangereux", "électrique"));
-        keywords.put("PARK_MAINTENANCE", List.of("park", "bench", "tree", "parc", "banc", "arbre"));
-        keywords.put("TRAFFIC", List.of("traffic", "jam", "signal", "feu", "circulation", "bouchon"));
+        keywords.put("STREET_LIGHT", List.of("street light", "lamp", "lampadaire", "éclairage", "ampoule", "no light", "dark stretch"));
+        keywords.put("ROAD_DAMAGE", List.of("pothole", "crater", "nid de poule", "chaussée", "asphalte", "asphalt"));
+        keywords.put("WATER_LEAK", List.of("water leak", "flood", "fuite", "inondation", "pipe burst"));
+        keywords.put("WASTE_MANAGEMENT", List.of("garbage", "waste", "trash", "déchet", "ordure", "poubelle", "bin overflowing"));
+        keywords.put("PUBLIC_SAFETY", List.of("danger", "accident", "exposed wire", "fils exposés", "électrique", "glass"));
+        keywords.put("PARK_MAINTENANCE", List.of("park bench", "playground", "banc cassé", "tree fallen", "arbre tombé"));
+        keywords.put("TRAFFIC", List.of("traffic light", "traffic signal", "feu de circulation", "bouchon", "traffic jam"));
         keywords.put("VANDALISM", List.of("graffiti", "vandal", "tag"));
-        keywords.put("NOISE_POLLUTION", List.of("noise", "loud", "bruit", "sonore"));
+        keywords.put("NOISE_POLLUTION", List.of("noise", "bruit", "loud music"));
 
-        java.util.Map<String, Integer> scores = new java.util.HashMap<>();
-        List<String> reasons = new java.util.ArrayList<>();
-        String bestCategory = incident.getCategory() != null ? incident.getCategory().name() : "OTHER";
-        int bestScore = 0;
+        // Score text per category; remember the winning clues as read sentences (not raw dumps).
+        java.util.Map<String, Integer> scores = new java.util.LinkedHashMap<>();
+        java.util.Map<String, List<String>> textHitsByCategory = new java.util.LinkedHashMap<>();
         for (var entry : keywords.entrySet()) {
-            int hits = 0;
+            List<String> hits = new ArrayList<>();
             for (String kw : entry.getValue()) {
-                if (text.contains(kw)) {
-                    hits++;
-                    reasons.add("Keyword '" + kw + "' found in the report/photos -> " + entry.getKey());
-                }
+                if (text.contains(kw) && !hits.contains(kw)) hits.add(kw);
             }
-            scores.put(entry.getKey(), hits);
-            if (hits > bestScore) {
-                bestScore = hits;
-                bestCategory = entry.getKey();
-            }
+            scores.put(entry.getKey(), hits.size());
+            textHitsByCategory.put(entry.getKey(), hits);
         }
-        // --- Real image analysis on locally uploaded photos (ImageIO): darkness, colour dominance, texture edges ---
+
+        // --- Real image analysis on locally uploaded photos (ImageIO) ---
         int analyzed = 0;
+        int externalPhotos = 0;
+        List<String> imageCluesRaw = new ArrayList<>();
+        Map<String, List<String>> imageHitsByCategory = new java.util.LinkedHashMap<>();
         if (incident.getPhotoUrls() != null) {
             for (String url : incident.getPhotoUrls()) {
                 if (analyzed >= 3) break;
                 byte[] bytes = mediaStorageService.loadBytes(url);
-                if (bytes == null) continue;
+                if (bytes == null) {
+                    externalPhotos++;
+                    continue;
+                }
                 try {
                     java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(bytes));
-                    if (img == null) continue;
+                    if (img == null) {
+                        externalPhotos++;
+                        continue;
+                    }
                     analyzed++;
                     int w = img.getWidth(), h = img.getHeight();
                     int step = Math.max(1, Math.min(w, h) / 60);
                     long count = 0, dark = 0, green = 0, blue = 0;
-                    double lumSum = 0, edgeSum = 0;
+                    double edgeSum = 0;
                     int prevGray = -1;
                     for (int y = 0; y < h; y += step) {
                         for (int x = 0; x < w; x += step) {
                             int rgb = img.getRGB(x, y);
                             int r = (rgb >> 16) & 0xff, g = (rgb >> 8) & 0xff, b = rgb & 0xff;
                             double lum = 0.299 * r + 0.587 * g + 0.114 * b;
-                            lumSum += lum;
                             if (lum < 50) dark++;
                             if (g > r + 18 && g > b + 18) green++;
                             if (b > r + 18 && b > g + 8) blue++;
@@ -563,55 +610,99 @@ public class IncidentServiceImpl implements IncidentService {
                     double avgEdge = edgeSum / count;
                     if (darkRatio > 0.55) {
                         scores.merge("STREET_LIGHT", 2, Integer::sum);
-                        reasons.add("Photo analysis: " + Math.round(darkRatio * 100) + "% dark pixels — likely a lighting failure at night");
+                        imageHitsByCategory.computeIfAbsent("STREET_LIGHT", k -> new ArrayList<>())
+                                .add("Very dark photo (" + Math.round(darkRatio * 100) + "% dark), consistent with a lighting failure at night.");
                     }
                     if (avgEdge > 42) {
                         scores.merge("ROAD_DAMAGE", 2, Integer::sum);
-                        reasons.add("Photo analysis: high texture/edge density (avg " + Math.round(avgEdge) + ") — road surface damage?");
+                        imageHitsByCategory.computeIfAbsent("ROAD_DAMAGE", k -> new ArrayList<>())
+                                .add("Strong surface texture in the photo, consistent with damaged asphalt.");
                     }
                     if (blueRatio > 0.30) {
                         scores.merge("WATER_LEAK", 2, Integer::sum);
-                        reasons.add("Photo analysis: blue tones dominate (" + Math.round(blueRatio * 100) + "%) — possible water leak or flood");
+                        imageHitsByCategory.computeIfAbsent("WATER_LEAK", k -> new ArrayList<>())
+                                .add("Blue/wet tones dominate the photo (" + Math.round(blueRatio * 100) + "%), suggesting water or flooding.");
                     }
                     if (greenRatio > 0.35) {
                         scores.merge("PARK_MAINTENANCE", 1, Integer::sum);
-                        reasons.add("Photo analysis: green vegetation dominates (" + Math.round(greenRatio * 100) + "%) — park/green-space issue?");
+                        imageHitsByCategory.computeIfAbsent("PARK_MAINTENANCE", k -> new ArrayList<>())
+                                .add("Green vegetation dominates the photo (" + Math.round(greenRatio * 100) + "%), suggesting a park/green-space issue.");
                     }
                 } catch (Exception ignored) {
-                    // Unreadable image: keyword triage still applies.
+                    externalPhotos++;
                 }
             }
         }
-        // Recompute the winner after image features.
-        bestScore = 0;
-        for (var e : scores.entrySet()) {
-            if (e.getValue() > bestScore) {
-                bestScore = e.getValue();
-                bestCategory = e.getKey();
+
+        // Winner = highest total score; ties keep the citizen's category when it is among the leaders.
+        String citizenCategory = incident.getCategory() != null ? incident.getCategory().name() : "OTHER";
+        int bestScore = scores.values().stream().mapToInt(Integer::intValue).max().orElse(0);
+        String bestCategory = citizenCategory;
+        if (scores.getOrDefault(citizenCategory, 0) < bestScore) {
+            for (var e : scores.entrySet()) {
+                if (e.getValue() == bestScore) {
+                    bestCategory = e.getKey();
+                    break;
+                }
             }
         }
-        if (analyzed > 0) {
-            reasons.add("Analyzed " + analyzed + " uploaded photo(s) pixel-by-pixel (darkness, colours, texture)");
+
+        // Human-readable evidence, ONLY for the winning category.
+        List<String> textEvidence = new ArrayList<>();
+        List<String> hits = textHitsByCategory.getOrDefault(bestCategory, List.of());
+        if (!hits.isEmpty()) {
+            String quoted = String.join(", ", hits.stream().limit(4).map(kw -> "“" + kw + "”").toList());
+            textEvidence.add("The citizen mentions " + quoted + " — a strong clue for " + labels.getOrDefault(bestCategory, bestCategory) + ".");
+        }
+        List<String> imageEvidence = new ArrayList<>(imageHitsByCategory.getOrDefault(bestCategory, List.of()));
+        if (imageEvidence.isEmpty() && analyzed > 0) {
+            imageEvidence.add(analyzed + " uploaded photo(s) analysed — no strong visual signal for the suggested category.");
         }
 
+        List<String> notes = new ArrayList<>();
         int photoCount = incident.getPhotoUrls() == null ? 0 : incident.getPhotoUrls().size();
-        reasons.add(photoCount + " photo(s) attached");
-        int confidence = bestScore == 0 ? 35 : Math.min(90, 55 + bestScore * 15);
+        if (photoCount == 0) {
+            notes.add("No photo attached — suggestion is based on the text only.");
+        }
+        if (externalPhotos > 0) {
+            notes.add(externalPhotos + " photo(s) are external URLs and could not be analysed pixel-by-pixel.");
+        }
         if (bestScore == 0) {
-            reasons.add("No strong keyword match — keeping the citizen's category");
+            notes.add("No strong clue found — keeping the citizen's category. Please check the photo yourself.");
         }
-        String severity = "MINOR";
-        if (text.contains("danger") || text.contains("accident") || text.contains("electric") || text.contains("fire")) {
-            severity = "MAJOR";
-            reasons.add("Danger-related keywords -> MAJOR severity suggested");
-        } else if (List.of("STREET_LIGHT", "ROAD_DAMAGE", "PUBLIC_SAFETY").contains(bestCategory)
-                || text.contains("deep") || text.contains("large")) {
-            severity = "MODERATE";
+
+        boolean dangerWords = text.contains("danger") || text.contains("accident") || text.contains("electric")
+                || text.contains("fire") || text.contains("exposed") || incident.isDanger();
+        String severity = !dangerWords && !List.of("STREET_LIGHT", "ROAD_DAMAGE", "PUBLIC_SAFETY").contains(bestCategory)
+                && !text.contains("deep") && !text.contains("large") ? "MINOR"
+                : dangerWords ? "MAJOR" : "MODERATE";
+        if (dangerWords) {
+            textEvidence.add("Danger wording (" + (incident.isDanger() ? "citizen flagged “Someone could get hurt”, " : "") + "safety risk) — severity raised to MAJOR.");
         }
+
+        int confidence = bestScore == 0 ? 35 : Math.min(92, 50 + bestScore * 12);
+        String confidenceLabel = confidence >= 75 ? "High" : confidence >= 55 ? "Medium" : "Low";
+        String summary = bestScore == 0
+                ? "Recommendation kept from the citizen: " + labels.getOrDefault(bestCategory, bestCategory) + " (low confidence, check the photo)."
+                : "Recommended: " + labels.getOrDefault(bestCategory, bestCategory) + " — " + confidenceLabel.toLowerCase()
+                        + " confidence, based on the text"
+                        + (analyzed > 0 ? " and " + analyzed + " analysed photo(s)." : ".");
+
+        // Legacy flat list: only the winner's evidence as readable sentences (no enum dumps / arrows).
+        List<String> reasons = new ArrayList<>();
+        reasons.addAll(textEvidence);
+        reasons.addAll(imageEvidence);
+        reasons.add(summary);
+
         return com.smartcity.urbanincident.dto.TriageResponse.builder()
                 .suggestedCategory(bestCategory)
                 .suggestedSeverity(severity)
                 .confidencePercent(confidence)
+                .confidenceLabel(confidenceLabel)
+                .summary(summary)
+                .textEvidence(textEvidence)
+                .imageEvidence(imageEvidence)
+                .notes(notes)
                 .reasons(reasons)
                 .build();
     }

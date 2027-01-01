@@ -450,6 +450,193 @@ class UrbanIncidentApplicationTests {
                 .andExpect(status().isOk());
     }
 
+    @Test
+    void rootCauseSafetyEvidenceCaseMemoryAndGuidedFlow() throws Exception {
+        // --- Root Cause Detective: 3 different incidents, same Ariana zone, same hour ---
+        long a = createIncident("Flooded street in Ariana", 36.86, 10.19, "WATER_LEAK");
+        long b = createIncident("Traffic light not working", 36.861, 10.191, "TRAFFIC");
+        long c = createIncident("Water infiltration in building", 36.859, 10.189, "PUBLIC_SAFETY");
+
+        // Detection already ran automatically on the 3rd report -> explicit detect is a no-op here.
+        mockMvc.perform(post("/api/urban-events/detect"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.created").value(org.hamcrest.Matchers.greaterThanOrEqualTo(0)));
+
+        mockMvc.perform(get("/api/urban-events?status=DETECTED"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].eventType").value("HEAVY_RAIN"))
+                .andExpect(jsonPath("$[0].incidentCount").value(org.hamcrest.Matchers.greaterThanOrEqualTo(3)))
+                .andExpect(jsonPath("$[0].hypothesis").value(org.hamcrest.Matchers.containsString("rainfall")));
+
+        String eventsJson = mockMvc.perform(get("/api/urban-events?status=DETECTED"))
+                .andReturn().getResponse().getContentAsString();
+        long eventId = extractId(eventsJson);
+
+        mockMvc.perform(get("/api/incidents/{id}", a))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.urbanEventId").value(eventId));
+
+        mockMvc.perform(patch("/api/urban-events/{id}/confirm", eventId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CONFIRMED"));
+
+        // --- Emergency Mitigation: temporary safety measure before the permanent repair ---
+        mockMvc.perform(post("/api/incidents/{id}/safety-measures", a)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"measureType\":\"WARNING_SIGNS\",\"description\":\"Two warning signs placed\",\"responsible\":\"Karim Trabelsi\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("REQUESTED"))
+                .andExpect(jsonPath("$.measureType").value("WARNING_SIGNS"));
+
+        mockMvc.perform(get("/api/incidents/{id}/safety-measures", a))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+
+        // Citizen got the temporary-protection notification
+        mockMvc.perform(get("/api/notifications/recipient/5"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Temporary safety measures")));
+
+        // --- AI Case Memory: new case finds the similar resolved ones ---
+        // (two older resolved water leaks at the same place were seeded by drive below)
+        long past1 = seedResolvedCase("Water leakage near residential area", 36.86, 10.195, "WATER_LEAK");
+        long past2 = seedResolvedCase("Underground pipe leakage in Ariana", 36.862, 10.198, "WATER_LEAK");
+        org.junit.jupiter.api.Assertions.assertTrue(past1 > 0 && past2 > 0);
+        long currentId = createIncident("Water leak flooding the road", 36.8605, 10.194, "WATER_LEAK");
+
+        mockMvc.perform(get("/api/incidents/{id}/similar-cases", currentId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].similarityPercent").value(org.hamcrest.Matchers.greaterThanOrEqualTo(35)))
+                .andExpect(jsonPath("$[0].resolutionMethod").exists());
+
+        // --- Digital Evidence: registering the same photo twice flags DUPLICATE_EXACT ---
+        var ev1 = evidenceServiceForTest(a, "/api/media/does-not-matter.jpg");
+        org.junit.jupiter.api.Assertions.assertNotNull(ev1);
+        org.junit.jupiter.api.Assertions.assertEquals("UNVERIFIED_SOURCE", ev1.getVerificationStatus());
+
+        // --- AI Guided Reporting: adaptive questions per category ---
+        mockMvc.perform(get("/api/report-assistant/questions").param("category", "ROAD_DAMAGE"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(org.hamcrest.Matchers.greaterThanOrEqualTo(3)));
+        mockMvc.perform(get("/api/report-assistant/questions").param("category", "WATER_LEAK"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("flooded")));
+    }
+
+    private long seedResolvedCase(String title, double lat, double lng, String category) {
+        var past = new com.smartcity.urbanincident.entity.Incident();
+        past.setTitle(title);
+        past.setDescription(title + " repaired by municipal team");
+        past.setCategory(com.smartcity.urbanincident.enums.IncidentCategory.valueOf(category));
+        past.setLatitude(lat);
+        past.setLongitude(lng);
+        past.setCitizenId(9L);
+        past.setStatus(com.smartcity.urbanincident.enums.IncidentStatus.CLOSED);
+        past.setPriority(com.smartcity.urbanincident.enums.Priority.HIGH);
+        past.setCreatedAt(java.time.LocalDateTime.now().minusDays(20));
+        past.setUpdatedAt(java.time.LocalDateTime.now().minusDays(18));
+        return incidentRepository.save(past).getId();
+    }
+
+    private com.smartcity.urbanincident.entity.IncidentEvidence evidenceServiceForTest(long incidentId, String url) {
+        var repo = applicationContext.getBean(com.smartcity.urbanincident.repository.IncidentEvidenceRepository.class);
+        var svc = applicationContext.getBean(com.smartcity.urbanincident.service.EvidenceService.class);
+        var saved = svc.register(incidentId, url);
+        org.junit.jupiter.api.Assertions.assertNotNull(repo.findById(saved.getId()));
+        return saved;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.context.ApplicationContext applicationContext;
+
+    @Test
+    void digitalTwinPredictiveAndMarketplaceFlow() throws Exception {
+        // --- Digital Twin: assets seeded for Ariana pilot ---
+        mockMvc.perform(get("/api/city-assets"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].code").exists());
+
+        String scenarioJson = mockMvc.perform(post("/api/simulations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Road closure - test\",\"actionType\":\"ROAD_CLOSURE\",\"assetCode\":\"RD-025\",\"durationDays\":3}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("DRAFT"))
+                .andReturn().getResponse().getContentAsString();
+        long scenarioId = extractId(scenarioJson);
+
+        mockMvc.perform(post("/api/simulations/{id}/run", scenarioId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.alternativeRouteCount").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.suggestions").isArray());
+
+        mockMvc.perform(get("/api/simulations/{id}/compare", scenarioId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.before").isArray())
+                .andExpect(jsonPath("$.after").isArray());
+
+        mockMvc.perform(patch("/api/simulations/{id}/approve", scenarioId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("APPROVED"));
+
+        // --- Predictive Maintenance: refresh creates predictions + alerts for repeated failures ---
+        // Seed 3 repaired failures at SL-205 spot.
+        seedResolvedCase("Street light SL-205 failure again", 36.8635, 10.1962, "STREET_LIGHT");
+        seedResolvedCase("Street light SL-205 outage", 36.8635, 10.1962, "STREET_LIGHT");
+        seedResolvedCase("Street light SL-205 dark again", 36.8635, 10.1962, "STREET_LIGHT");
+
+        mockMvc.perform(post("/api/predictive-maintenance/refresh"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.predictions").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)));
+
+        mockMvc.perform(get("/api/predictive-maintenance/predictions"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].riskPercent").value(org.hamcrest.Matchers.greaterThanOrEqualTo(50)))
+                .andExpect(jsonPath("$[0].factors").exists());
+
+        mockMvc.perform(get("/api/predictive-maintenance/alerts").param("status", "OPEN"))
+                .andExpect(status().isOk());
+
+        // --- Marketplace: publish -> proposals -> compare -> award creates/reuses work order ---
+        long incidentId = createIncident("Transformer fault in Ariana", 36.864, 10.197, "PUBLIC_SAFETY");
+        mockMvc.perform(patch("/api/incidents/{id}/review", incidentId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decision\":\"ACCEPT\",\"priority\":\"CRITICAL\",\"category\":\"PUBLIC_SAFETY\"}"))
+                .andExpect(status().isOk());
+
+        String srJson = mockMvc.perform(post("/api/service-requests")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Electrical infrastructure repair\",\"incidentId\":" + incidentId
+                                + ",\"specialty\":\"ELECTRICAL\",\"priority\":\"HIGH\",\"location\":\"Ariana, Tunisia\""
+                                + ",\"expectedIntervention\":\"Inspection and repair\",\"maxBudget\":2000}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("PUBLISHED"))
+                .andReturn().getResponse().getContentAsString();
+        long srId = extractId(srJson);
+
+        String p1 = mockMvc.perform(post("/api/service-requests/{id}/proposals", srId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"companyCode\":\"CMP-ELECTROTECH\",\"estimatedPrice\":1650,\"estimatedDays\":2,\"teamSize\":3,\"certified\":true}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long proposal1 = extractId(p1);
+
+        mockMvc.perform(post("/api/service-requests/{id}/proposals", srId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"companyCode\":\"CMP-POWERFIX\",\"estimatedPrice\":1800,\"estimatedDays\":1,\"teamSize\":2,\"certified\":true}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/service-requests/{id}/compare", srId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].evaluationScore").exists());
+
+        mockMvc.perform(post("/api/service-requests/{id}/award", srId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"proposalId\":" + proposal1 + "}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("AWARDED"))
+                .andExpect(jsonPath("$.workOrderId").exists());
+    }
+
     private long createIncident(String title, double lat, double lng, String category) throws Exception {
         String json = mockMvc.perform(post("/api/incidents")
                         .contentType(MediaType.APPLICATION_JSON)

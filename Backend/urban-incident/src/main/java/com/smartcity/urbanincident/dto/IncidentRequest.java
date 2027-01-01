@@ -42,4 +42,7 @@ public class IncidentRequest {
 
     @Schema(description = "True when the citizen taps 'Someone could get hurt' (exposed wires, missing manhole cover…)")
     private boolean danger;
+
+    @Schema(description = "Structured answers from the AI Guided Reporting assistant (JSON)")
+    private String structuredDetails;
 }

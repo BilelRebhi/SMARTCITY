@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@EntityListeners(com.smartcity.urbanincident.producer.MobilityEvents.class)
 @Table(name = "incidents")
 @Data
 @EqualsAndHashCode(exclude = {"workOrders", "resolutionConfirmation"})
@@ -98,6 +97,14 @@ public class Incident {
 
     @Column(name = "sla_overdue_notified", nullable = false)
     private boolean slaOverdueNotified = false;
+
+    /** Root Cause Detective: common-cause UrbanEvent this incident probably belongs to. */
+    @Column(name = "urban_event_id")
+    private Long urbanEventId;
+
+    /** Structured answers from the AI Guided Reporting assistant (JSON string). */
+    @Column(name = "structured_details", columnDefinition = "TEXT")
+    private String structuredDetails;
 
     /** Citizen tapped "Someone could get hurt" — jumps to the top of the agent queue with a safety warning. */
     @Column(name = "danger", nullable = false)
