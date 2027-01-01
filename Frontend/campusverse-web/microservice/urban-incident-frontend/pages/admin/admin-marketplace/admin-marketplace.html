@@ -1,0 +1,106 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Maintenance Marketplace · Admin</div>
+      <h1>External maintenance, fairly awarded</h1>
+      <p>When no municipal team fits, publish the job: pre-qualified companies bid, you compare with a transparent score, and the winner enters the existing work-order flow.</p>
+    </div>
+    <span class="u-chip ASSIGNED">{{ requests().length }} requests</span>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+  @if (message()) { <div class="alert success">{{ message() }}</div> }
+
+  <div class="u-two">
+    <form class="u-card" (ngSubmit)="publish()">
+      <h3>New external maintenance request</h3>
+      <div class="form-grid">
+        <div class="full">
+          <label for="mTitle">Request title *</label>
+          <input id="mTitle" [(ngModel)]="title" name="title" required>
+        </div>
+        <div>
+          <label for="mSpec">Required specialty</label>
+          <select id="mSpec" [(ngModel)]="specialty" name="specialty">
+            <option value="ELECTRICAL">Electrical maintenance</option>
+            <option value="PLUMBING">Plumbing</option>
+            <option value="ROADWORKS">Roadworks</option>
+            <option value="LIGHTING">Lighting</option>
+            <option value="GENERAL">General</option>
+          </select>
+        </div>
+        <div>
+          <label for="mPrio">Priority</label>
+          <select id="mPrio" [(ngModel)]="priority" name="priority">
+            <option>LOW</option><option>MEDIUM</option><option selected>HIGH</option><option>CRITICAL</option>
+          </select>
+        </div>
+        <div>
+          <label for="mLoc">Location</label>
+          <input id="mLoc" [(ngModel)]="location" name="location">
+        </div>
+        <div>
+          <label for="mBudget">Maximum budget (TND)</label>
+          <input id="mBudget" type="number" min="0" [(ngModel)]="maxBudget" name="maxBudget">
+        </div>
+        <div>
+          <label for="mIncident">Related incident # (optional)</label>
+          <input id="mIncident" type="number" [(ngModel)]="incidentIdText" name="incidentIdText" placeholder="e.g. 2">
+        </div>
+        <div class="full">
+          <label for="mExpected">Expected intervention</label>
+          <textarea id="mExpected" [(ngModel)]="expected" name="expected" rows="3"></textarea>
+        </div>
+      </div>
+      <button type="submit" class="u-btn u-btn-primary u-btn-block">Publish request</button>
+    </form>
+
+    <div>
+      <div class="u-card">
+        <h3>Published requests</h3>
+        @if (loading()) { <p class="muted">Loading…</p> }
+        @for (sr of requests(); track sr.id) {
+          <button type="button" class="req-row" [class.selected]="selected()?.id === sr.id" (click)="select(sr)">
+            <span class="u-chip" [class]="sr.status === 'AWARDED' ? 'RESOLVED' : sr.status === 'PUBLISHED' ? 'ASSIGNED' : 'PENDING'">{{ sr.status.replaceAll('_', ' ') }}</span>
+            <span class="req-main">
+              <b>#{{ sr.id }} {{ sr.title }}</b>
+              <small>{{ sr.specialty }} · {{ sr.priority }} · {{ sr.location || '' }}@if (sr.maxBudget) { · max {{ sr.maxBudget | number:'1.0-0' }} TND }</small>
+            </span>
+          </button>
+        } @empty {
+          @if (!loading()) { <p class="muted">Nothing published yet.</p> }
+        }
+      </div>
+
+      @if (selected(); as sr) {
+        <div class="u-card compare-card">
+          <div class="u-item-top">
+            <h3>Proposals — #{{ sr.id }} {{ sr.title }}</h3>
+            <button type="button" class="u-btn u-btn-ghost" (click)="compare()">Compare &amp; score</button>
+          </div>
+          <p class="muted" style="margin:.3rem 0 .6rem">Score = price 35% · speed 30% · rating 20% · certification 15%. The final decision is yours.</p>
+          <div class="compare-table">
+            <div class="ct-head"><span>Company</span><span>Price</span><span>Duration</span><span>Team</span><span>Rating</span><span>Score</span><span></span></div>
+            @for (p of proposals(); track p.id; let i = $index) {
+              <div class="ct-row" [class.winner]="i === 0 && p.evaluationScore != null">
+                <span><b>{{ companyName(p.companyId) }}</b>@if (i === 0 && p.evaluationScore != null) { <span class="winner-badge">★ Recommended</span> }<small>{{ p.method || '' }}</small></span>
+                <span>{{ p.estimatedPrice != null ? (p.estimatedPrice | number:'1.0-0') + ' TND' : '—' }}</span>
+                <span>{{ p.estimatedDays != null ? p.estimatedDays + ' day(s)' : '—' }}</span>
+                <span>{{ p.teamSize ?? '—' }}</span>
+                <span>{{ companyRating(p.companyId) }}/5</span>
+                <span class="score-pill">{{ p.evaluationScore ?? '—' }}</span>
+                <span>
+                  @if (p.status === 'ACCEPTED') { <span class="u-chip RESOLVED">Awarded</span> }
+                  @else if (sr.status !== 'AWARDED') { <button type="button" class="mini-btn primary" (click)="award(p)">Award</button> }
+                  @else { <span class="u-chip REJECTED">{{ p.status }}</span> }
+                </span>
+              </div>
+            } @empty {
+              <p class="muted">No proposal yet — a company submits from its Company Portal.</p>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

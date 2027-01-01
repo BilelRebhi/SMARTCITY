@@ -276,3 +276,117 @@ export const SEVERITIES: Severity[] = ['MINOR', 'MODERATE', 'MAJOR', 'SEVERE'];
 /** Demo citizen used by this feature until Keycloak login is wired in the gateway. */
 export const DEMO_CITIZEN_ID = 1;
 export const DEMO_CITIZEN_NAME = 'Youssef Citizen';
+
+export interface CityAsset {
+  id: number;
+  code: string;
+  name: string;
+  type: string;
+  district: string | null;
+  address: string | null;
+  latitude: number;
+  longitude: number;
+  lengthMeters: number | null;
+  status: string;
+}
+
+export interface SimulationScenario {
+  id: number;
+  name: string;
+  actionType: string;
+  assetId: number | null;
+  incidentId: number | null;
+  durationDays: number | null;
+  startDate: string | null;
+  endDate: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface SimulationResult {
+  id: number;
+  scenarioId: number;
+  alternativeRouteCount: number;
+  nearbyFacilityCount: number;
+  affectedWorkOrders: number;
+  nearbyIncidents: number;
+  alternativeAssetCodes: string[];
+  suggestions: string[];
+  summary: string;
+  createdAt: string;
+}
+
+export interface SimulationCompare {
+  scenario: SimulationScenario;
+  result: SimulationResult | null;
+  before: Array<Record<string, any>>;
+  after: Array<Record<string, any>>;
+}
+
+export interface PredictionResponse {
+  predictionId: number;
+  assetId: number;
+  assetCode: string;
+  assetName: string;
+  assetType: string;
+  district: string | null;
+  latitude: number;
+  longitude: number;
+  riskPercent: number;
+  riskLevel: string;
+  factors: string[];
+  pastFailures: number;
+  recommendedInspection: boolean;
+}
+
+export interface PredictionAlert {
+  id: number;
+  predictionId: number;
+  assetId: number;
+  riskPercent: number;
+  status: string;
+  decisionNotes: string | null;
+  createdAt: string;
+}
+
+export interface MaintenanceCompany {
+  id: number;
+  code: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  specialty: string;
+  certified: boolean;
+  rating: number;
+  teamSize: number;
+  status: string;
+}
+
+export interface ServiceRequest {
+  id: number;
+  title: string;
+  incidentId: number | null;
+  specialty: string;
+  priority: string;
+  location: string | null;
+  expectedIntervention: string | null;
+  maxBudget: number | null;
+  submissionDeadline: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface CompanyProposal {
+  id: number;
+  serviceRequestId: number;
+  companyId: number;
+  estimatedPrice: number | null;
+  estimatedDays: number | null;
+  teamSize: number | null;
+  method: string | null;
+  certified: boolean;
+  documents: string | null;
+  status: string;
+  evaluationScore: number | null;
+  createdAt: string;
+}

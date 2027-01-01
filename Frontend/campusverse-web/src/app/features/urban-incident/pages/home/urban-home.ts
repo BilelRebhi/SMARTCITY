@@ -4,11 +4,12 @@ import { Router, RouterLink } from '@angular/router';
 import { DashboardStats } from '../../models/urban-incident.model';
 import { AuthService } from '../../services/auth.service';
 import { UrbanIncidentService } from '../../services/urban-incident.service';
+import { City3d, CityPulseItem } from '../../components/city-3d/city-3d';
 
 /** Entry page: signed-out users go to the Keycloak-style login, signed-in users to their role dashboard. */
 @Component({
   selector: 'app-urban-home',
-  imports: [RouterLink],
+  imports: [RouterLink, City3d],
   templateUrl: './urban-home.html',
   styleUrls: ['./urban-home.css', '../../shared/urban-shared.css']
 })
@@ -17,6 +18,7 @@ export class UrbanHome implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   readonly stats = signal<DashboardStats | null>(null);
+  readonly pulse = signal<CityPulseItem[]>([]);
 
   readonly roles = [
     {

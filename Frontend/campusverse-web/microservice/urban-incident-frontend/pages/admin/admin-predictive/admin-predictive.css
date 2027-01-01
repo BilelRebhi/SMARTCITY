@@ -1,0 +1,27 @@
+.risk-stats .u-stat .num { font-size: 1.9rem; }
+.chart-block { margin-top: 1rem; }
+.chart-block h4 { margin: 0 0 .5rem; color: #073763; }
+.alert-row, .risk-row {
+  display: flex; gap: .7rem; align-items: center; width: 100%; text-align: left;
+  background: #f7fcff; border: 2px solid #dceefb; border-radius: 14px; padding: .65rem .8rem; margin-top: .55rem; font-family: inherit; transition: .2s;
+}
+.risk-row { cursor: pointer; }
+.risk-row:hover, .alert-row:hover { border-color: #06b6d4; background: #fff; }
+.risk-row.selected { border-color: #14b8a6; background: #fff; box-shadow: 0 12px 24px -14px rgba(20,184,166,.5); }
+.risk-badge {
+  flex: none; min-width: 58px; text-align: center; font-weight: 900; font-size: .85rem; color: #fff;
+  padding: .45rem .5rem; border-radius: 12px; background: #22c55e;
+}
+.risk-badge.risk-monitoring { background: #f59e0b; }
+.risk-badge.risk-atrisk { background: #fb923c; }
+.risk-badge.risk-critical { background: #e11d48; animation: riskPulse 1.6s infinite; }
+@keyframes riskPulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.18); } }
+.alert-main, .risk-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.alert-main b, .risk-main b { color: #073763; font-size: .9rem; }
+.alert-main small, .risk-main small { color: #5f7f9c; font-weight: 700; font-size: .76rem; }
+.alert-actions .mini-btn { border: 2px solid #dceefb; background: #fff; color: #0b4f82; font-weight: 900; font-size: .74rem; border-radius: 9px; padding: .4rem .6rem; cursor: pointer; font-family: inherit; }
+.alert-actions .mini-btn.primary { background: linear-gradient(90deg, #06b6d4, #14b8a6); color: #fff; border-color: transparent; }
+.alert-actions .mini-btn.danger { color: #b02a3f; border-color: #ffd3da; }
+.factors-box { margin-top: .9rem; background: linear-gradient(145deg, #fff7e8, #f3efff); border: 2px solid #c9d8ff; border-radius: 14px; padding: .9rem 1rem; animation: uPageIn .35s ease; }
+.factors-box b { color: #073763; }
+.factors-box ul { margin: .45rem 0 .4rem; padding-left: 1.15rem; color: #41678a; font-weight: 700; font-size: .88rem; line-height: 1.6; }

@@ -1,0 +1,89 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Predictive Maintenance · Admin</div>
+      <h1>Predictive Maintenance Center</h1>
+      <p>Explainable failure-risk scoring from incident history (7-day horizon). A score is a warning, not a certainty — the decision stays human.</p>
+    </div>
+    <button type="button" class="u-btn u-btn-primary" [disabled]="refreshing()" (click)="refresh()">
+      @if (refreshing()) { <span class="u-spin"></span> Analysing… } @else { Recompute risks }
+    </button>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+  @if (message()) { <div class="alert success">{{ message() }}</div> }
+
+  @if (loading()) {
+    <p class="muted">Loading risk overview…</p>
+  } @else {
+    <div class="u-grid-stats risk-stats">
+      <div class="u-stat" style="--c:#22c55e"><div class="num">{{ counts().healthy }}</div><div class="lbl">Healthy</div></div>
+      <div class="u-stat" style="--c:#f59e0b"><div class="num">{{ counts().monitoring }}</div><div class="lbl">Monitoring</div></div>
+      <div class="u-stat" style="--c:#fb923c"><div class="num">{{ counts().atrisk }}</div><div class="lbl">At risk</div></div>
+      <div class="u-stat" style="--c:#e11d48"><div class="num">{{ counts().critical }}</div><div class="lbl">Critical</div></div>
+    </div>
+
+    <div class="u-two">
+      <div class="u-card">
+        <h3>Equipment health map</h3>
+        <p class="muted" style="margin:.2rem 0 .8rem">Pins recoloured by prediction. Click a risky asset to inspect its factors.</p>
+        <ui-mini-map [incidents]="mapIncidents()"></ui-mini-map>
+        <div class="chart-block">
+          <h4>Risk distribution</h4>
+          <ui-mini-chart [slices]="chartSlices()" ariaLabel="Assets by risk level"></ui-mini-chart>
+        </div>
+      </div>
+
+      <div>
+        <div class="u-card">
+          <h3>Prediction alerts</h3>
+          @for (a of alerts(); track a.id) {
+            <div class="alert-row">
+              <span class="risk-badge risk-{{ a.riskPercent >= 80 ? 'critical' : a.riskPercent >= 60 ? 'atrisk' : 'monitoring' }}">{{ a.riskPercent }}%</span>
+              <span class="alert-main">
+                <b>Alert #{{ a.id }} · {{ a.status.replaceAll('_', ' ') }}</b>
+                <small>{{ a.createdAt | date:'dd MMM, HH:mm' }} @if (a.decisionNotes) { · {{ a.decisionNotes }} }</small>
+              </span>
+              @if (a.status === 'OPEN') {
+                <span class="row alert-actions">
+                  <button type="button" class="mini-btn primary" (click)="preventive(a)">Preventive WO</button>
+                  <button type="button" class="mini-btn" (click)="decide(a, 'INSPECTION_SCHEDULED')">Inspect</button>
+                  <button type="button" class="mini-btn" (click)="decide(a, 'MONITORING')">Monitor</button>
+                  <button type="button" class="mini-btn danger" (click)="decide(a, 'DISMISSED')">Dismiss</button>
+                </span>
+              }
+            </div>
+          } @empty {
+            <p class="muted">No alert yet — recompute risks after some incidents are resolved.</p>
+          }
+        </div>
+
+        <div class="u-card" style="margin-top:1rem">
+          <h3>Asset risk ranking</h3>
+          @for (p of predictions(); track p.assetId) {
+            <button type="button" class="risk-row" [class.selected]="selected()?.assetId === p.assetId" (click)="selected.set(p)">
+              <span class="risk-badge risk-{{ levelClass(p.riskLevel) }}">{{ p.riskPercent }}%</span>
+              <span class="risk-main">
+                <b>{{ p.assetCode }} · {{ p.assetName }}</b>
+                <small>{{ p.assetType.replaceAll('_', ' ') }} · {{ p.district || '' }} · risk {{ p.riskLevel.replaceAll('_', ' ') }} (7 days)</small>
+              </span>
+              @if (p.recommendedInspection) { <span class="u-chip REJECTED">Inspect</span> }
+            </button>
+          } @empty {
+            <p class="muted">No prediction yet — click “Recompute risks”.</p>
+          }
+
+          @if (selected(); as p) {
+            <div class="factors-box">
+              <b>Why {{ p.assetCode }} is at {{ p.riskPercent }}%</b>
+              <ul>
+                @for (f of p.factors; track $index) { <li>{{ f }}</li> }
+              </ul>
+              <small class="muted">{{ p.pastFailures }} past failure(s) in the last 6 months near this asset. Thresholds: monitoring ≥30 % · at risk ≥60 % · critical ≥80 %.</small>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

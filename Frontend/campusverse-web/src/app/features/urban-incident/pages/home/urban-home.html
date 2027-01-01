@@ -1,5 +1,26 @@
 <div class="u-page home">
 
+  <!-- ══ DIORAMA HERO (reference image style) ════════════════════════════════ -->
+  <div class="diorama-hero">
+    <div class="diorama-text">
+      <div class="diorama-badge">
+        <i></i> Smart City · Live Diorama
+      </div>
+      <h1>Your neighbourhood, <span class="grad">alive in 3D</span></h1>
+      <p>
+        Drag to spin the miniature city — every glowing lamp and moving car reflects real data.
+        @if (stats(); as s) { {{ s.resolved }} incident(s) fixed this week. }
+      </p>
+      <a class="u-btn u-btn-primary diorama-cta" routerLink="/urban-incident/citizen/report">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        Report what you see
+      </a>
+    </div>
+    <div class="diorama-3d">
+      <ui-city-3d [pulse]="pulse()"></ui-city-3d>
+    </div>
+  </div>
+
   <!-- Hero -->
   <div class="hero">
     <div class="hero-badge"><i></i> Urban Incident Microservice</div>

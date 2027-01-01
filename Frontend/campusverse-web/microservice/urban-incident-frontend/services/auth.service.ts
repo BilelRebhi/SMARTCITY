@@ -3,16 +3,17 @@ import { Injectable, inject, signal } from '@angular/core';
 import { TechnicianApiService } from './technician-api.service';
 
 /** Frontend workspace keys — one per actor dashboard. */
-export type RoleKey = 'citizen' | 'agent' | 'admin' | 'technician';
+export type RoleKey = 'citizen' | 'agent' | 'admin' | 'technician' | 'company';
 
 export interface DemoAccount {
   name: string;
   email: string;
   /** Keycloak realm role this account carries. */
-  keycloakRole: 'CITIZEN' | 'MUNICIPAL_AGENT' | 'ADMIN' | 'TECHNICAL_TEAM';
+  keycloakRole: 'CITIZEN' | 'MUNICIPAL_AGENT' | 'ADMIN' | 'TECHNICAL_TEAM' | 'EXTERNAL_COMPANY';
   roleKey: RoleKey;
   technicianId?: number;
   citizenId?: number;
+  companyCode?: string;
 }
 
 export interface Session {
@@ -22,6 +23,7 @@ export interface Session {
   roleKey: RoleKey;
   technicianId?: number;
   citizenId?: number;
+  companyCode?: string;
 }
 
 /**
@@ -37,7 +39,9 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
   { name: 'Lina Ben Ali', email: 'lina.tech@smartcity.tn', keycloakRole: 'TECHNICAL_TEAM', roleKey: 'technician', technicianId: 1 },
   { name: 'Karim Trabelsi', email: 'karim.tech@smartcity.tn', keycloakRole: 'TECHNICAL_TEAM', roleKey: 'technician', technicianId: 2 },
   { name: 'Amine Gharbi', email: 'amine.tech@smartcity.tn', keycloakRole: 'TECHNICAL_TEAM', roleKey: 'technician', technicianId: 3 },
-  { name: 'Sara Mansour', email: 'sara.tech@smartcity.tn', keycloakRole: 'TECHNICAL_TEAM', roleKey: 'technician', technicianId: 4 }
+  { name: 'Sara Mansour', email: 'sara.tech@smartcity.tn', keycloakRole: 'TECHNICAL_TEAM', roleKey: 'technician', technicianId: 4 },
+  { name: 'ElectroTech Tunisia', email: 'contact@electrotech.tn', keycloakRole: 'EXTERNAL_COMPANY', roleKey: 'company', companyCode: 'CMP-ELECTROTECH' },
+  { name: 'PowerFix Services', email: 'hello@powerfix.tn', keycloakRole: 'EXTERNAL_COMPANY', roleKey: 'company', companyCode: 'CMP-POWERFIX' }
 ];
 
 const STORAGE_KEY = 'urban-incident-session';
@@ -69,7 +73,8 @@ export class AuthService {
       keycloakRole: account.keycloakRole,
       roleKey: account.roleKey,
       technicianId: account.technicianId,
-      citizenId: account.citizenId
+      citizenId: account.citizenId,
+      companyCode: account.companyCode
     };
     this.session.set(session);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(session));

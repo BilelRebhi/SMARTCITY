@@ -46,7 +46,7 @@
       <p>Drag to spin the miniature city — every glowing lamp and moving car is a repair in progress. {{ fixedThisWeek() }} fixed this week.</p>
       <a class="u-btn u-btn-primary" routerLink="/urban-incident/citizen/report">Report what you see</a>
     </div>
-    <ui-city-3d class="city3d-box"></ui-city-3d>
+    <ui-city-3d class="city3d-box" [pulse]="cityPulse3d()"></ui-city-3d>
   </div>
 
   <div class="u-two">

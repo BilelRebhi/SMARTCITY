@@ -25,7 +25,8 @@ export class UrbanLogin {
     CITIZEN: { label: 'Citizen', icon: 'pin', color: 'linear-gradient(140deg,#00a8e8,#0fb5ba)', dashboard: 'Report · Track · Verify' },
     MUNICIPAL_AGENT: { label: 'Municipality Agent', icon: 'check', color: 'linear-gradient(140deg,#0fb5ba,#1fbf8f)', dashboard: 'Review & validate' },
     ADMIN: { label: 'Municipality Responsible', icon: 'calendar', color: 'linear-gradient(140deg,#2f83b8,#7c5cff)', dashboard: 'Organize interventions' },
-    TECHNICAL_TEAM: { label: 'Technician', icon: 'wrench', color: 'linear-gradient(140deg,#ff8a3d,#ffb020)', dashboard: 'Execute & update' }
+    TECHNICAL_TEAM: { label: 'Technician', icon: 'wrench', color: 'linear-gradient(140deg,#ff8a3d,#ffb020)', dashboard: 'Execute & update' },
+    EXTERNAL_COMPANY: { label: 'External Company', icon: 'clipboard', color: 'linear-gradient(140deg,#0ea5e9,#6366f1)', dashboard: 'Bid & deliver' }
   };
 
   initials(name: string): string {

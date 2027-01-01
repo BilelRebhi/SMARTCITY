@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 
 import { Incident } from '../../../models/urban-incident.model';
+import { CityPulseItem } from '../../../components/city-3d/city-3d';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
 import { CitizenApiService } from '../../../services/citizen-api.service';
 import { MiniMap } from '../../../components/mini-map/mini-map';
@@ -54,5 +55,15 @@ export class CitizenDashboard implements OnInit {
 
   openTrack(id: number): void {
     this.router.navigate(['/urban-incident/citizen/track', id]);
+  }
+
+  /** Real incidents placed on the 3D diorama by GPS offset. */
+  cityPulse3d(): CityPulseItem[] {
+    const source = this.cityIncidents().length ? this.cityIncidents() : this.incidents();
+    return source.map(i => ({
+      id: i.id, code: 'INC-' + i.id, name: i.title, title: i.title,
+      kind: 'INCIDENT', type: i.category, status: i.status,
+      latitude: i.latitude, longitude: i.longitude
+    }));
   }
 }

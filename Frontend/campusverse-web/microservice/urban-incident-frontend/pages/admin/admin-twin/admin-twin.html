@@ -1,0 +1,122 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Urban Digital Twin · Simulation Studio</div>
+      <h1>City twin — Ariana pilot district</h1>
+      <p>Drag to orbit the real 3D twin (assets + live incidents). Create a what-if scenario, run it, compare Before/After — nothing real is changed until approved through the normal work-order process.</p>
+    </div>
+    <span class="u-chip ACCEPTED">{{ assets().length }} assets</span>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+  @if (message()) { <div class="alert success">{{ message() }}</div> }
+
+  <div class="twin-hero">
+    <ui-city-3d [pulse]="pulse()"></ui-city-3d>
+    <div class="u-card asset-panel">
+      <h3>City assets</h3>
+      <p class="muted" style="margin:.2rem 0 .7rem">Click an asset (or a glowing pin in 3D), then build a scenario around it.</p>
+      <div class="asset-list">
+        @for (a of assets(); track a.id) {
+          <button type="button" class="asset-row" [class.selected]="selectedAsset()?.id === a.id" (click)="pickAsset(a)">
+            <span class="asset-dot" [style.background]="stateColor(a.status)"></span>
+            <span class="asset-main">
+              <b>{{ a.code }} · {{ a.name }}</b>
+              <small>{{ a.type.replaceAll('_', ' ') }} · {{ a.district || '' }} · {{ a.status.replace('_', ' ') }}@if (a.lengthMeters) { · {{ a.lengthMeters }} m }</small>
+            </span>
+          </button>
+        } @empty {
+          <p class="muted">Loading assets…</p>
+        }
+      </div>
+      @if (selectedAsset(); as a) {
+        <div class="selected-box">
+          <b>Selected: {{ a.code }} — {{ a.name }}</b>
+          <small>{{ a.address || '' }} · {{ a.latitude.toFixed(4) }}, {{ a.longitude.toFixed(4) }}</small>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="u-two" style="margin-top:1.1rem">
+    <form class="u-card" (ngSubmit)="createAndRun()">
+      <h3>Create new simulation</h3>
+      <div class="form-grid">
+        <div class="full">
+          <label for="simName">Scenario name</label>
+          <input id="simName" [(ngModel)]="name" name="name" required>
+        </div>
+        <div>
+          <label for="simAction">Action</label>
+          <select id="simAction" [(ngModel)]="actionType" name="actionType">
+            <option value="ROAD_CLOSURE">Close road</option>
+            <option value="MULTIPLE_REPAIRS">Multiple repairs</option>
+            <option value="INFRASTRUCTURE_FAILURE">Infrastructure failure</option>
+            <option value="NEW_FACILITY">New public facility</option>
+            <option value="EMERGENCY_ACCESS">Emergency access</option>
+            <option value="MAINTENANCE_PLANNING">Maintenance planning</option>
+          </select>
+        </div>
+        <div>
+          <label for="simAsset">Affected asset</label>
+          <select id="simAsset" [(ngModel)]="assetCode" name="assetCode">
+            @for (a of assets(); track a.id) { <option [value]="a.code">{{ a.code }} — {{ a.name }}</option> }
+          </select>
+        </div>
+        <div>
+          <label for="simDays">Duration (days)</label>
+          <input id="simDays" type="number" min="1" max="30" [(ngModel)]="durationDays" name="durationDays">
+        </div>
+        <div>
+          <label for="simIncident">Related incident # (optional)</label>
+          <input id="simIncident" type="number" [(ngModel)]="incidentIdText" name="incidentIdText" placeholder="e.g. 2">
+        </div>
+      </div>
+      <button type="submit" class="u-btn u-btn-primary u-btn-block">▶ Run simulation</button>
+      <small class="muted" style="display:block;margin-top:.5rem">Deterministic analysis from real assets, incidents and work orders — no invented consequences.</small>
+    </form>
+
+    <div class="u-card">
+      <h3>Scenarios</h3>
+      @for (s of scenarios(); track s.id) {
+        <button type="button" class="scenario-row" (click)="openCompare(s.id)">
+          <span class="u-chip" [class]="s.status === 'APPROVED' ? 'RESOLVED' : s.status === 'COMPLETED' ? 'ASSIGNED' : s.status === 'DISCARDED' ? 'REJECTED' : 'PENDING'">{{ s.status }}</span>
+          <span class="scenario-main">
+            <b>#{{ s.id }} {{ s.name }}</b>
+            <small>{{ s.actionType.replaceAll('_', ' ') }} · {{ s.durationDays }}d · {{ s.createdAt | date:'dd MMM' }}</small>
+          </span>
+        </button>
+      } @empty {
+        <p class="muted">No scenario yet — create your first one on the left.</p>
+      }
+
+      @if (compare(); as cmp) {
+        <div class="compare-box">
+          <div class="u-item-top">
+            <h4>Simulation Results — {{ cmp.scenario.name }}</h4>
+            <span class="u-chip" [class]="cmp.scenario.status === 'APPROVED' ? 'RESOLVED' : 'ASSIGNED'">{{ cmp.scenario.status }}</span>
+          </div>
+          @if (cmp.result; as r) {
+            <div class="result-grid">
+              <div><b>{{ cmp.scenario.durationDays }}</b><span>Days</span></div>
+              <div><b>{{ r.alternativeRouteCount }}</b><span>Alternative routes</span></div>
+              <div><b>{{ r.nearbyFacilityCount }}</b><span>Nearby facilities</span></div>
+              <div><b>{{ r.affectedWorkOrders }}</b><span>Work orders affected</span></div>
+            </div>
+            <p class="desc" style="margin-top:.6rem">{{ r.summary }}</p>
+            <ul class="suggestions">
+              @for (sug of r.suggestions; track $index) { <li>{{ sug }}</li> }
+            </ul>
+          } @else {
+            <p class="muted">No result yet — run this scenario first.</p>
+          }
+          <div class="row" style="margin-top:.8rem">
+            <button type="button" class="u-btn u-btn-green" (click)="approve(cmp.scenario.id)">Approve plan</button>
+            <button type="button" class="u-btn u-btn-red" (click)="discard(cmp.scenario.id)">Discard simulation</button>
+          </div>
+          <small class="muted" style="display:block;margin-top:.5rem">Before: operational city · After: {{ cmp.scenario.actionType.replaceAll('_', ' ') }} applied virtually (red = closed asset).</small>
+        </div>
+      }
+    </div>
+  </div>
+</div>
