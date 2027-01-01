@@ -1,6 +1,0 @@
-.col-title { color: #073763; margin: 0 0 .8rem; }
-.bid-note { margin-top: .5rem; font-weight: 800; color: #0d7a55; font-size: .86rem; }
-.mine-row { display: flex; gap: .7rem; align-items: center; background: #f7fcff; border: 1.5px solid #dceefb; border-radius: 13px; padding: .6rem .75rem; margin-top: .5rem; }
-.mine-main { display: flex; flex-direction: column; }
-.mine-main b { color: #073763; }
-.mine-main small { color: #5f7f9c; font-weight: 700; }
