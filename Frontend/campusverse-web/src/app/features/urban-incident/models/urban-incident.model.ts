@@ -37,6 +37,8 @@ export interface Incident {
   distanceMeters: number | null;
   plannedDate: string | null;
   danger: boolean;
+  urbanEventId: number | null;
+  structuredDetails: string | null;
 }
 
 export type DutyStatus = 'FREE' | 'BUSY' | 'ON_SITE' | 'OFF_DUTY';
@@ -52,6 +54,77 @@ export interface IncidentRequest {
   citizenName: string;
   photoUrls: string[];
   danger?: boolean;
+  structuredDetails?: string;
+}
+
+export interface UrbanEvent {
+  id: number;
+  title: string;
+  eventType: string;
+  description: string;
+  hypothesis: string;
+  suggestedAction: string;
+  zone: string;
+  startDate: string;
+  endDate: string;
+  status: string;
+  latitude: number | null;
+  longitude: number | null;
+  incidentCount: number;
+  incidents: Incident[] | null;
+}
+
+export interface SafetyMeasure {
+  id: number;
+  incidentId: number;
+  measureType: string;
+  description: string;
+  status: string;
+  responsible: string | null;
+  deadline: string | null;
+  completedAt: string | null;
+  createdAt: string;
+}
+
+export interface SafetyMeasureRequest {
+  measureType: string;
+  description?: string;
+  responsible?: string;
+  deadline?: string;
+}
+
+export interface SimilarCase {
+  incidentId: number;
+  title: string;
+  category: string;
+  status: string;
+  similarityPercent: number;
+  distanceMeters: number;
+  resolutionDays: number;
+  resolutionMethod: string;
+  lessonsLearned: string;
+  recurringFailure: boolean;
+}
+
+export interface GuidedQuestion {
+  key: string;
+  label: string;
+  type: 'CHOICE' | 'TEXT' | 'BOOLEAN';
+  options: string[] | null;
+  required: boolean;
+}
+
+export interface IncidentEvidence {
+  id: number;
+  incidentId: number;
+  fileUrl: string;
+  fileHash: string | null;
+  perceptualHash: string | null;
+  verificationStatus: string;
+  notes: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  uploadedAt: string;
 }
 
 export interface ReviewRequest {

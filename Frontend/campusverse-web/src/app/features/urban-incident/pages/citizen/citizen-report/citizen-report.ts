@@ -5,9 +5,10 @@ import { of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import QRCode from 'qrcode';
 
-import { DEMO_CITIZEN_NAME, INCIDENT_CATEGORIES, Incident } from '../../../models/urban-incident.model';
+import { DEMO_CITIZEN_NAME, INCIDENT_CATEGORIES, Incident, GuidedQuestion } from '../../../models/urban-incident.model';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
 import { CitizenApiService } from '../../../services/citizen-api.service';
+import { OfflineDraftService } from '../../../services/offline-draft.service';
 import { MiniMap } from '../../../components/mini-map/mini-map';
 import { UiIcon } from '../../../components/ui-icon/ui-icon';
 
@@ -26,6 +27,7 @@ import { UiIcon } from '../../../components/ui-icon/ui-icon';
 export class CitizenReport implements OnDestroy {
   private readonly service = inject(CitizenApiService);
   private readonly router = inject(Router);
+  private readonly offline = inject(OfflineDraftService);
 
   readonly categories = INCIDENT_CATEGORIES;
   readonly submitting = signal(false);
@@ -127,6 +129,75 @@ export class CitizenReport implements OnDestroy {
 
   readonly nearby = signal<Incident[]>([]);
   readonly nearbyDismissed = signal(false);
+
+  // AI Guided Reporting (step 3 assistant)
+  readonly guidedQuestions = signal<GuidedQuestion[]>([]);
+  readonly guidedAnswers: Record<string, string> = {};
+  readonly dragOver = signal(false);
+  readonly online = signal(typeof navigator !== 'undefined' ? navigator.onLine : true);
+  readonly offlineMsg = signal<string | null>(null);
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.dragOver.set(true);
+  }
+
+  onDragLeave(): void {
+    this.dragOver.set(false);
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.dragOver.set(false);
+    const files = event.dataTransfer?.files ? [...event.dataTransfer.files].filter(f => f.type.startsWith('image/')) : [];
+    if (files.length) {
+      const merged = [...this.selectedFiles(), ...files];
+      this.selectedFiles.set(merged);
+      this.filePreviews.set([...this.filePreviews(), ...files.map(f => URL.createObjectURL(f))]);
+    }
+  }
+
+  onCategoryPickedGuided(category: string): void {
+    this.category = category;
+    this.checkNearby();
+    this.guidedQuestions.set([]);
+    this.service.getGuidedQuestions(category).subscribe({
+      next: qs => this.guidedQuestions.set(qs as GuidedQuestion[]),
+      error: () => this.guidedQuestions.set([])
+    });
+  }
+
+  applyGuidedSummary(): void {
+    const parts = Object.entries(this.guidedAnswers)
+      .filter(([, v]) => v && String(v).trim())
+      .map(([k, v]) => `${k}: ${v}`);
+    if (!parts.length) return;
+    const base = this.description.trim();
+    this.description = (base ? base.replace(/\.?\s*$/, '. ') : '') + `Details: ${parts.join('; ')}.`;
+  }
+
+  saveOffline(): void {
+    this.offline.add({
+      title: this.title.trim() || 'Untitled report',
+      description: this.description.trim(),
+      category: this.category,
+      latitude: this.draftLat,
+      longitude: this.draftLng,
+      address: this.address.trim(),
+      danger: this.danger,
+      structuredDetails: this.structuredDetailsJson(),
+      photoUrls: this.photoUrls(),
+      photoPreviews: this.filePreviews()
+    });
+    this.offlineMsg.set('Report saved locally on this device — it will sync when you are back online.');
+    this.router.navigate(['/urban-incident/citizen/my-reports']);
+  }
+
+  private structuredDetailsJson(): string | null {
+    const entries = Object.entries(this.guidedAnswers).filter(([, v]) => v && String(v).trim());
+    if (!entries.length) return null;
+    return JSON.stringify(Object.fromEntries(entries));
+  }
 
   // ---- voice draft ----
   readonly voiceSupported = typeof window !== 'undefined'
@@ -306,7 +377,8 @@ export class CitizenReport implements OnDestroy {
       citizenId: this.service.citizenId,
       citizenName: DEMO_CITIZEN_NAME,
       photoUrls: this.photoUrls(),
-      danger: this.danger
+      danger: this.danger,
+      structuredDetails: this.structuredDetailsJson() ?? undefined
     }).pipe(
       switchMap(incident => {
         const files = this.selectedFiles();

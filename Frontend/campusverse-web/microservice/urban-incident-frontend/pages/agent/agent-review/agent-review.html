@@ -46,6 +46,41 @@
           <p class="muted" style="margin-top:.6rem">No photo attached.</p>
         }
 
+        @if (evidence().length) {
+          <div class="evidence-box">
+            <b>Evidence Verification</b>
+            @for (ev of evidence(); track ev.id) {
+              <div class="evidence-row">
+                <span class="ev-chip" [class]="ev.verificationStatus">{{ ev.verificationStatus.replaceAll('_', ' ') }}</span>
+                <span class="ev-main">
+                  <b>{{ ev.fileUrl.split('/').pop() }}</b>
+                  <small>SHA-256 {{ ev.fileHash ? ev.fileHash.slice(0, 12) + '…' : '—' }} · dHash {{ ev.perceptualHash?.slice(0, 8) || '—' }} · {{ ev.uploadedAt | date:'dd MMM, HH:mm' }}</small>
+                  @if (ev.notes) { <small class="ev-note">{{ ev.notes }}</small> }
+                </span>
+              </div>
+            }
+            <small class="muted">Integrity check only — a missing metadata never proves a photo is fake.</small>
+          </div>
+        }
+
+        @if (similarCases().length) {
+          <div class="memory-box">
+            <b>AI — Similar Past Cases</b>
+            @for (c of similarCases(); track c.incidentId) {
+              <div class="similar-row">
+                <span class="similar-pct">{{ c.similarityPercent }}%</span>
+                <span class="similar-main">
+                  <b>Case #{{ c.incidentId }} — {{ c.title }}</b>
+                  <small>{{ c.category.replaceAll('_', ' ') }} · resolved in {{ c.resolutionDays }}d · {{ c.distanceMeters }} m away</small>
+                  <small><i>{{ c.resolutionMethod }}</i></small>
+                  <small class="similar-lesson">{{ c.lessonsLearned }}</small>
+                </span>
+              </div>
+            }
+            <small class="muted">The city remembers: similar resolved cases were handled in about {{ similarCases()[0].resolutionDays }} day(s) on average for the closest match.</small>
+          </div>
+        }
+
         <div style="margin-top:1rem">
           <ui-mini-map [incidents]="[inc]"></ui-mini-map>
         </div>

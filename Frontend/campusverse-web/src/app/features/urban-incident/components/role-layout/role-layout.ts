@@ -11,6 +11,7 @@ import { CitizenApiService } from '../../services/citizen-api.service';
 import { TechnicianApiService } from '../../services/technician-api.service';
 import { PushService } from '../../services/push.service';
 import { UiIcon } from '../ui-icon/ui-icon';
+import { CityPulseBg } from '../city-pulse-bg/city-pulse-bg';
 
 export interface RoleNavItem {
   path: string;
@@ -36,7 +37,7 @@ interface RoleData {
  */
 @Component({
   selector: 'ui-role-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, DatePipe, UiIcon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, DatePipe, UiIcon, CityPulseBg],
   templateUrl: './role-layout.html',
   styleUrl: './role-layout.css'
 })
@@ -61,7 +62,11 @@ export class RoleLayout implements OnInit {
   readonly notifications = signal<AppNotification[]>([]);
   readonly notifOpen = signal(false);
   readonly menuOpen = signal(false);
+  readonly collapsed = signal(false);
   readonly currentLabel = signal('');
+  readonly searchTerm = signal('');
+  readonly searchResults = signal<any[]>([]);
+  readonly searchOpen = signal(false);
 
   readonly session = this.auth.session;
 
@@ -95,6 +100,35 @@ export class RoleLayout implements OnInit {
 
   toggleMenu(): void {
     this.menuOpen.update(v => !v);
+  }
+
+  toggleCollapse(): void {
+    this.collapsed.update(v => !v);
+  }
+
+  /** Global search over incidents (server-filtered client-side on the full list). */
+  onSearch(term: string): void {
+    this.searchTerm.set(term);
+    this.searchOpen.set(term.trim().length >= 2);
+    if (term.trim().length < 2) {
+      this.searchResults.set([]);
+      return;
+    }
+    const q = term.trim().toLowerCase();
+    this.citizenApi.getCityIncidents().subscribe({
+      next: list => this.searchResults.set(list.filter(i =>
+        (i.title || '').toLowerCase().includes(q) ||
+        (i.description || '').toLowerCase().includes(q) ||
+        (i.category || '').toLowerCase().includes(q) ||
+        String(i.id) === q).slice(0, 8)),
+      error: () => this.searchResults.set([])
+    });
+  }
+
+  openSearchResult(incident: any): void {
+    this.searchOpen.set(false);
+    this.searchTerm.set('');
+    this.openNotification({ incidentId: incident.id } as AppNotification);
   }
 
   toggleNotifications(): void {

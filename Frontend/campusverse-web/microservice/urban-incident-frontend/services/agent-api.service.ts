@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
-  Incident, ReviewRequest, DashboardStats, AppNotification, TriageResponse
+  Incident, ReviewRequest, DashboardStats, AppNotification, TriageResponse, SimilarCase, IncidentEvidence
 } from '../models/urban-incident.model';
 
 /**
@@ -40,6 +40,16 @@ export class AgentApiService {
   /** Photo triage: suggested category/severity — the agent keeps the final say */
   triageIncident(id: number): Observable<TriageResponse> {
     return this.http.post<TriageResponse>(`/api/incidents/${id}/triage`, {});
+  }
+
+  /** AI Case Memory: similar already-resolved cases for the current incident */
+  getSimilarCases(id: number): Observable<SimilarCase[]> {
+    return this.http.get<SimilarCase[]>(`/api/incidents/${id}/similar-cases`);
+  }
+
+  /** Evidence integrity of the incident photos */
+  getEvidence(id: number): Observable<IncidentEvidence[]> {
+    return this.http.get<IncidentEvidence[]>(`/api/incidents/${id}/evidence`);
   }
 
   /** Notifications for the agent (all, since agents monitor the full flow) */

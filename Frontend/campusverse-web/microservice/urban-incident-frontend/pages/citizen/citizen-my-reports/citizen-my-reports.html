@@ -13,6 +13,37 @@
 
   @if (error()) { <div class="alert error">{{ error() }}</div> }
 
+  @if (offline.drafts().length) {
+    <div class="offline-box">
+      <b>Offline drafts ({{ offline.count }} waiting)</b>
+      <p class="muted">Saved on this device with no connection. Sync them when you are back online.</p>
+      @for (d of offline.drafts(); track d.localId) {
+        <div class="draft-row">
+          <span class="draft-main">
+            <b>#{{ d.localId }} — {{ d.title }}</b>
+            <small>{{ d.category.replaceAll('_', ' ') }} · {{ d.createdAt | date:'dd MMM, HH:mm' }} · {{ d.synced ? 'Synced ✓' : 'Waiting for connection' }}</small>
+            @if (d.photoPreviews.length) {
+              <span class="u-photos" style="margin-top:.4rem">
+                @for (p of d.photoPreviews; track $index) { <img [src]="p" alt="Draft photo"> }
+              </span>
+            }
+          </span>
+          @if (!d.synced) {
+            <button type="button" class="u-btn u-btn-primary" (click)="syncDraft(d)">Sync now</button>
+          }
+          <button type="button" class="u-btn u-btn-ghost" (click)="removeDraft(d.localId)">Remove</button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (incidents().length) {
+    <div class="u-card chart-card">
+      <h3>My reports by status</h3>
+      <ui-mini-chart [slices]="statusSlices()"></ui-mini-chart>
+    </div>
+  }
+
   <div class="filters">
     <label for="sf">Filter by status</label>
     <select id="sf" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">

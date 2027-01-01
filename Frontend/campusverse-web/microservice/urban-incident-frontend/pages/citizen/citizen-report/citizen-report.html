@@ -27,10 +27,11 @@
         <h3><ui-icon name="camera"></ui-icon> Add photos of the problem</h3>
         <p class="muted">Upload photos from your phone, or paste a photo URL — both end up in the same gallery.</p>
 
-        <label class="u-drop big-drop" for="files">
+        <label class="u-drop big-drop" [class.drag-over]="dragOver()" for="files"
+               (dragover)="onDragOver($event)" (dragleave)="onDragLeave()" (drop)="onDrop($event)">
           <ui-icon name="camera"></ui-icon>
-          <div>Tap to take or upload photos</div>
-          <small class="muted">JPG / PNG — your photos help the agent validate faster</small>
+          <div>{{ dragOver() ? 'Drop your photos here' : 'Tap, or drag & drop photos here' }}</div>
+          <small class="muted">Take a photo, choose from gallery, or drop files — JPG / PNG</small>
         </label>
         <input id="files" type="file" accept="image/*" multiple hidden (change)="onFilesSelected($event)">
 
@@ -172,13 +173,46 @@
         <label style="margin-top:1rem">Category</label>
         <div class="cat-tiles">
           @for (c of categories; track c) {
-            <button type="button" class="cat-tile" [class.on]="category === c" (click)="onCategoryPicked(c)"
+            <button type="button" class="cat-tile" [class.on]="category === c" (click)="onCategoryPickedGuided(c)"
                     [style.--tile]="categoryMeta[c].color" [attr.aria-pressed]="category === c">
               <span class="cat-mono" [style.background]="categoryMeta[c].color">{{ categoryMeta[c].monogram }}</span>
               <span>{{ categoryMeta[c].label }}</span>
             </button>
           }
         </div>
+
+        @if (guidedQuestions().length) {
+          <div class="guided-panel">
+            <div class="guided-head">
+              <span class="guided-dot"></span>
+              <div>
+                <b>UrbanPulse AI Assistant</b>
+                <small>Smart reporting · Online — a few quick questions so the agent gets a complete report.</small>
+              </div>
+            </div>
+            @for (q of guidedQuestions(); track q.key) {
+              <div class="guided-q">
+                <label>{{ q.label }} @if (q.required) { <span class="req">*</span> }</label>
+                @if (q.type === 'CHOICE') {
+                  <div class="guided-chips">
+                    @for (opt of q.options || []; track opt) {
+                      <button type="button" class="guided-chip" [class.on]="guidedAnswers[q.key] === opt"
+                              (click)="guidedAnswers[q.key] = opt">{{ opt }}</button>
+                    }
+                  </div>
+                } @else if (q.type === 'BOOLEAN') {
+                  <div class="guided-chips">
+                    <button type="button" class="guided-chip" [class.on]="guidedAnswers[q.key] === 'Yes'" (click)="guidedAnswers[q.key] = 'Yes'">Yes</button>
+                    <button type="button" class="guided-chip" [class.on]="guidedAnswers[q.key] === 'No'" (click)="guidedAnswers[q.key] = 'No'">No</button>
+                  </div>
+                } @else {
+                  <input [(ngModel)]="guidedAnswers[q.key]" [name]="'g-' + q.key" placeholder="Type your answer…">
+                }
+              </div>
+            }
+            <button type="button" class="u-btn u-btn-ghost" (click)="applyGuidedSummary()">Add these details to my description</button>
+          </div>
+        }
 
         <div class="form-grid" style="margin-top:1rem">
           <div class="full">
@@ -197,10 +231,13 @@
 
         <div class="wizard-nav">
           <button type="button" class="u-btn u-btn-ghost" (click)="back()">← Back</button>
-          <button type="submit" class="u-btn u-btn-primary" [disabled]="submitting()">
-            @if (submitting()) { <span class="u-spin"></span> Sending to the municipality… }
-            @else { <ui-icon name="send"></ui-icon> Send report }
-          </button>
+          <div class="row">
+            <button type="button" class="u-btn u-btn-ghost" (click)="saveOffline()">💾 Save offline</button>
+            <button type="submit" class="u-btn u-btn-primary" [disabled]="submitting()">
+              @if (submitting()) { <span class="u-spin"></span> Sending to the municipality… }
+              @else { <ui-icon name="send"></ui-icon> Send report }
+            </button>
+          </div>
         </div>
       </section>
     }

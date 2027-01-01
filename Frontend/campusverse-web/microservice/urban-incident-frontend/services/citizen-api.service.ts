@@ -95,6 +95,16 @@ export class CitizenApiService {
     return this.http.get<{ status: string; url: string }>(`/api/media/phone/${token}/status`);
   }
 
+  /** AI Guided Reporting: adaptive questions for a category */
+  getGuidedQuestions(category: string): Observable<any[]> {
+    return this.http.get<any[]>(`/api/report-assistant/questions?category=${category}`);
+  }
+
+  /** Safety measures organised for one of my incidents */
+  getSafetyMeasures(incidentId: number): Observable<any[]> {
+    return this.http.get<any[]>(`/api/incidents/${incidentId}/safety-measures`);
+  }
+
   /** Notifications for this citizen */
   getNotifications(): Observable<AppNotification[]> {
     return this.http.get<AppNotification[]>(`/api/notifications/recipient/${DEMO_CITIZEN_ID}`);

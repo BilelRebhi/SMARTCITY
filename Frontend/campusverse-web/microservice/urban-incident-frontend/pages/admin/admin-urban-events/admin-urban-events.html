@@ -1,0 +1,83 @@
+<div class="u-page">
+  <div class="u-head">
+    <div>
+      <div class="u-eyebrow">Root Cause Detective · Admin</div>
+      <h1>Urban Events &amp; Root Causes</h1>
+      <p>Different incidents appearing together in the same zone may share one cause. The detective groups them, explains its hypothesis, and you confirm or reject it.</p>
+    </div>
+    <button type="button" class="u-btn u-btn-primary" [disabled]="detecting()" (click)="detect()">
+      @if (detecting()) { <span class="u-spin"></span> Scanning… } @else { Detect now }
+    </button>
+  </div>
+
+  @if (error()) { <div class="alert error">{{ error() }}</div> }
+  @if (message()) { <div class="alert success">{{ message() }}</div> }
+
+  @if (loading()) {
+    <p class="muted">Loading detected events…</p>
+  } @else if (events().length === 0) {
+    <div class="u-empty detective-empty">
+      <span class="big detective-icon">◎</span>
+      No common-cause event detected yet.<br>
+      <span class="muted">Detection runs automatically when reports arrive close in time &amp; space (different categories). Try reporting a flood + a traffic-light failure near each other.</span>
+    </div>
+  } @else {
+    <div class="u-two">
+      <div class="event-list">
+        @for (ev of events(); track ev.id) {
+          <button type="button" class="event-card" [class.selected]="selected()?.id === ev.id" (click)="open(ev)">
+            <span class="event-icon">{{ typeIcon(ev.eventType) }}</span>
+            <span class="event-main">
+              <b>#EV-{{ ev.id }} · {{ ev.title }}</b>
+              <small>{{ ev.zone || 'Detected zone' }} · {{ ev.incidentCount }} related incidents · {{ ev.status }}</small>
+              <span class="event-hypo">{{ ev.hypothesis }}</span>
+            </span>
+            <span class="u-chip" [class]="ev.status === 'CONFIRMED' ? 'RESOLVED' : ev.status === 'REJECTED' ? 'REJECTED' : 'ASSIGNED'">{{ ev.status }}</span>
+          </button>
+        }
+        <div class="u-card" style="margin-top:1rem">
+          <h3>Zone map</h3>
+          <ui-mini-map [incidents]="selected()?.incidents || events()[0]?.incidents || []"></ui-mini-map>
+        </div>
+      </div>
+
+      <div>
+        @if (selected(); as ev) {
+          <div class="u-card detail-card">
+            <div class="u-item-top">
+              <h3>{{ typeIcon(ev.eventType) }} {{ ev.title }}</h3>
+              <span class="u-chip" [class]="ev.status === 'CONFIRMED' ? 'RESOLVED' : ev.status === 'REJECTED' ? 'REJECTED' : 'ASSIGNED'">{{ ev.status }}</span>
+            </div>
+            <p class="desc">{{ ev.description }}</p>
+            <div class="hypo-box">
+              <b>AI hypothesis</b>
+              <p>{{ ev.hypothesis }}</p>
+            </div>
+            <div class="action-box">
+              <b>Suggested action</b>
+              <p>{{ ev.suggestedAction }}</p>
+              <small class="muted">Detected {{ ev.startDate | date:'dd MMM yyyy, HH:mm' }} · Zone: {{ ev.zone }}</small>
+            </div>
+
+            <h4 class="related-title">Related incidents ({{ ev.incidentCount }})</h4>
+            @for (inc of ev.incidents || []; track inc.id) {
+              <button type="button" class="related-row" (click)="openIncident(inc.id)">
+                <span class="u-chip" [class]="inc.status">{{ inc.status.replace('_', ' ') }}</span>
+                <span class="related-main"><b>#{{ inc.id }} {{ inc.title }}</b><small>{{ inc.category.replaceAll('_', ' ') }} · {{ inc.createdAt | date:'dd MMM, HH:mm' }} · {{ inc.address || '' }}</small></span>
+              </button>
+            }
+
+            @if (ev.status === 'DETECTED') {
+              <div class="row" style="margin-top:1rem">
+                <button type="button" class="u-btn u-btn-green" (click)="confirm(ev)">Confirm hypothesis</button>
+                <button type="button" class="u-btn u-btn-red" (click)="reject(ev)">Reject</button>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="u-empty"><span class="big">◎</span>Select an event to inspect its related incidents, hypothesis and suggested action.</div>
+        }
+      </div>
+    </div>
+  }
+</div>

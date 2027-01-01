@@ -1,23 +1,32 @@
 /* Global styles shared by every feature of CampusVerse */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
 :root {
-  --primary: #2f4fa8;
-  --primary-dark: #233c82;
-  --bg: #f4f6fb;
+  --primary: #0891b2;
+  --primary-dark: #155e75;
+  --cyan: #06b6d4;
+  --teal: #14b8a6;
+  --bg: #eef6fb;
   --card: #ffffff;
-  --text: #1d2433;
-  --muted: #6b7385;
-  --border: #dde2ec;
-  --danger: #c0392b;
-  --success: #1e8e5a;
-  --warning: #c77c02;
+  --text: #0f2436;
+  --muted: #64748b;
+  --border: #d9e9f2;
+  --danger: #e11d48;
+  --success: #059669;
+  --warning: #d97706;
+  --shadow-soft: 0 10px 30px -12px rgba(8,145,178,.18), 0 2px 8px -2px rgba(15,36,54,.06);
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: var(--bg);
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background:
+    radial-gradient(1100px 500px at 85% -10%, rgba(6,182,212,.14), transparent 60%),
+    radial-gradient(900px 480px at -10% 25%, rgba(20,184,166,.10), transparent 55%),
+    linear-gradient(180deg, #f2f9fd 0%, #e8f3fa 45%, #e2eef6 100%);
+  background-attachment: fixed;
   color: var(--text);
 }
 
@@ -33,22 +42,27 @@ h2 { margin: 1.5rem 0 0.75rem; font-size: 1.2rem; }
 .card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 18px;
   padding: 1rem 1.25rem;
+  box-shadow: var(--shadow-soft);
 }
 
 .btn {
   display: inline-block;
   border: 1px solid var(--primary);
-  background: var(--primary);
+  background: linear-gradient(90deg, var(--cyan), var(--teal));
   color: #fff;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
+  padding: 0.55rem 1.05rem;
+  border-radius: 12px;
   font-size: 0.95rem;
+  font-weight: 700;
   cursor: pointer;
   text-decoration: none;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+  box-shadow: 0 8px 18px -8px rgba(6,182,212,.55);
 }
-.btn:hover { background: var(--primary-dark); }
+.btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.btn:active { transform: translateY(0) scale(.98); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn.outline { background: transparent; color: var(--primary); }
 .btn.danger { background: var(--danger); border-color: var(--danger); }

@@ -3,3 +3,11 @@
 .today-booking { font-size:.74rem !important; margin-top:.25rem !important; }
 .group-check { display:flex; gap:.6rem; align-items:center; background:#f7fcff; border:2px solid #dceefb; border-radius:12px; padding:.6rem .8rem; margin-top:.5rem; font-weight:700; color:#41678a; cursor:pointer; }
 .group-check input { width:18px; height:18px; accent-color:#0fb5ba; }
+.safety-panel { margin-top:1rem; background:linear-gradient(145deg,#fff7e8,#fff0f3); border:2px solid #ffb020; border-radius:16px; padding:1rem 1.05rem; }
+.safety-panel h4 { margin:0; color:#7a5510; }
+.safety-row { display:flex; gap:.7rem; align-items:center; background:#fff; border:1.5px solid #ffe1b3; border-radius:12px; padding:.55rem .7rem; margin-top:.5rem; }
+.safety-main { flex:1; display:flex; flex-direction:column; min-width:0; }
+.safety-main b { color:#073763; font-size:.88rem; }
+.safety-main small { color:#5f7f9c; font-weight:700; font-size:.76rem; }
+.mini-btn { border:2px solid #dceefb; background:#fff; color:#0b4f82; font-weight:900; font-size:.78rem; border-radius:10px; padding:.45rem .7rem; cursor:pointer; font-family:inherit; }
+.mini-btn.primary { background:linear-gradient(90deg,#06b6d4,#14b8a6); color:#fff; border-color:transparent; }

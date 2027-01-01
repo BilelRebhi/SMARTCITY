@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { Incident, Technician, WorkOrder } from '../../../models/urban-incident.model';
+import { Incident, SafetyMeasure, Technician, WorkOrder } from '../../../models/urban-incident.model';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
 import { AdminApiService } from '../../../services/admin-api.service';
 
@@ -25,6 +25,11 @@ export class AdminOrganize implements OnInit {
   readonly error = signal<string | null>(null);
   readonly success = signal<string | null>(null);
   readonly submitting = signal(false);
+
+  readonly safetyMeasures = signal<SafetyMeasure[]>([]);
+  safetyType = 'WARNING_SIGNS';
+  safetyDesc = '';
+  safetyResponsible = '';
 
   title = '';
   description = '';
@@ -65,6 +70,34 @@ export class AdminOrganize implements OnInit {
     this.linkedIds.set([]);
     this.success.set(null);
     this.error.set(null);
+    this.safetyMeasures.set([]);
+    this.service.listSafetyMeasures(inc.id).subscribe({
+      next: list => this.safetyMeasures.set(list),
+      error: () => this.safetyMeasures.set([])
+    });
+  }
+
+  addSafetyMeasure(): void {
+    const inc = this.selected();
+    if (!inc) return;
+    this.error.set(null);
+    this.service.createSafetyMeasure(inc.id, {
+      measureType: this.safetyType,
+      description: this.safetyDesc.trim(),
+      responsible: this.safetyResponsible.trim()
+    }).subscribe({
+      next: () => { this.safetyDesc = ''; this.select(inc); this.success.set('Temporary safety measure requested — the citizen was notified.'); },
+      error: err => this.error.set(UrbanIncidentService.errorMessage(err))
+    });
+  }
+
+  setSafetyStatus(measure: SafetyMeasure, status: string): void {
+    const inc = this.selected();
+    if (!inc) return;
+    this.service.updateSafetyMeasureStatus(inc.id, measure.id, status).subscribe({
+      next: () => this.select(inc),
+      error: err => this.error.set(UrbanIncidentService.errorMessage(err))
+    });
   }
 
   openCount(technicianId: number): number {

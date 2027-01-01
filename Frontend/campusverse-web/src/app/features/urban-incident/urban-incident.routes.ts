@@ -16,6 +16,7 @@ import { AdminDashboard } from './pages/admin/admin-dashboard/admin-dashboard';
 import { AdminOrganize } from './pages/admin/admin-organize/admin-organize';
 import { AdminWorkOrders } from './pages/admin/admin-work-orders/admin-work-orders';
 import { AdminTechnicians } from './pages/admin/admin-technicians/admin-technicians';
+import { AdminUrbanEvents } from './pages/admin/admin-urban-events/admin-urban-events';
 import { TechnicianDashboard } from './pages/technician/technician-dashboard/technician-dashboard';
 import { TechnicianWorkOrders } from './pages/technician/technician-work-orders/technician-work-orders';
 import { TechnicianIntervention } from './pages/technician/technician-intervention/technician-intervention';
@@ -99,6 +100,7 @@ export const URBAN_INCIDENT_ROUTES: Routes = [
       nav: [
         { path: 'dashboard', label: 'Dashboard', icon: 'grid' },
         { path: 'organize', label: 'Organize Intervention', icon: 'calendar' },
+        { path: 'urban-events', label: 'Urban Events & Causes', icon: 'route' },
         { path: 'work-orders', label: 'Work Orders', icon: 'clipboard' },
         { path: 'technicians', label: 'Technicians', icon: 'users' }
       ]
@@ -107,6 +109,7 @@ export const URBAN_INCIDENT_ROUTES: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: AdminDashboard, title: 'Admin Dashboard | Urban Incident' },
       { path: 'organize', component: AdminOrganize, title: 'Organize Intervention | Urban Incident' },
+      { path: 'urban-events', component: AdminUrbanEvents, title: 'Urban Events & Root Causes | Urban Incident' },
       { path: 'work-orders', component: AdminWorkOrders, title: 'Work Orders | Urban Incident' },
       { path: 'technicians', component: AdminTechnicians, title: 'Technicians | Urban Incident' }
     ]

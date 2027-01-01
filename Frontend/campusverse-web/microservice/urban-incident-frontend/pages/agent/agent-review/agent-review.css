@@ -16,3 +16,17 @@
 .triage-box p { margin:.3rem 0; color:#41678a; font-weight:700; }
 .triage-box ul { margin:.3rem 0 .3rem 1.1rem; padding:0; color:#41678a; font-size:.85rem; font-weight:700; }
 .danger-alert { margin-top:.7rem; font-weight:900; color:#b02a3f; background:#fff0f3; border:2px solid #ff5d73; border-radius:12px; padding:.65rem .85rem; font-size:.9rem; }
+.evidence-box, .memory-box { margin-top:1rem; border-radius:16px; padding:1rem 1.1rem; }
+.evidence-box { background:#f7fcff; border:2px solid #dceefb; }
+.memory-box { background:linear-gradient(145deg,#eef9ff,#f3efff); border:2px solid #c9d8ff; }
+.evidence-row, .similar-row { display:flex; gap:.7rem; align-items:flex-start; padding:.55rem 0; border-bottom:1px solid rgba(255,255,255,.65); }
+.ev-chip { flex:none; font-size:.66rem; font-weight:900; letter-spacing:.5px; padding:.3rem .55rem; border-radius:999px; background:#e6f9f1; color:#0d7a55; }
+.ev-chip.DUPLICATE_EXACT { background:#ffd6dd; color:#b02a3f; }
+.ev-chip.SIMILAR_IMAGE { background:#fff3d6; color:#9a6a00; }
+.ev-chip.UNVERIFIED_SOURCE { background:#eef2f6; color:#5f7f9c; }
+.ev-main, .similar-main { display:flex; flex-direction:column; min-width:0; }
+.ev-main b, .similar-main b { color:#073763; font-size:.88rem; word-break:break-all; }
+.ev-main small, .similar-main small { color:#5f7f9c; font-weight:700; font-size:.76rem; }
+.ev-note { color:#9a6a00 !important; }
+.similar-pct { flex:none; min-width:52px; text-align:center; font-weight:900; color:#fff; background:linear-gradient(140deg,#06b6d4,#14b8a6); border-radius:12px; padding:.45rem .4rem; font-size:.85rem; }
+.similar-lesson { color:#0d7a55 !important; font-style:italic; }

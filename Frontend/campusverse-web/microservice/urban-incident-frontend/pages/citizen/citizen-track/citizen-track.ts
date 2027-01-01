@@ -33,6 +33,7 @@ export class CitizenTrack implements OnInit {
 
   readonly beforePhoto = signal<string | null>(null);
   readonly afterPhoto = signal<string | null>(null);
+  readonly safetyMeasures = signal<any[]>([]);
   readonly comparePct = signal(50);
   readonly verifyFiles = signal<File[]>([]);
   readonly verifyPreviews = signal<string[]>([]);
@@ -63,6 +64,10 @@ export class CitizenTrack implements OnInit {
           error: () => this.confirmation.set(null)
         });
         this.beforePhoto.set(inc.photoUrls?.[0] ?? null);
+        this.service.getSafetyMeasures(id).subscribe({
+          next: list => this.safetyMeasures.set(list),
+          error: () => this.safetyMeasures.set([])
+        });
         this.service.getWorkOrdersByIncident(id).subscribe({
           next: wos => {
             const wo = wos?.[0];

@@ -79,6 +79,18 @@
               @for (u of inc.photoUrls; track $index) { <img [src]="u" alt="Incident photo"> }
             </div>
           }
+
+          @if (safetyMeasures().length) {
+            <div class="safety-note">
+              <b>Temporary safety measures are being implemented.</b>
+              @for (m of safetyMeasures(); track m.id) {
+                <div class="safety-line">
+                  <span class="u-chip" [class]="m.status === 'COMPLETED' ? 'RESOLVED' : m.status === 'IN_PROGRESS' ? 'IN_PROGRESS' : 'PENDING'">{{ m.status.replace('_', ' ') }}</span>
+                  <span>{{ m.measureType.replaceAll('_', ' ') }} @if (m.description) { — {{ m.description }} }</span>
+                </div>
+              }
+            </div>
+          }
         </div>
 
         @if (inc.status === 'RESOLVED') {

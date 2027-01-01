@@ -1,4 +1,5 @@
-<div class="shell" [attr.data-role]="data().roleKey" [class.menu-open]="menuOpen()">
+<ui-city-pulse-bg></ui-city-pulse-bg>
+<div class="shell" [attr.data-role]="data().roleKey" [class.menu-open]="menuOpen()" [class.collapsed]="collapsed()">
   @if (menuOpen()) { <div class="scrim" (click)="menuOpen.set(false)"></div> }
 
   <!-- ═══════════ SIDEBAR (one per actor, fed by the route data) ═══════════ -->
@@ -16,14 +17,18 @@
     </div>
 
     <nav class="side-nav">
-      <span class="nav-section-title">Navigation</span>
+      @if (!collapsed()) { <span class="nav-section-title">Navigation</span> }
       @for (item of data().nav; track item.path) {
-        <a [routerLink]="[data().basePath, item.path]" routerLinkActive="active" class="nav-link" (click)="menuOpen.set(false)">
+        <a [routerLink]="[data().basePath, item.path]" routerLinkActive="active" class="nav-link" (click)="menuOpen.set(false)" [title]="item.label">
           <span class="nav-icon"><ui-icon [name]="item.icon"></ui-icon></span>
-          <span class="nav-text">{{ item.label }}</span>
-          <span class="nav-arrow">›</span>
+          @if (!collapsed()) { <span class="nav-text">{{ item.label }}</span> }
+          @if (!collapsed()) { <span class="nav-arrow">›</span> }
         </a>
       }
+      <button type="button" class="nav-link collapse-btn" (click)="toggleCollapse()" [title]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'">
+        <span class="nav-icon"><ui-icon name="arrow"></ui-icon></span>
+        @if (!collapsed()) { <span class="nav-text">{{ collapsed() ? 'Expand' : 'Collapse' }}</span> }
+      </button>
     </nav>
 
     <div class="side-foot">
@@ -61,6 +66,25 @@
           }
         </div>
         <h1 class="topbar-title">{{ currentLabel() || data().roleLabel }}</h1>
+      </div>
+
+      <div class="global-search">
+        <span class="search-icon">⌕</span>
+        <input type="search" placeholder="Search incidents, categories… (#id works too)"
+               [value]="searchTerm()" (input)="onSearch($any($event.target).value)"
+               (focus)="searchOpen.set(searchTerm().trim().length >= 2)">
+        @if (searchOpen()) {
+          <div class="search-results">
+            @for (r of searchResults(); track r.id) {
+              <button type="button" class="search-item" (click)="openSearchResult(r)">
+                <span class="u-chip" [class]="r.status">{{ r.status.replace('_', ' ') }}</span>
+                <span class="search-main"><b>#{{ r.id }} {{ r.title }}</b><small>{{ r.category.replaceAll('_', ' ') }} · {{ r.address || '' }}</small></span>
+              </button>
+            } @empty {
+              <div class="search-empty">No incident matches “{{ searchTerm() }}”.</div>
+            }
+          </div>
+        }
       </div>
 
       <div class="topbar-right">

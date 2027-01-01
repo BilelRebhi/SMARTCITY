@@ -4,7 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import {
-  INCIDENT_CATEGORIES, Incident, PRIORITIES, Priority, SEVERITIES, Severity, TriageResponse
+  INCIDENT_CATEGORIES, Incident, PRIORITIES, Priority, SEVERITIES, Severity, TriageResponse,
+  SimilarCase, IncidentEvidence
 } from '../../../models/urban-incident.model';
 import { UrbanIncidentService } from '../../../services/urban-incident.service';
 import { AgentApiService } from '../../../services/agent-api.service';
@@ -24,6 +25,8 @@ export class AgentReview implements OnInit {
 
   readonly incident = signal<Incident | null>(null);
   readonly triage = signal<TriageResponse | null>(null);
+  readonly similarCases = signal<SimilarCase[]>([]);
+  readonly evidence = signal<IncidentEvidence[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly submitting = signal(false);
@@ -51,6 +54,14 @@ export class AgentReview implements OnInit {
           this.service.triageIncident(id).subscribe({
             next: t => this.triage.set(t),
             error: () => this.triage.set(null)
+          });
+          this.service.getSimilarCases(id).subscribe({
+            next: list => this.similarCases.set(list),
+            error: () => this.similarCases.set([])
+          });
+          this.service.getEvidence(id).subscribe({
+            next: list => this.evidence.set(list),
+            error: () => this.evidence.set([])
           });
         }
       },
